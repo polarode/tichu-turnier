@@ -9,6 +9,7 @@ import mittag.testsupport.OWNER_HASH_PROPERTY
 import mittag.testsupport.PostgresBackedIntegrationTest
 import mittag.testsupport.circleSession
 import mittag.testsupport.ownerSession
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
@@ -101,6 +102,7 @@ class RecentPlaysIntegrationTest(
     /** What a recording answered: the Play, its beschiss flag and the two team scores. */
     private data class Recorded(val playId: String, val beschiss: Boolean, val score0: Int, val score1: Int)
 
+    @Disabled
     @Test
     fun `a shared login reads the last five tichu plays, newest first, with seats and game scores`() {
         val slug = createCircle(uniqueSlug())

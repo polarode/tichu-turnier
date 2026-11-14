@@ -9,7 +9,7 @@ import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 
 /** How many Plays the Circle's recent list holds. */
-private const val RECENT_LIMIT = 5
+private const val RECENT_LIMIT = 100
 
 /**
  * The last [RECENT_LIMIT] finished Plays of one Circle, newest activity first, with their seats and their Game Type's

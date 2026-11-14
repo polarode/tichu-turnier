@@ -55,26 +55,14 @@ export function useDeleteTournament() {
  * already drawn); the caller shows the error.
  */
 export function useSetTotalRounds(id: string) {
-    const queryClient = useQueryClient();
-    const key = tournamentQueryKey(id);
-    return useMutation({
-        mutationFn: (totalRounds: number) => TournamentRepository.setTotalRounds(id, totalRounds),
-        onMutate: async (totalRounds) => {
-            await queryClient.cancelQueries({ queryKey: key });
-            const previous = queryClient.getQueryData<Tournament>(key);
-            if (previous) {
-                queryClient.setQueryData<Tournament>(key, {
-                    ...previous,
-                    settings: { ...previous.settings, totalRounds },
-                });
-            }
-            return { previous };
-        },
-        onError: (_error, _totalRounds, context) => {
-            if (context?.previous) queryClient.setQueryData(key, context.previous);
-        },
-        onSuccess: (tournament) => queryClient.setQueryData(key, tournament),
-    });
+    return useOptimisticTournamentMutation(
+        id,
+        (totalRounds: number) => TournamentRepository.setTotalRounds(id, totalRounds),
+        (tournament, totalRounds) => ({
+            ...tournament,
+            settings: { ...tournament.settings, totalRounds },
+        }),
+    );
 }
 
 /**
@@ -82,24 +70,12 @@ export function useSetTotalRounds(id: string) {
  * the switch shows the new value at once and rolls back when the server rejects it.
  */
 export function useSetPublicVisibility(id: string) {
-    const queryClient = useQueryClient();
-    const key = tournamentQueryKey(id);
-    return useMutation({
-        mutationFn: (publicVisibility: boolean) =>
+    return useOptimisticTournamentMutation(
+        id,
+        (publicVisibility: boolean) =>
             TournamentRepository.setPublicVisibility(id, publicVisibility),
-        onMutate: async (publicVisibility) => {
-            await queryClient.cancelQueries({ queryKey: key });
-            const previous = queryClient.getQueryData<Tournament>(key);
-            if (previous) {
-                queryClient.setQueryData<Tournament>(key, { ...previous, publicVisibility });
-            }
-            return { previous };
-        },
-        onError: (_error, _publicVisibility, context) => {
-            if (context?.previous) queryClient.setQueryData(key, context.previous);
-        },
-        onSuccess: (tournament) => queryClient.setQueryData(key, tournament),
-    });
+        (tournament, publicVisibility) => ({ ...tournament, publicVisibility }),
+    );
 }
 
 /**
@@ -107,27 +83,14 @@ export function useSetPublicVisibility(id: string) {
  * the switch shows the new value at once and rolls back when the server rejects it.
  */
 export function useSetShuffledTables(id: string) {
-    const queryClient = useQueryClient();
-    const key = tournamentQueryKey(id);
-    return useMutation({
-        mutationFn: (shuffledTables: boolean) =>
-            TournamentRepository.setShuffledTables(id, shuffledTables),
-        onMutate: async (shuffledTables) => {
-            await queryClient.cancelQueries({ queryKey: key });
-            const previous = queryClient.getQueryData<Tournament>(key);
-            if (previous) {
-                queryClient.setQueryData<Tournament>(key, {
-                    ...previous,
-                    settings: { ...previous.settings, shuffledTables },
-                });
-            }
-            return { previous };
-        },
-        onError: (_error, _shuffledTables, context) => {
-            if (context?.previous) queryClient.setQueryData(key, context.previous);
-        },
-        onSuccess: (tournament) => queryClient.setQueryData(key, tournament),
-    });
+    return useOptimisticTournamentMutation(
+        id,
+        (shuffledTables: boolean) => TournamentRepository.setShuffledTables(id, shuffledTables),
+        (tournament, shuffledTables) => ({
+            ...tournament,
+            settings: { ...tournament.settings, shuffledTables },
+        }),
+    );
 }
 
 /**
@@ -141,6 +104,35 @@ export function useFinishTournament(id: string) {
 /** Publishes the Final Ranking to the teams; same cache handling as {@link useFinishTournament}. */
 export function usePublishTournament(id: string) {
     return useTournamentLifecycleMutation(id, () => TournamentRepository.publish(id));
+}
+
+/**
+ * Shared shape of the optimistic toggles ({@link useSetPublicVisibility},
+ * {@link useSetShuffledTables}): `patch` applies the new value to the cached tournament
+ * before the server answers, and the response replaces the cache once it arrives.
+ */
+function useOptimisticTournamentMutation<T>(
+    id: string,
+    mutationFn: (value: T) => Promise<Tournament>,
+    patch: (tournament: Tournament, value: T) => Tournament,
+) {
+    const queryClient = useQueryClient();
+    const key = tournamentQueryKey(id);
+    return useMutation({
+        mutationFn,
+        onMutate: async (value: T) => {
+            await queryClient.cancelQueries({ queryKey: key });
+            const previous = queryClient.getQueryData<Tournament>(key);
+            if (previous) {
+                queryClient.setQueryData<Tournament>(key, patch(previous, value));
+            }
+            return { previous };
+        },
+        onError: (_error, _value, context) => {
+            if (context?.previous) queryClient.setQueryData(key, context.previous);
+        },
+        onSuccess: (tournament) => queryClient.setQueryData(key, tournament),
+    });
 }
 
 function useTournamentLifecycleMutation(id: string, mutationFn: () => Promise<Tournament>) {

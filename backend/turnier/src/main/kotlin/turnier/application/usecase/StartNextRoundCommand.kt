@@ -9,6 +9,7 @@ import turnier.domain.RoundId
 import turnier.domain.RoundRepository
 import turnier.domain.Standings
 import turnier.domain.SwissPairing
+import turnier.domain.TableOrder
 import turnier.domain.TeamRepository
 import turnier.domain.TournamentEvent
 import turnier.domain.TournamentEventType
@@ -84,7 +85,7 @@ class StartNextRoundCommand(
             id = RoundId(idGenerator.newId()),
             tournamentId = tournamentId,
             number = current.round.number + 1,
-            pairing = SwissPairing.pairNextRound(activeStandings, history, random, tournament.settings.shuffledTables),
+            pairing = SwissPairing.pairNextRound(activeStandings, history, random, TableOrder.of(tournament.settings.shuffledTables)),
         )
         val saved = roundRepository.save(round)
         tournamentEvents.publish(TournamentEvent(TournamentEventType.ROUND_STARTED, tournamentId, saved.id))

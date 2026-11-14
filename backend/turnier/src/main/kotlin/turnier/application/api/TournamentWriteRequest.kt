@@ -11,5 +11,15 @@ data class TournamentWriteRequest(
     val name: String,
     val description: String,
     val maxTeams: Int,
-    val settings: TournamentSettings = TournamentSettings(),
+    val settings: TournamentWriteSettings = TournamentWriteSettings(),
+)
+
+/**
+ * The settings the setup form edits. Shuffled Tables is not part of it: it has its own
+ * endpoint and is kept by update and given its domain default by create.
+ */
+data class TournamentWriteSettings(
+    val grandTichuBonus: Int = TournamentSettings().grandTichuBonus,
+    val doubleWinBonus: Int = TournamentSettings().doubleWinBonus,
+    val totalRounds: Int = TournamentSettings().totalRounds,
 )

@@ -16,10 +16,10 @@ import turnier.application.api.SetTotalRounds
 import turnier.application.api.StartNextRound
 import turnier.application.api.StartTournament
 import turnier.application.api.TournamentWriteRequest
+import turnier.application.api.TournamentWriteSettings
 import turnier.application.api.UpdateTournament
 import turnier.domain.AdminUserId
 import turnier.domain.TournamentId
-import turnier.domain.TournamentSettings
 import jakarta.validation.Valid
 import org.springframework.http.HttpStatus
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -205,7 +205,7 @@ class TournamentController(
             name = name,
             description = description,
             maxTeams = maxTeams,
-            settings = TournamentSettings(
+            settings = TournamentWriteSettings(
                 grandTichuBonus = settings.grandTichuBonus,
                 doubleWinBonus = settings.doubleWinBonus,
                 totalRounds = settings.totalRounds,

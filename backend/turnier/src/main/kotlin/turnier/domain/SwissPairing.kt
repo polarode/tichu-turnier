@@ -85,6 +85,21 @@ data class ScheduledGame(val gameNumber: Int, val playingTeams: List<TeamId>)
 data class Pairing(val tables: List<Table>)
 
 /**
+ * The order in which a round's seatings take their tables (GLOSSARY.md, Shuffled Tables):
+ * [STANDINGS] seats them in standings order, [SHUFFLED] in a random order. Either way the
+ * same teams meet; only the table each seating plays at changes.
+ */
+enum class TableOrder {
+    STANDINGS,
+    SHUFFLED;
+
+    companion object {
+        /** The order a tournament uses for its rounds, given its persisted Shuffled Tables setting. */
+        fun of(shuffledTables: Boolean): TableOrder = if (shuffledTables) SHUFFLED else STANDINGS
+    }
+}
+
+/**
  * Pure, framework-free pairing component: teams → [Pairing]. Deterministic given
  * the input and the injected [Random]; a seeded instance reproduces a pairing
  * exactly. No persistence, no Spring — unit-tested in isolation.
@@ -110,24 +125,24 @@ object SwissPairing {
      * sharing the rank at that cut-off are drawn with [random]. The rest pair by a
      * search for a rematch-free assignment (backtracking); when none exists, it
      * picks the one with the fewest rematches. Among equally good pairings the one
-     * closest to the standings order wins. With [shuffledTables] (Shuffled Tables,
+     * closest to the standings order wins. With [TableOrder.SHUFFLED] (Shuffled Tables,
      * GLOSSARY.md) the seatings are then put in a random table order, which changes
      * only where each seating plays, never who meets whom; the trio stays last. The
-     * random source is consumed by the trio draw and, when [shuffledTables] is on, by
-     * that table shuffle. With [shuffledTables] off, only the trio draw is random:
+     * random source is consumed by the trio draw and, with [TableOrder.SHUFFLED], by
+     * that table shuffle. With [TableOrder.STANDINGS], only the trio draw is random:
      * even counts never consume [random], so they depend on the input alone.
      *
      * [standings] must hold only ranked entries: a disqualified team has no rank and
      * takes no part in the draw (ADR 0011), so it is rejected rather than paired.
      */
-    fun pairNextRound(standings: Standings, history: PairingHistory, random: Random, shuffledTables: Boolean): Pairing {
+    fun pairNextRound(standings: Standings, history: PairingHistory, random: Random, tableOrder: TableOrder): Pairing {
         val entries = standings.entries
         require(entries.none { it.isDisqualified }) {
             "Only ranked standings can be paired, got a disqualified team"
         }
         val trio = if (entries.size % 2 == 1) bottomThree(entries, random) else emptyList()
         val pairs = bestPairing(entries.map { it.team.teamId } - trio.toSet(), history)
-        val seatings = pairs.map { it.toList() }.let { if (shuffledTables) it.shuffled(random) else it }
+        val seatings = pairs.map { it.toList() }.let { if (tableOrder == TableOrder.SHUFFLED) it.shuffled(random) else it }
         return pairingOf(if (trio.isEmpty()) seatings else seatings + listOf(trio))
     }
 

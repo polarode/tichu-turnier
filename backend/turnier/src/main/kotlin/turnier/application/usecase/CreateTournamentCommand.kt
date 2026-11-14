@@ -7,6 +7,7 @@ import turnier.domain.IdGenerator
 import turnier.domain.Tournament
 import turnier.domain.TournamentId
 import turnier.domain.TournamentRepository
+import turnier.domain.TournamentSettings
 import turnier.domain.TournamentStatus
 import java.time.Clock
 
@@ -31,7 +32,11 @@ class CreateTournamentCommand(
             name = name,
             description = command.description.trim(),
             maxTeams = command.maxTeams,
-            settings = command.settings,
+            settings = TournamentSettings(
+                grandTichuBonus = command.settings.grandTichuBonus,
+                doubleWinBonus = command.settings.doubleWinBonus,
+                totalRounds = command.settings.totalRounds,
+            ),
             // Every new tournament enters the status machine at its first state.
             status = TournamentStatus.SETUP,
             createdAt = now,

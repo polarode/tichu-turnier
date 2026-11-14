@@ -52,8 +52,11 @@ class UpdateTournamentCommand(
                 name = name,
                 description = command.description.trim(),
                 maxTeams = command.maxTeams,
-                // The setup form does not carry Shuffled Tables; it keeps its own endpoint's value.
-                settings = command.settings.copy(shuffledTables = tournament.settings.shuffledTables),
+                settings = tournament.settings.copy(
+                    grandTichuBonus = command.settings.grandTichuBonus,
+                    doubleWinBonus = command.settings.doubleWinBonus,
+                    totalRounds = command.settings.totalRounds,
+                ),
                 updatedAt = clock.instant(),
             ),
         )

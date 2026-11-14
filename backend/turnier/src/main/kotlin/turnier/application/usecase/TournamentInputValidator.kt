@@ -1,5 +1,6 @@
 package turnier.application.usecase
 
+import turnier.application.api.TournamentWriteSettings
 import turnier.domain.TournamentSettings
 import turnier.vocabulary.InvalidFieldException
 
@@ -12,7 +13,7 @@ internal object TournamentInputValidator {
 
     const val MAX_NAME_LENGTH = 255
 
-    fun validate(name: String, maxTeams: Int, settings: TournamentSettings) {
+    fun validate(name: String, maxTeams: Int, settings: TournamentWriteSettings) {
         if (name.isBlank()) {
             throw InvalidFieldException("name", "Tournament name must not be blank")
         }

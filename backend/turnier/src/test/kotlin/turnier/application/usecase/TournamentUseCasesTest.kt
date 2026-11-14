@@ -2,6 +2,7 @@ package turnier.application.usecase
 
 import turnier.application.api.TeamWriteRequest
 import turnier.application.api.TournamentWriteRequest
+import turnier.application.api.TournamentWriteSettings
 import turnier.domain.AdminRole
 import turnier.domain.AdminStatus
 import turnier.domain.AdminUser
@@ -76,7 +77,7 @@ class TournamentUseCasesTest {
         name: String = "Spring Classic",
         description: String = "",
         maxTeams: Int = 16,
-        settings: TournamentSettings = TournamentSettings(),
+        settings: TournamentWriteSettings = TournamentWriteSettings(),
     ) = TournamentWriteRequest(name, description, maxTeams, settings)
 
     private fun addTeam(
@@ -93,7 +94,7 @@ class TournamentUseCasesTest {
                 name = "  Spring Classic  ",
                 description = "  annual invitational  ",
                 maxTeams = 16,
-                settings = TournamentSettings(grandTichuBonus = 100),
+                settings = TournamentWriteSettings(grandTichuBonus = 100),
             ),
             owner,
         )
@@ -126,7 +127,7 @@ class TournamentUseCasesTest {
         for (totalRounds in listOf(0, 21)) {
             val ex = assertFailsWith<InvalidFieldException> {
                 createTournament.create(
-                    TournamentWriteRequest("Classic", "", 16, TournamentSettings(totalRounds = totalRounds)),
+                    TournamentWriteRequest("Classic", "", 16, TournamentWriteSettings(totalRounds = totalRounds)),
                     owner,
                 )
             }
@@ -134,7 +135,7 @@ class TournamentUseCasesTest {
         }
         for (totalRounds in listOf(1, 20)) {
             val tournament = createTournament.create(
-                TournamentWriteRequest("Classic", "", 16, TournamentSettings(totalRounds = totalRounds)),
+                TournamentWriteRequest("Classic", "", 16, TournamentWriteSettings(totalRounds = totalRounds)),
                 owner,
             )
             assertEquals(totalRounds, tournament.settings.totalRounds)
@@ -181,7 +182,7 @@ class TournamentUseCasesTest {
         for (bonus in listOf(0, 150, 300)) {
             val ex = assertFailsWith<InvalidFieldException> {
                 createTournament.create(
-                    TournamentWriteRequest("Classic", "", 16, TournamentSettings(grandTichuBonus = bonus)),
+                    TournamentWriteRequest("Classic", "", 16, TournamentWriteSettings(grandTichuBonus = bonus)),
                     owner,
                 )
             }
@@ -194,7 +195,7 @@ class TournamentUseCasesTest {
         for (bonus in listOf(0, 150, 300)) {
             val ex = assertFailsWith<InvalidFieldException> {
                 createTournament.create(
-                    TournamentWriteRequest("Classic", "", 16, TournamentSettings(doubleWinBonus = bonus)),
+                    TournamentWriteRequest("Classic", "", 16, TournamentWriteSettings(doubleWinBonus = bonus)),
                     owner,
                 )
             }
@@ -244,7 +245,7 @@ class TournamentUseCasesTest {
                 name = "  Renamed Classic  ",
                 description = "  new description  ",
                 maxTeams = 8,
-                settings = TournamentSettings(grandTichuBonus = 100),
+                settings = TournamentWriteSettings(grandTichuBonus = 100),
             ),
             owner,
         )
@@ -290,7 +291,7 @@ class TournamentUseCasesTest {
         val created = create()
 
         val ex = assertFailsWith<InvalidFieldException> {
-            updateTournament.update(created.id, updateRequest(settings = TournamentSettings(grandTichuBonus = 150)), owner)
+            updateTournament.update(created.id, updateRequest(settings = TournamentWriteSettings(grandTichuBonus = 150)), owner)
         }
         assertEquals("grandTichuBonus", ex.field)
     }
@@ -300,7 +301,7 @@ class TournamentUseCasesTest {
         val created = create()
 
         val ex = assertFailsWith<InvalidFieldException> {
-            updateTournament.update(created.id, updateRequest(settings = TournamentSettings(doubleWinBonus = 150)), owner)
+            updateTournament.update(created.id, updateRequest(settings = TournamentWriteSettings(doubleWinBonus = 150)), owner)
         }
         assertEquals("doubleWinBonus", ex.field)
     }

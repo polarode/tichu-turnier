@@ -100,7 +100,7 @@ class SwissPairingTest {
             totals("a", victoryPoints = 4, tichuPoints = 0),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), TableOrder.STANDINGS)
 
         assertEquals(
             listOf(
@@ -122,7 +122,7 @@ class SwissPairingTest {
             totals("x", victoryPoints = 2, tichuPoints = 5),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), TableOrder.STANDINGS)
 
         assertEquals(
             listOf(
@@ -145,7 +145,7 @@ class SwissPairingTest {
         )
         val history = PairingHistory(listOf(Pair(TeamId("a"), TeamId("b")), Pair(TeamId("c"), TeamId("d"))))
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         val pairs = pairing.tables.map { Pair(it.seatedTeams[0], it.seatedTeams[1]) }
         assertTrue(
@@ -175,7 +175,7 @@ class SwissPairingTest {
             ),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         val pairs = pairing.tables.map { Pair(it.seatedTeams[0], it.seatedTeams[1]) }
         assertEquals(emptyList(), pairs.filter { (a, b) -> history.hasRematch(a, b) })
@@ -196,8 +196,8 @@ class SwissPairingTest {
             teams.flatMap { first -> teams.filter { it != first }.map { Pair(first, it) } }.distinct(),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
-        val again = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
+        val again = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         val pairs = pairing.tables.map { Pair(it.seatedTeams[0], it.seatedTeams[1]) }
         assertEquals(2, pairs.count { (a, b) -> history.hasRematch(a, b) })
@@ -215,7 +215,7 @@ class SwissPairingTest {
             totals("b", victoryPoints = 6, tichuPoints = 0),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), TableOrder.STANDINGS)
 
         assertEquals(
             listOf(teamIds("a", "b"), teamIds("c", "d", "e")),
@@ -229,7 +229,7 @@ class SwissPairingTest {
     fun `odd next round seats exactly one trio table, last`(count: Int) {
         val standings = (1..count).map { totals("t$it", victoryPoints = 2 * it, tichuPoints = 0) }
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), TableOrder.STANDINGS)
 
         assertEquals((1..(count - 1) / 2).toList(), pairing.tables.map { it.id.value })
         assertTrue(pairing.tables.last().isTrio)
@@ -242,8 +242,8 @@ class SwissPairingTest {
     fun `with shuffled tables off, an even next round has no trio table and ignores the random source`(count: Int) {
         val standings = (1..count).map { totals("t$it", victoryPoints = 2, tichuPoints = 0) }
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), shuffledTables = false)
-        val otherSeed = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(99), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(1), TableOrder.STANDINGS)
+        val otherSeed = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(99), TableOrder.STANDINGS)
 
         assertTrue(pairing.tables.none { it.isTrio })
         assertEquals(pairing, otherSeed)
@@ -254,8 +254,8 @@ class SwissPairingTest {
         val standings = (1..8).map { totals("t$it", victoryPoints = 2 * (9 - it), tichuPoints = 0) }
         val ranked = Standings.rank(standings)
 
-        val inStandingsOrder = SwissPairing.pairNextRound(ranked, PairingHistory(emptyList()), Random(5), shuffledTables = false)
-        val shuffled = SwissPairing.pairNextRound(ranked, PairingHistory(emptyList()), Random(5), shuffledTables = true)
+        val inStandingsOrder = SwissPairing.pairNextRound(ranked, PairingHistory(emptyList()), Random(5), TableOrder.STANDINGS)
+        val shuffled = SwissPairing.pairNextRound(ranked, PairingHistory(emptyList()), Random(5), TableOrder.SHUFFLED)
 
         assertEquals(
             inStandingsOrder.tables.map { it.seatedTeams.toSet() }.toSet(),
@@ -276,7 +276,7 @@ class SwissPairingTest {
     fun `shuffled tables keep the trio table last and the bottom three seated in standings order`() {
         val standings = (1..9).map { totals("t$it", victoryPoints = 2 * it, tichuPoints = 0) }
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(5), shuffledTables = true)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(5), TableOrder.SHUFFLED)
 
         assertEquals((1..4).toList(), pairing.tables.map { it.id.value })
         assertTrue(pairing.tables.last().isTrio)
@@ -294,7 +294,7 @@ class SwissPairingTest {
         )
         val history = PairingHistory.of(listOf(Table(TableId(1), teamIds("c", "d", "e"))))
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         assertEquals(teamIds("c", "d", "e"), pairing.tables.last().seatedTeams)
     }
@@ -312,10 +312,10 @@ class SwissPairingTest {
         )
 
         val partnersOfA = (0 until 30).map { seed ->
-            val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), shuffledTables = false)
+            val pairing = SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), TableOrder.STANDINGS)
             val trio = pairing.tables.last().seatedTeams
             assertEquals(TeamId("e"), trio.last(), "the clear last team always sits in the trio, seat C")
-            assertEquals(pairing, SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), shuffledTables = false))
+            assertEquals(pairing, SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), TableOrder.STANDINGS))
             pairing.tables.first().seatedTeams.single { it != TeamId("a") }
         }
 
@@ -334,7 +334,7 @@ class SwissPairingTest {
         )
 
         val trios = (0 until 10).map { seed ->
-            SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), shuffledTables = false).tables.last().seatedTeams
+            SwissPairing.pairNextRound(Standings.rank(standings), PairingHistory(emptyList()), Random(seed), TableOrder.STANDINGS).tables.last().seatedTeams
         }
 
         assertEquals(setOf(teamIds("c", "d", "e")), trios.toSet())
@@ -355,7 +355,7 @@ class SwissPairingTest {
             listOf(Table(TableId(1), teamIds("a", "b")), Table(TableId(2), teamIds("c", "d"))),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         assertEquals(
             listOf(teamIds("a", "c"), teamIds("b", "d"), teamIds("e", "f", "g")),
@@ -390,7 +390,7 @@ class SwissPairingTest {
             }.filter { setOf(it.first, it.second) !in free }.distinct(),
         )
 
-        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), shuffledTables = false)
+        val pairing = SwissPairing.pairNextRound(Standings.rank(standings), history, Random(1), TableOrder.STANDINGS)
 
         val pairs = pairing.tables.map { Pair(it.seatedTeams[0], it.seatedTeams[1]) }
         assertEquals(1, pairs.count { (a, b) -> history.hasRematch(a, b) })

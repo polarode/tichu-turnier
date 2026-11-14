@@ -9,6 +9,7 @@ import turnier.domain.TournamentId
 import turnier.domain.TournamentSettings
 import turnier.domain.TournamentStatus
 import turnier.application.api.TournamentWriteRequest
+import turnier.application.api.TournamentWriteSettings
 import turnier.infra.persistence.InMemoryTournamentRepository
 import turnier.testsupport.InMemoryAdminUserRepository
 import turnier.testsupport.InMemoryCoOrganizerRepository
@@ -93,7 +94,7 @@ class OwnerTournamentAccessTest {
     )
 
     private fun updateRequest(name: String) =
-        TournamentWriteRequest(name, "", 16, TournamentSettings())
+        TournamentWriteRequest(name, "", 16, TournamentWriteSettings())
 
     private fun admin(id: AdminUserId, email: String, role: AdminRole, status: AdminStatus) = AdminUser(
         id = id,

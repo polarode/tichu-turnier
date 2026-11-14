@@ -330,5 +330,14 @@
                 "text": "Install the app on an Android home screen: it opens full screen with its own icon"
             }
         ]
+    },
+    {
+        "date": "2026-11-29",
+        "changes": [
+            {
+                "type": "fix",
+                "text": "A team's game entry page names its table by letter, the same as the pairings"
+            }
+        ]
     }
 ]

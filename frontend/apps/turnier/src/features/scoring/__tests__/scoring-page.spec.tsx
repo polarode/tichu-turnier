@@ -196,7 +196,7 @@ describe('/team/score', () => {
 
         expect(await screen.findByText('Team Alpha gegen Team Beta')).toBeInTheDocument();
         expect(
-            screen.getByRole('heading', { level: 1, name: 'Tisch 1 · Runde 1' }),
+            screen.getByRole('heading', { level: 1, name: 'Tisch A · Runde 1' }),
         ).toBeInTheDocument();
         expect(screen.getByRole('heading', { level: 2, name: 'Spiel 1' })).toBeInTheDocument();
         expect(screen.getByText('Alice')).toBeInTheDocument();

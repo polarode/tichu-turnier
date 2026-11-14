@@ -20,6 +20,7 @@ import {
     useReloadCurrentTable,
     useTableGames,
 } from '@/features/scoring/hooks/scoring-queries.hook.ts';
+import { tableHeading } from '@/features/scoring/labels.ts';
 import { WithdrawalNotice } from '@/features/teams/components/withdrawal-notice.component.tsx';
 import { BackLink } from '@/shared/components/back-link.component.tsx';
 import { LiveBadge } from '@/shared/components/live-badge.component.tsx';
@@ -124,7 +125,7 @@ export function ScoringPage({
             <div className="flex min-w-0 flex-col gap-1">
                 <div className="flex flex-wrap items-center gap-2">
                     <h1 className="text-xl font-semibold sm:text-2xl">
-                        {`${t('rounds.table')} ${table.tableNumber}`}
+                        {tableHeading(table.tableNumber, t)}
                         <span className="text-base font-normal text-muted-foreground">
                             {` · ${t('rounds.round')} ${table.roundNumber}`}
                         </span>

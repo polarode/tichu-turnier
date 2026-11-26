@@ -11,7 +11,7 @@ Tichu rules terms are in the
 ### Circles & people
 
 **Circle**:
-A group of people who play together and share one history: every Game and Match
+A group of people who play together and share one history: every Play
 belongs to exactly one Circle. A deployment hosts any number of Circles.
 _Avoid_: group, club, tenant
 
@@ -27,8 +27,8 @@ Circles through Circle Memberships; renaming keeps their history.
 _Avoid_: user, member, account
 
 **Guest**:
-A name typed into a seat for one Game, standing for someone who is not a Player. Has no
-identity beyond that Game and never appears in any statistic.
+A name typed into a seat for one Play, standing for someone who is not a Player. Has no
+identity beyond that Play and never appears in any statistic, whatever the Game Type.
 _Avoid_: guest player, placeholder player, anonymous
 
 **Account**:
@@ -56,11 +56,35 @@ _Avoid_: owner (the deployment role), moderator
 
 **Shared Login**:
 A Circle's own address and shared password, for anyone at the table without an
-Account: it lets them enter Games and see everything in that Circle, but not change
-or delete past Games.
+Account: it lets them enter Plays and see everything in that Circle, but not change
+or delete past Plays.
 _Avoid_: guest access, guest login, table access
 
 ### Play
+
+**Game Type**:
+A kind of game the app can record, such as Tichu or Rebel Princess. Every Circle can
+record every Game Type; each one has its own rules and its own words for what is played.
+_Avoid_: game (a Tichu Game is one deal), mode
+
+**Play**:
+One recorded game of any Game Type in a Circle, with who took part and when. A Tichu
+Game is a Play; a Rebel Princess Game will be one too. A Play exists from the moment
+it starts and may stay in progress while more is added to it (a Rebel Princess Game
+gains Rounds); each Game Type decides when its Play is finished.
+_Avoid_: session, record, entry
+
+**Correction**:
+A change to a recorded Play by any Account that reaches the Play's Circle, made in place
+and stamped with who changed it and when.
+_Avoid_: edit, override
+
+### Tichu
+
+**Game**:
+One deal of Tichu in a Circle, as defined by the Tichu Rules glossary: a Play of Game
+Type Tichu, standalone or within a Match.
+_Avoid_: hand, round, play (the cross-Game-Type term)
 
 **Standalone Game**:
 A Game that belongs to no Match: the default when people simply play a few deals in
@@ -89,8 +113,3 @@ _Avoid_: goal, limit, target points
 Two Players who played together in a Game, regardless of when or in which Match. Not
 created or named; it exists through the Games the pair played.
 _Avoid_: pair, partnership, side
-
-**Correction**:
-A change to a recorded Game by any Account that reaches the Game's Circle, made in place
-and stamped with who changed it and when.
-_Avoid_: edit, override

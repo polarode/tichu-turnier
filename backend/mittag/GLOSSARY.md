@@ -2,7 +2,8 @@
 
 A private games app for circles of card players who know each other, such as a lunch
 group at work: they record the games they play and follow their own history and stats.
-"Mittag" is a working name. Tichu rules terms are in the
+The product is called Kartenrunde (English: Card Crew); `mittag` is its code name.
+Tichu rules terms are in the
 [Tichu Rules glossary](../tichu-core/GLOSSARY.md).
 
 ## Language

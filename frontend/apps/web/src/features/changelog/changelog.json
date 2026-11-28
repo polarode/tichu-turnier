@@ -321,5 +321,14 @@
                 "text": "Shuffled table order hides who is leading"
             }
         ]
+    },
+    {
+        "date": "2026-11-28",
+        "changes": [
+            {
+                "type": "feature",
+                "text": "Install the app on an Android home screen: it opens full screen with its own icon"
+            }
+        ]
     }
 ]

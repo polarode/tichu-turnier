@@ -1,5 +1,8 @@
 package turnier.infra.rest
 
+import org.springframework.boot.web.server.MimeMappings
+import org.springframework.boot.web.server.WebServerFactoryCustomizer
+import org.springframework.boot.web.server.servlet.ConfigurableServletWebServerFactory
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.core.io.Resource
@@ -17,6 +20,14 @@ import org.springframework.web.servlet.resource.PathResourceResolver
  */
 @Configuration
 class SpaWebConfiguration {
+
+    // The static handler takes its types from the servlet container, which knows no
+    // .webmanifest and would serve the web app manifest as octet-stream.
+    @Bean
+    fun webManifestMimeMapping(): WebServerFactoryCustomizer<ConfigurableServletWebServerFactory> =
+        WebServerFactoryCustomizer { factory ->
+            factory.addMimeMappings(MimeMappings().apply { add("webmanifest", "application/manifest+json") })
+        }
 
     @Bean
     fun spaWebMvcConfigurer(): WebMvcConfigurer = object : WebMvcConfigurer {

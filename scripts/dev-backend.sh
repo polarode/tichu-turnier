@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Run the backend locally (without Docker) using the repo's `.env` for configuration.
+# Run the backend locally on the host, using the repo's `.env` for configuration.
 #
 # `.env` is written for docker compose: compose interpolates its values, so a literal
 # `$` (e.g. in a bcrypt hash) must be doubled as `$$`. Spring does not read `.env` and

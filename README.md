@@ -17,7 +17,7 @@ new architecture. Architectural decisions are recorded as ADRs in
 tichu-turnier/
 ├── backend/     # Kotlin + Spring Boot (Gradle), hexagonal architecture
 ├── frontend/    # React 19 + Vite + TanStack (pnpm workspace)
-├── deploy/      # single-origin production Docker image
+├── deploy/      # docs for the single-origin production image
 └── docs/        # ADRs and the operations runbook
 ```
 
@@ -43,10 +43,11 @@ each subproject for its details.
 
 ## Quick start
 
-### Everything at once (Docker)
+### Postgres + frontend (Docker), backend on the host
 
 ```bash
-docker compose up        # Postgres + backend + frontend dev server
+docker compose up        # Postgres + frontend dev server
+scripts/dev-backend.sh   # backend via ./gradlew :turnier:bootRun
 ```
 
 - Backend on http://localhost:8080, frontend on http://localhost:3000
@@ -54,29 +55,26 @@ docker compose up        # Postgres + backend + frontend dev server
   migrations on startup
 - Postgres is published on `localhost:${POSTGRES_PORT:-5432}`. If 5432 is
   already taken on your machine, `cp .env.example .env` and set `POSTGRES_PORT`
-  (e.g. `5433`) — the app containers reach the database over the compose network
-  regardless of the host port.
-- After changing backend code, rebuild with `docker compose up --build` (compose
-  reuses the existing image otherwise).
+  (e.g. `5433`).
 - The first platform admin (owner) is provisioned at backend startup from
   `OWNER_EMAIL` + `OWNER_PASSWORD_HASH` in `.env`; registration alone only creates a
   pending account that an owner must approve. Copy `.env.example` to `.env` and set a
   bcrypt hash to get in (see the file for the generation command).
 
-### Backend (without Docker)
+### Backend
 
-The easy path is the dev script, which reads the repo's `.env` (owner credentials,
-`POSTGRES_PORT`), un-escapes the compose `$$` escaping, points the datasource at
-`localhost:${POSTGRES_PORT}`, and starts Postgres via compose if nothing is listening:
+The dev script reads the repo's `.env` (owner credentials, `POSTGRES_PORT`),
+un-escapes the compose `$$` escaping, points the datasource at
+`localhost:${POSTGRES_PORT}`, starts Postgres via compose if nothing is listening, and
+runs `./gradlew :turnier:bootRun`:
 
 ```bash
 scripts/dev-backend.sh   # http://localhost:8080
 ```
 
-Manual equivalent (mind the differences from the docker setup): `.env` is only read
-by compose — Spring needs the owner credentials as real environment variables with
-**single** `$` in the bcrypt hash, and the datasource must be pointed at the port
-Postgres is actually published on:
+Manual equivalent: Spring does not read `.env`, so it needs the owner credentials as
+real environment variables with **single** `$` in the bcrypt hash, and the datasource
+must be pointed at the port Postgres is actually published on:
 
 ```bash
 cd backend

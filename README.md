@@ -51,6 +51,8 @@ scripts/dev-backend.sh   # backend via ./gradlew :turnier:bootRun
 ```
 
 - Backend on http://localhost:8080, frontend on http://localhost:3000
+- Mittag backend on http://localhost:8081 via `scripts/dev-mittag.sh`, using the `mittag`
+  database of the same compose postgres (created on a fresh volume only; see `docker-compose.yml`)
 - PostgreSQL data persists in the `pgdata` volume; the backend applies Flyway
   migrations on startup
 - Postgres is published on `localhost:${POSTGRES_PORT:-5432}`. If 5432 is

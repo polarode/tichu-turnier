@@ -80,7 +80,8 @@ backend/
 ├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml
 ├── auth-core/           # session-cookie auth mechanics (package auth), plain classes
 ├── tichu-core/          # pure Kotlin Tichu scoring (package tichu.rules), its GLOSSARY.md
-└── turnier/             # the tournament app (packages turnier.*), its GLOSSARY.md
+├── turnier/             # the tournament app (packages turnier.*), its GLOSSARY.md
+└── mittag/              # the Mittag app (packages mittag.*), its GLOSSARY.md and docs/adr
 ```
 
 `tichu-core` is a plain library: no Spring, no Jackson, only the Kotlin stdlib at runtime.
@@ -91,8 +92,9 @@ a session filter base) as plain classes without `@Configuration`; each app's
 `SecurityConfiguration` builds them from its own `app.auth.*` properties and keeps its own
 ports, principals, route rules and session tables.
 
-Each app module is hexagonal (ports & adapters). Dependencies point inward: `infra` → `application`
-→ `domain`. `domain` depends on nothing framework-specific.
+Each app module (`turnier`, `mittag`) is hexagonal (ports & adapters), and every rule in this
+section applies to each of them. Dependencies point inward: `infra` → `application` → `domain`.
+`domain` depends on nothing framework-specific. The tree is turnier's, as the example.
 
 ```
 backend/turnier/src/main/kotlin/turnier/
@@ -121,10 +123,24 @@ Rules:
 Run checks:
 ```bash
 cd backend
-./gradlew :turnier:test   # one module's unit + integration tests
+./gradlew :<module>:test  # one module's unit + integration tests, e.g. :turnier:test, :mittag:test
 ./gradlew build           # every module: compile + test + assemble
 ./gradlew :<module>:dependencies --write-locks  # after a dependency change, per module
 ```
+
+### Mittag
+
+- `mittag.core` is hexagonal (`domain`, `application/{api,usecase}`, `infra/{rest,persistence}`,
+  `vocabulary`). `mittag.main` holds `Application` and the `@Import`s. Each Game Type gets one
+  package `mittag.<game>` (`mittag.tichu`, later `mittag.rebelprincess`), itself hexagonal.
+- Game packages depend only on `mittag.core`; core depends on no game.
+  `backend/mittag/src/test/kotlin/mittag/ArchitectureTest.kt` (ArchUnit) enforces this. See [ADR 0003](backend/mittag/docs/adr/0003-game-types-as-modules-behind-plays.md).
+- One Flyway folder (`backend/mittag/src/main/resources/db/migration`). Core tables are unprefixed,
+  game tables are prefixed by game (`tichu_*`).
+- Run locally with `scripts/dev-mittag.sh` (`:mittag:bootRun`, http://localhost:8081, the compose
+  `mittag` database).
+- API changes stay backward compatible for one deploy: frontend and backend deploy independently
+  ([ADR 0002](backend/mittag/docs/adr/0002-two-containers-one-origin.md)).
 
 ## Frontend (`frontend/`) — React + Vite + TanStack (pnpm workspace)
 

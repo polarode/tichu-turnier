@@ -11,6 +11,9 @@ services:
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
+      # Creates the `mittag` role and database. Runs only when the pgdata volume is new;
+      # for an existing volume run `docker compose down -v` (drops all data) or CREATE them by hand.
+      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tichu -d tichu_turnier"]
       interval: 5s

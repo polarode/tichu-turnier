@@ -3,7 +3,8 @@ name: CI - Deploy Image
 # Builds the single-origin deploy image (ADR 0002, `backend/turnier/Dockerfile`).
 # The SPA and the boot jar are built here, outside Docker: the jar carries the SPA under
 # `static/`, and the image is a JRE plus that jar.
-#   - PRs: build only — catch build, test and Docker breakage before main.
+#   - PRs: build only — catch build, test and Docker breakage before main. Every PR
+#     runs it, because the main ruleset requires this check.
 #   - main: build + push to GHCR as `sha-<git-sha>` (immutable) and `latest`.
 #     Coolify on the VPS watches GHCR and deploys the new image automatically.
 #
@@ -25,20 +26,11 @@ on:
       - 'frontend/**'
       - 'deploy/**'
       - '.github/workflows/deploy-image.yml'
+  # No path filter on PRs: the check is required by the main ruleset, and a required
+  # check that path filtering skips stays pending and blocks the merge.
   pull_request:
     branches:
       - main
-    paths:
-      - 'backend/turnier/**'
-      - 'backend/tichu-core/**'
-      - 'backend/auth-core/**'
-      - 'backend/gradle/**'
-      - 'backend/*.gradle.kts'
-      - 'backend/gradlew'
-      - 'backend/gradlew.bat'
-      - 'frontend/**'
-      - 'deploy/**'
-      - '.github/workflows/deploy-image.yml'
 
 env:
   IMAGE: ghcr.io/${{ github.repository }}

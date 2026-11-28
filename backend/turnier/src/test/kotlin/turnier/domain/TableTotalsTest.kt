@@ -3,6 +3,7 @@ package turnier.domain
 import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import tichu.rules.TichuCall
 
 /**
  * Unit tests for the pure Table Totals computation (GLOSSARY.md: **Table Totals**):

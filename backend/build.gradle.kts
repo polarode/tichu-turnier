@@ -26,7 +26,7 @@ subprojects {
 
     // Pin resolved dependency versions in each module's gradle.lockfile so Trivy (CVE scan +
     // CycloneDX SBOM in .github/workflows/security.yml) sees the full transitive
-    // tree. Regenerate after dependency changes: ./gradlew :turnier:dependencies --write-locks
+    // tree. Regenerate after dependency changes: ./gradlew :<module>:dependencies --write-locks
     dependencyLocking {
         lockAllConfigurations()
     }

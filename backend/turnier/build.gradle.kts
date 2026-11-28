@@ -24,6 +24,8 @@ dependencies {
     implementation(libs.flyway.core)
     implementation(libs.flyway.database.postgresql)
     implementation(libs.jackson.module.kotlin)
+    // Pure Tichu scoring rules (backend/tichu-core); turnier wraps them in GameScoring.
+    implementation(project(":tichu-core"))
     // The persistence adapter reads PostgreSQL-specific server error details (unique
     // constraint races) but must not hard-depend on the driver at runtime; it is already
     // a runtime dependency below.

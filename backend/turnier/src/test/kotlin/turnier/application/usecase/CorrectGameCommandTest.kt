@@ -1,5 +1,6 @@
 package turnier.application.usecase
 
+import tichu.rules.TichuCall
 import turnier.testsupport.InMemoryAdminUserRepository
 import turnier.application.api.AuthenticatedTeam
 import turnier.application.api.CorrectGame
@@ -22,7 +23,6 @@ import turnier.domain.TableId
 import turnier.domain.TableKey
 import turnier.domain.Team
 import turnier.domain.TeamId
-import turnier.domain.TichuCall
 import turnier.domain.Tournament
 import turnier.domain.TournamentEvent
 import turnier.domain.TournamentEventType

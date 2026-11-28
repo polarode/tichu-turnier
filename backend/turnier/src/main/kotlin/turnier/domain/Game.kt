@@ -1,5 +1,7 @@
 package turnier.domain
 
+import tichu.rules.TichuCall
+
 /**
  * One played game at a round table: the recorded raw facts (ADR 0004) of the
  * two playing teams — [team1], [team2], their base scores and each player's

@@ -1,5 +1,6 @@
 package turnier.infra.persistence
 
+import tichu.rules.TichuCall
 import turnier.domain.AdminUserId
 import turnier.domain.ForfeitCompensation
 import turnier.domain.Game
@@ -12,7 +13,6 @@ import turnier.domain.Team
 import turnier.domain.TeamId
 import turnier.domain.TeamRepository
 import turnier.domain.TeamResult
-import turnier.domain.TichuCall
 import turnier.domain.Tournament
 import turnier.domain.TournamentId
 import turnier.domain.TournamentRepository

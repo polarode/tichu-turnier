@@ -1,5 +1,6 @@
 package turnier.infra.rest
 
+import tichu.rules.TichuCall
 import turnier.domain.AdminUserRepository
 import turnier.domain.Game
 import turnier.domain.GameKey
@@ -11,7 +12,6 @@ import turnier.domain.TableConfirmationRepository
 import turnier.domain.TableKey
 import turnier.domain.TeamId
 import turnier.domain.TeamResult
-import turnier.domain.TichuCall
 import turnier.domain.TournamentId
 import turnier.domain.TournamentSettings
 import turnier.testsupport.PostgresBackedIntegrationTest

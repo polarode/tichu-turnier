@@ -1,5 +1,6 @@
 package turnier.domain
 
+import tichu.rules.TichuCall
 import turnier.testsupport.teamOf
 import java.time.Instant
 import kotlin.test.Test

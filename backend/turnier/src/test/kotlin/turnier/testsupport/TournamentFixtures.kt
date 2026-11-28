@@ -1,5 +1,6 @@
 package turnier.testsupport
 
+import tichu.rules.TichuCall
 import turnier.domain.Game
 import turnier.domain.GameKey
 import turnier.domain.Player
@@ -8,7 +9,6 @@ import turnier.domain.PlayerResult
 import turnier.domain.Team
 import turnier.domain.TeamId
 import turnier.domain.TeamResult
-import turnier.domain.TichuCall
 import turnier.domain.TournamentId
 import turnier.domain.TournamentSettings
 

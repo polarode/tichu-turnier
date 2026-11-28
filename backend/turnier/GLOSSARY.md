@@ -195,8 +195,8 @@ ranking stays a surprise until it is announced.
 _Avoid_: results, final standings
 
 **Tichu Points (TP)**:
-The card points a team accumulates from playing games (base scores summing to
-100 plus Tichu bonuses); the secondary standings tie-breaker behind VP — winning
+The points a team accumulates from playing games: its Game Scores summed (base
+scores plus the Tichu and Double Win bonuses); the secondary standings tie-breaker behind VP — winning
 with a bigger TP margin therefore ranks a team higher on equal VP.
 _Avoid_: points, score
 

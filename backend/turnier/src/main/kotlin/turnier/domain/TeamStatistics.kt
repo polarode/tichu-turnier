@@ -1,5 +1,7 @@
 package turnier.domain
 
+import tichu.rules.TichuCall
+
 /**
  * One team's Team Statistics (GLOSSARY.md), derived at read time from the raw game
  * facts of completed tables only (ADR 0004). Team-only, never per player:

@@ -1,5 +1,6 @@
 package turnier.infra.rest
 
+import tichu.rules.TichuCall
 import turnier.domain.AdminUserId
 import turnier.domain.AdminUserRepository
 import turnier.domain.Game
@@ -24,7 +25,6 @@ import turnier.domain.TeamRepository
 import turnier.domain.TeamResult
 import turnier.domain.TeamToken
 import turnier.domain.TeamTokenRepository
-import turnier.domain.TichuCall
 import turnier.domain.Tournament
 import turnier.domain.TournamentId
 import turnier.domain.TournamentRepository

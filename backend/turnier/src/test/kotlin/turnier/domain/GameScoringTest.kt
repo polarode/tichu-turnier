@@ -1,13 +1,16 @@
 package turnier.domain
 
+import tichu.rules.TichuCall
+import turnier.vocabulary.ErrorCode
 import turnier.vocabulary.GameValidationException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 
 /**
- * Unit tests for the pure game scoring component (issue #99, S5a). All tests work
- * at the public seam [GameScoring.score]; no Spring, no persistence.
+ * Unit tests for the game scoring facade (issue #99, S5a; delegation to tichu-core in
+ * #180). All tests work at the public seam [GameScoring.score]; no Spring, no persistence.
+ * The Tichu rules themselves are tested in tichu-core.
  */
 class GameScoringTest {
 
@@ -18,6 +21,13 @@ class GameScoringTest {
 
     private fun playerResult(position: Int?, call: TichuCall = TichuCall.NONE, bombs: Int = 0) =
         PlayerResult(players[nextPlayer++], position, call, bombs)
+
+    /** Scores the game and returns the rejection, checking its stable code too. */
+    private fun rejection(teams: List<TeamResult>): GameValidationException {
+        val error = assertFailsWith<GameValidationException> { GameScoring.score(teams, settings) }
+        assertEquals(ErrorCode.GAME_VALIDATION_INVALID, error.code)
+        return error
+    }
 
     @Test
     fun `plain game derives bonuses, total TP and VP from raw facts`() {
@@ -34,36 +44,6 @@ class GameScoringTest {
         assertEquals(2, outcome.victoryPoints[TeamId("t1")])
         assertEquals(0, outcome.victoryPoints[TeamId("t2")])
         assertEquals(null, outcome.doubleWinTeam)
-    }
-
-    @Test
-    fun `successful grand tichu yields plus 200, failed yields minus 200`() {
-        val outcome = GameScoring.score(
-            teams = listOf(
-                TeamResult(TeamId("t1"), 30, listOf(playerResult(1, TichuCall.GRAND), playerResult(3))),
-                TeamResult(TeamId("t2"), 70, listOf(playerResult(2), playerResult(4, TichuCall.GRAND))),
-            ),
-            settings = settings,
-        )
-
-        assertEquals(230, outcome.teamPoints[TeamId("t1")])
-        assertEquals(-130, outcome.teamPoints[TeamId("t2")])
-        assertEquals(2, outcome.victoryPoints[TeamId("t1")])
-        assertEquals(0, outcome.victoryPoints[TeamId("t2")])
-    }
-
-    @Test
-    fun `failed small tichu yields minus 100`() {
-        val outcome = GameScoring.score(
-            teams = listOf(
-                TeamResult(TeamId("t1"), 80, listOf(playerResult(2, TichuCall.SMALL), playerResult(4))),
-                TeamResult(TeamId("t2"), 20, listOf(playerResult(1), playerResult(3))),
-            ),
-            settings = settings,
-        )
-
-        assertEquals(-20, outcome.teamPoints[TeamId("t1")])
-        assertEquals(20, outcome.teamPoints[TeamId("t2")])
     }
 
     @Test
@@ -132,99 +112,141 @@ class GameScoringTest {
         assertEquals(setOf(players[0]), outcome.tichuSuccesses)
     }
 
-    // --- validation: every rejection below ports a case from the v1 matrix ---
+    // --- validation: teams and players (turnier's own checks, before the core) ---
 
     @Test
-    fun `rejects wrong number of participants`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(3))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(2))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `rejects a game without exactly two teams under field teams`() {
+        val error = rejection(
+            listOf(TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(3)))),
+        )
+
+        assertEquals("teams", error.field)
+        assertEquals("A game needs exactly 2 playing teams, got 1", error.message)
     }
 
     @Test
-    fun `rejects duplicate positions`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(1))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(3), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `rejects a team without exactly two players under field players`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(3))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(2))),
+            ),
+        )
+
+        assertEquals("players", error.field)
+        assertEquals("Team t2 must field exactly 2 players, got 1", error.message)
     }
 
     @Test
-    fun `rejects the same player on both teams`() {
+    fun `rejects a team whose two players are the same player under field players`() {
+        val twin = PlayerId("twin")
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(PlayerResult(twin, 1, TichuCall.NONE, 0), PlayerResult(twin, 3, TichuCall.NONE, 0))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(2), playerResult(4))),
+            ),
+        )
+
+        assertEquals("players", error.field)
+        assertEquals("The two players of team t1 must be distinct", error.message)
+    }
+
+    @Test
+    fun `rejects the same player on both teams under field players`() {
         val shared = PlayerId("shared")
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(PlayerResult(shared, 1, TichuCall.NONE, 0), playerResult(3))),
-                    TeamResult(TeamId("t2"), 50, listOf(PlayerResult(shared, 2, TichuCall.NONE, 0), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(PlayerResult(shared, 1, TichuCall.NONE, 0), playerResult(3))),
+                TeamResult(TeamId("t2"), 50, listOf(PlayerResult(shared, 2, TichuCall.NONE, 0), playerResult(4))),
+            ),
+        )
+
+        assertEquals("players", error.field)
+        assertEquals("A player may not play for both teams", error.message)
+    }
+
+    // --- validation: one test per RuleViolation, asserting the field it maps to ---
+
+    @Test
+    fun `base score sum violation is reported under field baseScore`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 60, listOf(playerResult(1), playerResult(3))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(2), playerResult(4))),
+            ),
+        )
+
+        assertEquals("baseScore", error.field)
+        assertEquals("The two teams' base scores must sum to 100", error.message)
     }
 
     @Test
-    fun `rejects base scores not summing to 100`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 60, listOf(playerResult(1), playerResult(3))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(2), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `double win with non-zero base scores is reported under field baseScore`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(2))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(null), playerResult(null))),
+            ),
+        )
+
+        assertEquals("baseScore", error.field)
+        assertEquals("A double win forces base scores 0/0", error.message)
     }
 
     @Test
-    fun `rejects double win with non-zero base scores`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(2))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(null), playerResult(null))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `partial double win where a loser still has a position is reported under field position`() {
+        // Base 0/0 so the base-score check passes and the position check is the one reached.
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 0, listOf(playerResult(1), playerResult(2))),
+                TeamResult(TeamId("t2"), 0, listOf(playerResult(3), playerResult(4))),
+            ),
+        )
+
+        assertEquals("position", error.field)
+        assertEquals("In a double win the winners hold positions 1 and 2", error.message)
     }
 
     @Test
-    fun `rejects partial double win where a loser still has a position`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(2))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(3), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `duplicate positions outside a double win are reported under field position`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(1))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(3), playerResult(4))),
+            ),
+        )
+
+        assertEquals("position", error.field)
+        assertEquals("Positions must be unique 1..4 without gaps", error.message)
     }
 
     @Test
-    fun `rejects a position gap outside a double win`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(3))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(3), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
+    fun `position gap outside a double win is reported under field position`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(playerResult(1), playerResult(3))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(3), playerResult(4))),
+            ),
+        )
+
+        assertEquals("position", error.field)
+        assertEquals("Positions must be unique 1..4 without gaps", error.message)
     }
+
+    @Test
+    fun `bomb count outside 0 to 3 is reported under field bombs`() {
+        val error = rejection(
+            listOf(
+                TeamResult(TeamId("t1"), 50, listOf(playerResult(1, bombs = 5), playerResult(3))),
+                TeamResult(TeamId("t2"), 50, listOf(playerResult(2), playerResult(4))),
+            ),
+        )
+
+        assertEquals("bombs", error.field)
+        assertEquals("Bomb count must be between 0 and 3", error.message)
+    }
+
+    // --- settings reach the rules ---
 
     @Test
     fun `grand tichu is worth the tournament's bonus, here 100 like a small tichu`() {
@@ -258,48 +280,7 @@ class GameScoringTest {
         assertEquals(3, outcome.victoryPoints[TeamId("t1")])
     }
 
-    @Test
-    fun `rejects bomb count outside 0 to 3`() {
-        assertFailsWith<GameValidationException> {
-            GameScoring.score(
-                teams = listOf(
-                    TeamResult(TeamId("t1"), 50, listOf(playerResult(1, bombs = 5), playerResult(3))),
-                    TeamResult(TeamId("t2"), 50, listOf(playerResult(2), playerResult(4))),
-                ),
-                settings = settings,
-            )
-        }
-    }
-
-    @Test
-    fun `successful grand tichu by a double-win winner stacks both bonuses`() {
-        val outcome = GameScoring.score(
-            teams = listOf(
-                TeamResult(TeamId("t1"), 0, listOf(playerResult(1, TichuCall.GRAND), playerResult(2))),
-                TeamResult(TeamId("t2"), 0, listOf(playerResult(null), playerResult(null))),
-            ),
-            settings = settings,
-        )
-
-        // 0 base + 200 grand + 200 double win.
-        assertEquals(400, outcome.teamPoints[TeamId("t1")])
-        assertEquals(0, outcome.teamPoints[TeamId("t2")])
-    }
-
-    @Test
-    fun `failed grand tichu by a double-win loser is still penalized`() {
-        val outcome = GameScoring.score(
-            teams = listOf(
-                TeamResult(TeamId("t1"), 0, listOf(playerResult(1), playerResult(2))),
-                TeamResult(TeamId("t2"), 0, listOf(playerResult(null, TichuCall.GRAND), playerResult(null))),
-            ),
-            settings = settings,
-        )
-
-        // The loser never finished, so the call failed: 0 base - 200 penalty.
-        assertEquals(200, outcome.teamPoints[TeamId("t1")])
-        assertEquals(-200, outcome.teamPoints[TeamId("t2")])
-    }
+    // --- victory points ---
 
     @Test
     fun `double win with a failed call levelling TP still leaves the losers without a tie point`() {

@@ -1,12 +1,12 @@
 package turnier.infra.persistence
 
+import tichu.rules.TichuCall
 import turnier.domain.AdminUserId
 import turnier.domain.Game
 import turnier.domain.GameCorrection
 import turnier.domain.GameParticipant
 import turnier.domain.PlayerId
 import turnier.domain.TeamId
-import turnier.domain.TichuCall
 import turnier.domain.TournamentId
 import jakarta.persistence.Column
 import jakarta.persistence.Entity

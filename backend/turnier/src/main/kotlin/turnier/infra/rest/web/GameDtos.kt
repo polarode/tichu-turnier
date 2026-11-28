@@ -1,5 +1,6 @@
 package turnier.infra.rest.web
 
+import tichu.rules.TichuCall
 import turnier.application.api.PlayerResultInput
 import turnier.application.api.RecordedGame
 import turnier.application.api.RecordedPlayer
@@ -8,7 +9,6 @@ import turnier.application.api.TeamResultInput
 import turnier.domain.GameCorrection
 import turnier.domain.GameOutcome
 import turnier.domain.PlayerId
-import turnier.domain.TichuCall
 import turnier.domain.TeamId
 import turnier.domain.TournamentId
 import jakarta.validation.constraints.Max

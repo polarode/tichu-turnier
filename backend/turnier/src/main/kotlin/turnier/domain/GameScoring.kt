@@ -1,16 +1,15 @@
 package turnier.domain
 
+import tichu.rules.GameFacts
+import tichu.rules.PlayerFacts
+import tichu.rules.RuleViolation
+import tichu.rules.Side
+import tichu.rules.TeamFacts
+import tichu.rules.TeamScore
+import tichu.rules.TichuCall
+import tichu.rules.TichuRuleViolation
+import tichu.rules.score as scoreGame
 import turnier.vocabulary.GameValidationException
-
-/**
- * A player's pre-deal announcement: none, small Tichu (after first card) or grand
- * Tichu (before any card). Its bonus amount comes from the tournament settings.
- */
-enum class TichuCall {
-    NONE,
-    SMALL,
-    GRAND,
-}
 
 /**
  * The raw, recorded facts of one player in a game: finish [position] (null when the
@@ -51,66 +50,81 @@ data class GameOutcome(
 )
 
 /**
- * Pure, framework-free scoring component: raw player facts → [GameOutcome].
- * Validates the game against the v1 rules and derives everything derivable
- * (success, double win, bonuses, TP, VP) in one path. No persistence, no Spring —
- * unit-tested in isolation (issue #99, S5a).
+ * Turnier's facade over the Tichu rules in backend/tichu-core (issue #99, S5a; #180).
+ * It checks what only turnier can see (team and player count, player identity), hands
+ * the positional facts to tichu-core for the Tichu rules, maps a rule violation to a
+ * [GameValidationException] with its field, then zips the result back onto
+ * TeamId/PlayerId and derives the Victory Points. No persistence, no Spring.
  */
 object GameScoring {
 
-    private const val SMALL_TICHU_BONUS = 100
-
     fun score(teams: List<TeamResult>, settings: TournamentSettings): GameOutcome {
         validateTeams(teams)
-        val doubleWinTeam = findDoubleWinTeam(teams)
-        validateBaseScores(teams, doubleWinTeam)
-        validatePositions(teams, doubleWinTeam)
-        validateBombs(teams)
-
-        val successes = teams
-            .flatMap { it.players }
-            .filter { it.isSuccess }
-            .map { it.playerId }
-            .toSet()
-
-        val teamPoints = teams.associate { it.teamId to totalPoints(it, doubleWinTeam, settings) }
-        val tie = teamPoints.values.distinct().size == 1
-        val victoryPoints = teams.associate { team ->
-            // A double win decides the game outright: the losers get 0 VP even if a
-            // failed call by the winners levels the TP totals.
-            val vp = when {
-                doubleWinTeam != null -> if (team.teamId == doubleWinTeam) 3 else 0
-                else -> when {
-                    tie -> 1
-                    teamPoints[team.teamId] == teamPoints.values.max() -> 2
-                    else -> 0
-                }
-            }
-            team.teamId to vp
+        val (first, second) = teams
+        val game = GameFacts(first = first.toFacts(), second = second.toFacts())
+        val result = try {
+            scoreGame(game, settings.scoringRules())
+        } catch (violation: TichuRuleViolation) {
+            throw violation.toValidationException()
         }
 
-        return GameOutcome(successes, doubleWinTeam, teamPoints, victoryPoints)
+        val teamScores = listOf(first to result.first, second to result.second)
+        val tichuSuccesses = teamScores.flatMap { (team, score) -> team.successfulPlayers(score) }.toSet()
+        val teamPoints = teamScores.associate { (team, score) -> team.teamId to score.gameScore }
+        val doubleWinTeam = when (result.doubleWin) {
+            Side.FIRST -> first.teamId
+            Side.SECOND -> second.teamId
+            null -> null
+        }
+
+        return GameOutcome(
+            tichuSuccesses = tichuSuccesses,
+            doubleWinTeam = doubleWinTeam,
+            teamPoints = teamPoints,
+            victoryPoints = victoryPoints(teamPoints, doubleWinTeam),
+        )
     }
 
-    /** The team whose players hold positions 1 and 2, if any. */
-    private fun findDoubleWinTeam(teams: List<TeamResult>): TeamId? =
-        teams
-            .firstOrNull { team -> team.players.mapNotNull { it.position }.sorted() == listOf(1, 2) }
-            ?.teamId
-
-    private fun totalPoints(team: TeamResult, doubleWinTeam: TeamId?, settings: TournamentSettings): Int {
-        var points = team.baseScore
-        for (player in team.players) {
-            points += when {
-                player.isSuccess && player.call == TichuCall.GRAND -> settings.grandTichuBonus
-                player.isSuccess -> SMALL_TICHU_BONUS
-                player.call == TichuCall.GRAND -> -settings.grandTichuBonus
-                player.call == TichuCall.SMALL -> -SMALL_TICHU_BONUS
+    /**
+     * Victory Points for one game. A double win decides it outright: the winners get 3
+     * and the losers 0, even if a failed call by the winners levels the TP totals.
+     * Otherwise a tie gives 1 each and the higher total 2.
+     */
+    private fun victoryPoints(teamPoints: Map<TeamId, Int>, doubleWinTeam: TeamId?): Map<TeamId, Int> {
+        val tie = teamPoints.values.distinct().size == 1
+        return teamPoints.mapValues { (teamId, points) ->
+            when {
+                doubleWinTeam != null -> if (teamId == doubleWinTeam) 3 else 0
+                tie -> 1
+                points == teamPoints.values.max() -> 2
                 else -> 0
             }
         }
-        if (team.teamId == doubleWinTeam) points += settings.doubleWinBonus
-        return points
+    }
+
+    /** The team's players by tichu-core position: the first player is position one of the team. */
+    private fun TeamResult.toFacts(): TeamFacts = TeamFacts(
+        baseScore = baseScore,
+        first = players[0].toFacts(),
+        second = players[1].toFacts(),
+    )
+
+    private fun PlayerResult.toFacts(): PlayerFacts = PlayerFacts(position, call, bombs)
+
+    /** The ids of this team's players whose Tichu call succeeded, in seat order. */
+    private fun TeamResult.successfulPlayers(score: TeamScore): List<PlayerId> = listOfNotNull(
+        players[0].playerId.takeIf { score.first.tichuSuccess },
+        players[1].playerId.takeIf { score.second.tichuSuccess },
+    )
+
+    /** Maps a tichu-core rule violation to the field the frontend highlights (API unchanged). */
+    private fun TichuRuleViolation.toValidationException(): GameValidationException {
+        val field = when (reason) {
+            RuleViolation.DOUBLE_WIN_BASE_SCORE, RuleViolation.BASE_SCORE_SUM -> "baseScore"
+            RuleViolation.DOUBLE_WIN_POSITIONS, RuleViolation.POSITIONS -> "position"
+            RuleViolation.BOMBS -> "bombs"
+        }
+        return GameValidationException(field, message.orEmpty())
     }
 
     private fun validateTeams(teams: List<TeamResult>) {
@@ -135,40 +149,6 @@ object GameScoring {
         val secondIds = second.players.map { it.playerId }.toSet()
         if (first.players.any { it.playerId in secondIds }) {
             throw GameValidationException("players", "A player may not play for both teams")
-        }
-    }
-
-    private fun validateBaseScores(teams: List<TeamResult>, doubleWinTeam: TeamId?) {
-        val expected = if (doubleWinTeam != null) 0 else 100
-        if (doubleWinTeam != null) {
-            // A double win forces base 0/0 literally — not merely summing to 0.
-            if (teams.any { it.baseScore != 0 }) {
-                throw GameValidationException("baseScore", "A double win forces base scores 0/0")
-            }
-        } else if (teams.sumOf { it.baseScore } != expected) {
-            throw GameValidationException("baseScore", "The two teams' base scores must sum to 100")
-        }
-    }
-
-    private fun validatePositions(teams: List<TeamResult>, doubleWinTeam: TeamId?) {
-        val positions = teams.flatMap { it.players }.map { it.position }.filterNotNull()
-        if (doubleWinTeam != null) {
-            // All-or-nothing: winners hold exactly 1 and 2, every loser has no position.
-            if (positions.sorted() != listOf(1, 2)) {
-                throw GameValidationException("position", "In a double win the winners hold positions 1 and 2")
-            }
-        } else if (positions.sorted() != listOf(1, 2, 3, 4)) {
-            throw GameValidationException("position", "Positions must be unique 1..4 without gaps")
-        }
-    }
-
-    private fun validateBombs(teams: List<TeamResult>) {
-        for (team in teams) {
-            for (player in team.players) {
-                if (player.bombs !in 0..3) {
-                    throw GameValidationException("bombs", "Bomb count must be between 0 and 3")
-                }
-            }
         }
     }
 }

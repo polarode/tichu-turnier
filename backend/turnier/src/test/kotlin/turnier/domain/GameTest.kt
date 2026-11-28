@@ -1,5 +1,6 @@
 package turnier.domain
 
+import tichu.rules.TichuCall
 import turnier.vocabulary.GameValidationException
 import kotlin.test.Test
 import kotlin.test.assertEquals

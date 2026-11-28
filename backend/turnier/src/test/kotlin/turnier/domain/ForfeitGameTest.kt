@@ -4,6 +4,7 @@ import java.time.Instant
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import tichu.rules.TichuCall
 
 /**
  * Unit tests for the Forfeit Games of a withdrawn team (GLOSSARY.md: **Forfeit Game**,

@@ -1,5 +1,6 @@
 package turnier.domain
 
+import tichu.rules.ScoringRules
 import java.time.Instant
 
 /**
@@ -86,6 +87,12 @@ data class TournamentSettings(
      */
     val shuffledTables: Boolean = true,
 ) {
+    /** The bonus amounts tichu-core scores a game with; a small Tichu stays fixed there. */
+    fun scoringRules(): ScoringRules = ScoringRules(
+        grandTichuBonus = grandTichuBonus,
+        doubleWinBonus = doubleWinBonus,
+    )
+
     companion object {
         val GRAND_TICHU_BONUS_OPTIONS = setOf(100, 200)
         val DOUBLE_WIN_BONUS_OPTIONS = setOf(100, 200)

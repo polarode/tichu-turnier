@@ -78,8 +78,13 @@ a version), and each module keeps its own `gradle.lockfile`.
 ```
 backend/
 ├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml
+├── tichu-core/          # pure Kotlin Tichu scoring (package tichu.rules), its GLOSSARY.md
 └── turnier/             # the tournament app (packages turnier.*), its GLOSSARY.md
 ```
+
+`tichu-core` is a plain library: no Spring, no Jackson, only the Kotlin stdlib at runtime.
+It scores a game by position; each app wraps it, attaches its own ids and maps a
+`TichuRuleViolation` to its own error codes (turnier: `domain/GameScoring.kt`).
 
 Each app module is hexagonal (ports & adapters). Dependencies point inward: `infra` → `application`
 → `domain`. `domain` depends on nothing framework-specific.
@@ -113,7 +118,7 @@ Run checks:
 cd backend
 ./gradlew :turnier:test   # one module's unit + integration tests
 ./gradlew build           # every module: compile + test + assemble
-./gradlew :turnier:dependencies --write-locks   # after a dependency change
+./gradlew :<module>:dependencies --write-locks  # after a dependency change, per module
 ```
 
 ## Frontend (`frontend/`) — React + Vite + TanStack (pnpm workspace)

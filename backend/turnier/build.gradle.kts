@@ -6,6 +6,8 @@ plugins {
     alias(libs.plugins.spring.dependency.management)
 }
 
+group = "turnier"
+
 // Spring Boot 3.4 manages Testcontainers 1.20.x, whose docker-java cannot talk to
 // Docker Engine 29 (the engine answers with 400). 1.21.x fixed the negotiation.
 // The version lives in gradle/libs.versions.toml.

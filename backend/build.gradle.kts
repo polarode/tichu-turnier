@@ -9,7 +9,6 @@ plugins {
 }
 
 subprojects {
-    group = "turnier"
     version = "0.0.1"
 
     repositories {

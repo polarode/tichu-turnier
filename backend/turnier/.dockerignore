@@ -1,0 +1,3 @@
+# Build context: only the boot jar reaches the daemon.
+*
+!build/libs/app.jar

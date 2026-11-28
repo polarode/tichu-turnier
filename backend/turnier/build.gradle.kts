@@ -44,3 +44,16 @@ tasks.bootJar {
     // Fixed name so the Docker image can copy it without knowing the version.
     archiveFileName = "app.jar"
 }
+
+// Optional SPA bundle, e.g. `./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist`
+// (relative to backend/). The dist replaces the tracked placeholder under static/.
+val spaDist = providers.gradleProperty("spaDist")
+
+tasks.processResources {
+    if (spaDist.isPresent) {
+        exclude("static/**")
+        from(rootProject.file(spaDist.get())) {
+            into("static")
+        }
+    }
+}

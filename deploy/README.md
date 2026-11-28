@@ -1,11 +1,17 @@
 # Single-origin deploy image
 
 One Docker image serves the built SPA and the backend API from a single origin
-(ADR 0002). Build from the repository root:
+(ADR 0002). The SPA and the boot jar are built first, outside Docker; the image
+(`backend/turnier/Dockerfile`) only adds the jar to a JRE. From the repository root:
 
 ```bash
-docker build -f deploy/Dockerfile -t tichu-turnier .
+(cd frontend && pnpm install --frozen-lockfile && VITE_API_URL=/ pnpm --filter @tichu/web build)
+(cd backend && ./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist)
+docker build -t tichu-turnier backend/turnier
 ```
+
+`-PspaDist` replaces the placeholder under `static/` with the SPA bundle; without it
+the jar carries only the placeholder page. Add `-x test` to skip the tests locally.
 
 ## Run it locally
 
@@ -59,8 +65,9 @@ secured with a subdomain + Let's Encrypt (#50).
 
 Topology:
 
-- **Image**: CI (`.github/workflows/deploy-image.yml`) builds `deploy/Dockerfile`
-  on every push to `main` and pushes it to the **public** GHCR package
+- **Image**: CI (`.github/workflows/deploy-image.yml`) builds the SPA and the
+  jar (running the backend tests), then the image from `backend/turnier/Dockerfile`,
+  on every push to `main`, and pushes it to the **public** GHCR package
   `ghcr.io/polarode/tichu-turnier`, tagged `sha-<git-sha>` (immutable) and
   `latest`. No secrets are baked in (#43); PRs build the image without pushing.
 - **Registry → VPS**: the image is public, so the VPS pulls it without any
@@ -110,9 +117,9 @@ goes into the closing comment of the deploy issue.
 
 ## What the image contains
 
-- Multi-stage build: Node + pnpm build the SPA (`VITE_API_URL=/`), Gradle builds
-  the boot jar with the SPA bundle on the classpath, and the runtime is a bare
-  JRE running the jar.
+- A bare JRE (`eclipse-temurin:21-jre-alpine`) running the boot jar as the non-root
+  user `app`. The jar holds the SPA bundle (built with `VITE_API_URL=/`) under
+  `static/`.
 - No secrets are baked in: everything sensitive is runtime configuration.
-- The per-app Dockerfiles (`backend/Dockerfile`, dev compose setup) are
-  untouched and remain the local development path.
+- Local development does not use the image: compose runs Postgres and the frontend
+  dev server, and `scripts/dev-backend.sh` runs the backend on the host.

@@ -49,7 +49,7 @@ tasks.bootJar {
     archiveFileName = "app.jar"
 }
 
-// Optional SPA bundle, e.g. `./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist`
+// Optional SPA bundle, e.g. `./gradlew :turnier:build -PspaDist=../frontend/apps/turnier/dist`
 // (relative to backend/). The dist replaces the tracked placeholder under static/ in the
 // boot jar only, so the tests keep running against the placeholder.
 val spaDist = providers.gradleProperty("spaDist")

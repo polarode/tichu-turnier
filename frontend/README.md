@@ -1,26 +1,30 @@
 # Frontend — React + Vite + TanStack
 
-A pnpm workspace. The app lives in `apps/web`; shared UI primitives in
+A pnpm workspace. The app lives in `apps/turnier`; shared UI primitives in
 `packages/ui`. See the root [`AGENTS.md`](../AGENTS.md) for conventions.
 
 ## Run
 
 ```bash
 pnpm install
-pnpm dev          # http://localhost:3000 (expects backend on :8080)
+pnpm dev:turnier  # http://localhost:3000 (expects backend on :8080)
 pnpm typecheck
 pnpm lint
 pnpm format:check # `pnpm format` rewrites files
 pnpm test
 ```
 
+The app moved from `apps/web` to `apps/turnier`, so an existing Docker dev setup leaves the old
+`<project>_frontend_web_node_modules` volume unused; find it with
+`docker volume ls | grep frontend_web_node_modules` and remove it with `docker volume rm`.
+
 Point the app at a different backend with `VITE_API_URL`:
 
 ```bash
-VITE_API_URL=http://localhost:9000 pnpm dev
+VITE_API_URL=http://localhost:9000 pnpm dev:turnier
 ```
 
-## Structure (`apps/web/src`)
+## Structure (`apps/turnier/src`)
 
 ```
 domain/              # framework-free domain models + write inputs

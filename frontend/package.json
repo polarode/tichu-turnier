@@ -3,8 +3,9 @@
     "version": "0.0.0",
     "private": true,
     "scripts": {
-        "dev": "pnpm --filter @tichu/web dev",
-        "build": "pnpm --filter @tichu/web build",
+        "dev:turnier": "pnpm --filter @tichu/turnier dev",
+        "dev:mittag": "pnpm --filter @tichu/mittag dev",
+        "build": "pnpm -r build",
         "typecheck": "pnpm -r typecheck",
         "lint": "oxlint",
         "test": "pnpm -r test",

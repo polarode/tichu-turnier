@@ -95,7 +95,7 @@ lives in PostgreSQL and survives restarts.
 ```bash
 cd frontend
 pnpm install
-pnpm dev                 # http://localhost:3000
+pnpm dev:turnier         # http://localhost:3000
 pnpm typecheck && pnpm lint && pnpm test
 ```
 

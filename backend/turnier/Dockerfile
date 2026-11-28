@@ -1,6 +1,6 @@
 # Runtime-only image for turnier: the boot jar (SPA included) is built beforehand.
 #
-#   cd backend && ./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist
+#   cd backend && ./gradlew :turnier:build -PspaDist=../frontend/apps/turnier/dist
 #   docker build -t tichu-turnier turnier
 #
 # The build context is backend/turnier; its .dockerignore lets only build/libs/app.jar through.

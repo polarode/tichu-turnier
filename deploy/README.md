@@ -5,8 +5,8 @@ One Docker image serves the built SPA and the backend API from a single origin
 (`backend/turnier/Dockerfile`) only adds the jar to a JRE. From the repository root:
 
 ```bash
-(cd frontend && pnpm install --frozen-lockfile && VITE_API_URL=/ pnpm --filter @tichu/web build)
-(cd backend && ./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist)
+(cd frontend && pnpm install --frozen-lockfile && VITE_API_URL=/ pnpm --filter @tichu/turnier build)
+(cd backend && ./gradlew :turnier:build -PspaDist=../frontend/apps/turnier/dist)
 docker build -t tichu-turnier backend/turnier
 ```
 

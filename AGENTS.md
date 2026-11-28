@@ -50,7 +50,7 @@ Commit messages should be **descriptive**, especially for the first commit of a 
 
 ## Changelog
 
-The admin changelog (`frontend/apps/web/src/features/changelog/changelog.json`) tells
+The admin changelog (`frontend/apps/turnier/src/features/changelog/changelog.json`) tells
 tournament organizers what changed. When a commit changes something an organizer or a team
 can see or use (screens, settings, scoring rules, a fix they would notice), add a change in
 that same commit under today's `YYYY-MM-DD` entry, creating the entry when it is missing.
@@ -146,7 +146,7 @@ cd backend
 
 ```
 frontend/
-├── apps/web/src/
+├── apps/turnier/src/
 │   ├── <area>-api/      # one folder per upstream API:
 │   │   ├── <area>.repository.ts # calls the API, parses zod, maps DTO→domain
 │   │   ├── dtos/              # zod schemas describing the wire format

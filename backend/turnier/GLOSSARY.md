@@ -232,7 +232,7 @@ _Avoid_: override, admin edit
 ### Scoring
 
 The rules of a single game (Game, Position, Tichu Call, Base Score, Double Win, Game
-Score, Beschiss) live in the [Tichu Rules glossary](./backend/tichu-core/GLOSSARY.md).
+Score, Beschiss) live in the [Tichu Rules glossary](../tichu-core/GLOSSARY.md).
 Turnier adds:
 
 **Grand Tichu Bonus**:

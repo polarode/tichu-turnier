@@ -69,11 +69,23 @@ that same commit under today's `YYYY-MM-DD` entry, creating the entry when it is
 
 ## Backend (`backend/`) — Kotlin + Spring Boot
 
-Hexagonal (ports & adapters). Dependencies point inward: `infra` → `application`
+One multi-project Gradle build. `backend/settings.gradle.kts` lists the modules; the
+root `build.gradle.kts` declares the plugins (`apply false`) and the shared settings
+(toolchain 21, JUnit platform, dependency locking) in `subprojects {}`. Every plugin and
+library version lives in `gradle/libs.versions.toml` (Spring-BOM-managed libraries without
+a version), and each module keeps its own `gradle.lockfile`.
+
+```
+backend/
+├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml
+└── turnier/             # the tournament app (packages turnier.*), its GLOSSARY.md
+```
+
+Each app module is hexagonal (ports & adapters). Dependencies point inward: `infra` → `application`
 → `domain`. `domain` depends on nothing framework-specific.
 
 ```
-backend/src/main/kotlin/tichu/
+backend/turnier/src/main/kotlin/turnier/
 ├── domain/              # entities + port interfaces (RoundRepository). No Spring.
 ├── application/
 │   ├── api/             # inbound ports: use-case interfaces (RecordGame, ListRounds, ...)
@@ -99,8 +111,9 @@ Rules:
 Run checks:
 ```bash
 cd backend
-./gradlew test        # unit + integration tests
-./gradlew build       # compile + test + assemble
+./gradlew :turnier:test   # one module's unit + integration tests
+./gradlew build           # every module: compile + test + assemble
+./gradlew :turnier:dependencies --write-locks   # after a dependency change
 ```
 
 ## Frontend (`frontend/`) — React + Vite + TanStack (pnpm workspace)

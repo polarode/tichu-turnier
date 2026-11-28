@@ -1,7 +1,10 @@
+import { rulesDe } from '@tichu/rules/catalogs/de.ts';
+
 import type { Catalog } from './en.ts';
 
 /** German catalog. Typed as `Catalog`, so a missing or unknown key is a compile error. */
 export const de: Catalog = {
+    ...rulesDe,
     'app.name': 'Tichu Turnier',
     'app.tagline': 'Tichu-Turniere Runde für Runde organisieren.',
 
@@ -45,8 +48,6 @@ export const de: Catalog = {
     'validation.tournamentMaxTeams.min': 'Das Turnier benötigt mindestens 2 Teams.',
     'validation.tournamentMaxTeams.max': 'Die maximale Teamanzahl darf höchstens 64 betragen.',
     'validation.tournamentTotalRounds.range': 'Die Rundenzahl muss zwischen 1 und 20 liegen.',
-    'validation.scoring.positions':
-        'Setze die Platzierung jedes Spielers (1–4, oder 1 und 2 bei einem Doppelsieg).',
 
     'error.unknown': 'Etwas ist schiefgelaufen. Bitte erneut versuchen.',
     'error.notFound': 'Nicht gefunden.',
@@ -489,27 +490,6 @@ export const de: Catalog = {
     'scoring.matchup.trio': 'Trio-Tisch',
     'scoring.sitOut.note': 'Dein Team setzt dieses Spiel aus – du kannst es trotzdem eintragen.',
     'scoring.form.title': 'Spielergebnis',
-    'scoring.finish.label': 'Fertig',
-    'scoring.finish.assign': 'Nächste Platzierung setzen',
-    'scoring.finish.reset': 'Platzierung zurücksetzen',
-    'scoring.call.label': 'Tichu-Ansage',
-    'scoring.call.none': 'keine',
-    'scoring.call.prompt': 'Ansage',
-    'scoring.call.small': 'Tichu',
-    'scoring.call.grand': 'Großes',
-    'scoring.bombs.label': 'Bomben',
-    'scoring.bonus.explain': 'Bonuspunkte – {team}',
-    'scoring.bonus.smallTichu': 'Tichu {name}',
-    'scoring.bonus.grandTichu': 'Großes Tichu {name}',
-    'scoring.bonus.succeeded': 'geschafft',
-    'scoring.bonus.failed': 'gescheitert',
-    'scoring.bonus.doubleWin': 'Doppelsieg',
-    'scoring.baseScore.label': 'Punkte',
-    'scoring.baseScore.decrease': '5 Punkte weniger',
-    'scoring.baseScore.increase': '5 Punkte mehr',
-    'scoring.baseScore.valueText': '{team0} {points0}, {team1} {points1}',
-    'scoring.winner': 'Gewinner',
-    'scoring.beschiss.label': 'Beschiss',
     'scoring.save.create': 'Spiel speichern',
     'scoring.save.update': 'Spiel aktualisieren',
     'scoring.save.saving': 'Speichern…',

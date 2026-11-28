@@ -123,7 +123,8 @@ default.
 - `shared/i18n` — German and English catalogs plus the language switch; no
   hardcoded UI strings.
 - `features` — feature folders (components, hooks, queries).
-- `packages/ui` — reusable component library consumed by the app.
+- `packages/ui` — reusable component library consumed by the apps.
+- `packages/rules` — the Tichu game entry (model, schemas, `GameGrid`) shared by the apps.
 - TanStack Router + Query, react-hook-form + zod, Tailwind CSS, Zustand.
 
 ## Operations

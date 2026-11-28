@@ -1,0 +1,28 @@
+{
+    "name": "@tichu/rules",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "exports": {
+        "./*": "./src/*"
+    },
+    "scripts": {
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run"
+    },
+    "dependencies": {
+        "@hookform/resolvers": "catalog:",
+        "@tichu/ui": "workspace:*",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-hook-form": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@testing-library/jest-dom": "7.0.1",
+        "@testing-library/react": "16.3.3",
+        "@testing-library/user-event": "14.6.13",
+        "happy-dom": "21.0.4",
+        "vitest": "5.1.1"
+    }
+}

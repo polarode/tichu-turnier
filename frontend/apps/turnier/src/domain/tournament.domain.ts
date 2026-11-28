@@ -35,7 +35,10 @@ export interface TournamentSettings {
 /** The settings an organizer writes through the form; the Shuffled Tables are switched on their own. */
 export type TournamentWriteSettings = Omit<TournamentSettings, 'shuffledTables'>;
 
-/** The settings that set what a game's bonuses are worth, i.e. what the live totals need. */
+/**
+ * The settings that set what a game's bonuses are worth, i.e. what the live totals need.
+ * Narrower than `@tichu/rules`' `ScoringBonuses`, which it fits.
+ */
 export type ScoringBonuses = Pick<TournamentSettings, 'grandTichuBonus' | 'doubleWinBonus'>;
 
 /**

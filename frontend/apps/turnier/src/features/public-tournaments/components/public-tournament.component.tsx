@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Badge } from '@tichu/ui/badge.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
 import { TabList, TabPanel } from '@tichu/ui/tabs.tsx';
+import { teamTone } from '@tichu/ui/team-tone.ts';
 
 import type { StandingsEntry } from '@/domain/standings.domain.ts';
 import type { PublicRound, PublicTable } from '@/domain/tournament.domain.ts';
@@ -19,7 +20,6 @@ import { LiveBadge } from '@/shared/components/live-badge.component.tsx';
 import { StandingsTable } from '@/shared/components/standings-table.component.tsx';
 import { TeamTrendPanel } from '@/shared/components/team-trend-panel.component.tsx';
 import { WithdrawalBadge } from '@/shared/components/withdrawal-badge.component.tsx';
-import { seatTone } from '@/shared/constants/seat-tones.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { TournamentStatus } from '@/vocabulary/tournament-status.enum.ts';
@@ -261,7 +261,7 @@ function PublicTableItem({ table }: { table: PublicTable }) {
                         key={team.id}
                         className={cn(
                             'h-full transition-[width]',
-                            seatTone(seat).dot,
+                            teamTone(seat).dot,
                             !(published && sum > 0) && 'opacity-30',
                             seat > 0 && 'border-l-2 border-card',
                         )}
@@ -279,7 +279,7 @@ function PublicTableItem({ table }: { table: PublicTable }) {
                                 <span
                                     className={cn(
                                         'shrink-0 text-xl font-bold tabular-nums',
-                                        seatTone(seat).text,
+                                        teamTone(seat).text,
                                         leader !== -1 && seat !== leader && 'opacity-60',
                                     )}
                                 >

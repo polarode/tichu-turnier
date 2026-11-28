@@ -158,14 +158,15 @@ frontend/
 │   ├── features/        # feature folders: components + hooks + queries
 │   ├── shared/
 │   │   ├── api/         # shared axios client + typed ApiError (ProblemDetail mapping)
-│   │   ├── constants/   # centralized query keys and other shared constants (seat tones)
+│   │   ├── constants/   # centralized query keys and other shared constants
 │   │   ├── i18n/        # de/en catalogs + provider
 │   │   ├── components/  # cross-cutting components (AppShell)
 │   │   └── stores/      # zustand client-state stores
 │   ├── routes/          # TanStack Router file-based routes (routeTree.gen.ts is generated)
 │   ├── router.ts        # QueryClient + router creation
 │   └── main.tsx         # app entry
-└── packages/ui/         # reusable component library (Button, Input, ...) consumed by apps
+├── packages/ui/         # reusable component library (Button, Input, ..., team tones) consumed by apps
+└── packages/rules/      # Tichu entry shared by the apps: model, schemas, drafts, GameGrid, tichu.* catalogs
 ```
 
 Conventions:

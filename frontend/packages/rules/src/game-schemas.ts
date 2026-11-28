@@ -1,7 +1,7 @@
 import { z } from 'zod';
 
-import type { I18n } from '@/shared/i18n/i18n.context.tsx';
-import { isCompleteResult } from '@/features/scoring/game-form.model.ts';
+import type { RulesKey } from './catalogs/en.ts';
+import { isCompleteResult } from './game-form.model.ts';
 
 const call = z.enum(['NONE', 'SMALL', 'GRAND']);
 const quad = <T extends z.ZodTypeAny>(item: T) => z.tuple([item, item, item, item]);
@@ -27,13 +27,13 @@ export const gameFieldsSchema = z.object({
  * two losers have no position. All other scoring math is display-only and recomputed
  * by the server.
  */
-export function gameFormSchema(t: I18n['t']) {
+export function gameFormSchema(t: (key: RulesKey) => string) {
     return gameFieldsSchema.superRefine((value, ctx) => {
         if (!isCompleteResult(value.positions)) {
             ctx.addIssue({
                 code: z.ZodIssueCode.custom,
                 path: ['positions'],
-                message: t('validation.scoring.positions'),
+                message: t('tichu.validation.positions'),
             });
         }
     });

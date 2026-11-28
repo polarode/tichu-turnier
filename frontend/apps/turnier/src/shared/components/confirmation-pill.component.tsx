@@ -1,7 +1,7 @@
 import { Check, Circle } from 'lucide-react';
 import { cn } from '@tichu/ui/lib/utils.ts';
+import { teamTone } from '@tichu/ui/team-tone.ts';
 
-import { seatTone } from '@/shared/constants/seat-tones.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
@@ -24,7 +24,7 @@ export function ConfirmationPill({
     size?: 'sm' | 'md';
 }) {
     const { t } = useI18n();
-    const tone = seatTone(seat);
+    const tone = teamTone(seat);
     const Icon = confirmed ? Check : Circle;
     return (
         <span

@@ -3,6 +3,7 @@ import { Link } from '@tanstack/react-router';
 import { ChevronRight } from 'lucide-react';
 import { Badge } from '@tichu/ui/badge.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
+import { teamTone } from '@tichu/ui/team-tone.ts';
 
 import {
     type ForfeitGame,
@@ -14,7 +15,6 @@ import {
     totalVictoryPoints,
 } from '@/domain/game.domain.ts';
 import { TeamDot } from '@/shared/components/team-dot.component.tsx';
-import { seatTone } from '@/shared/constants/seat-tones.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 type ResultTeam = { id: string; name: string };
@@ -163,7 +163,7 @@ function VictoryPointStandings({
                         key={team.id}
                         className={cn(
                             'flex min-w-0 flex-col items-center rounded-md px-2 py-1',
-                            seatTone(seat).chip,
+                            teamTone(seat).chip,
                             // The chip's text is the team colour, so the ring takes it too.
                             seat === leader && 'ring-2 ring-current',
                         )}
@@ -337,11 +337,11 @@ function GameTile({
                                         🏆
                                     </span>
                                 ) : (
-                                    <TeamDot tone={seatTone(row.seat).dot} />
+                                    <TeamDot tone={teamTone(row.seat).dot} />
                                 )}
                                 {row.name}
                                 {won ? (
-                                    <span className="sr-only">{`, ${t('scoring.winner')}`}</span>
+                                    <span className="sr-only">{`, ${t('tichu.winner')}`}</span>
                                 ) : null}
                             </span>
                             <span

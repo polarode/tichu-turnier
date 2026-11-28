@@ -1,10 +1,14 @@
+import { rulesEn } from '@tichu/rules/catalogs/en.ts';
+
 /**
  * English catalog. This file is the source of truth for translation keys:
  * `TranslationKey` is derived from it, and every other catalog must cover the
  * exact same keys. `catalog.spec.ts` fails CI if a key is missing from any
- * catalog, or maps to an empty string.
+ * catalog, or maps to an empty string. The `tichu.*` keys of the game entry come
+ * from `@tichu/rules` through the spread.
  */
 export const en = {
+    ...rulesEn,
     'app.name': 'Tichu Tournament',
     'app.tagline': 'Run Tichu tournaments round by round.',
 
@@ -47,8 +51,6 @@ export const en = {
     'validation.tournamentMaxTeams.min': 'The tournament needs at least 2 teams.',
     'validation.tournamentMaxTeams.max': 'The max team count may be at most 64.',
     'validation.tournamentTotalRounds.range': 'Total rounds must be between 1 and 20.',
-    'validation.scoring.positions':
-        'Set each player\u2019s finishing position (1\u20134, or 1 and 2 for a double win).',
 
     'error.unknown': 'Something went wrong. Please try again.',
     'error.notFound': 'Not found.',
@@ -475,27 +477,6 @@ export const en = {
     'scoring.matchup.trio': 'Trio table',
     'scoring.sitOut.note': 'Your team sits this game out – you can still enter it.',
     'scoring.form.title': 'Game result',
-    'scoring.finish.label': 'Finish',
-    'scoring.finish.assign': 'Set the next finishing position',
-    'scoring.finish.reset': 'Reset the finishing position',
-    'scoring.call.label': 'Tichu call',
-    'scoring.call.none': 'none',
-    'scoring.call.prompt': 'Call',
-    'scoring.call.small': 'Tichu',
-    'scoring.call.grand': 'Grand',
-    'scoring.bombs.label': 'Bombs',
-    'scoring.bonus.explain': 'Bonus points – {team}',
-    'scoring.bonus.smallTichu': 'Tichu {name}',
-    'scoring.bonus.grandTichu': 'Grand Tichu {name}',
-    'scoring.bonus.succeeded': 'succeeded',
-    'scoring.bonus.failed': 'failed',
-    'scoring.bonus.doubleWin': 'Double win',
-    'scoring.baseScore.label': 'Base score',
-    'scoring.baseScore.decrease': '5 points less',
-    'scoring.baseScore.increase': '5 points more',
-    'scoring.baseScore.valueText': '{team0} {points0}, {team1} {points1}',
-    'scoring.winner': 'Winner',
-    'scoring.beschiss.label': 'Beschiss',
     'scoring.save.create': 'Save game',
     'scoring.save.update': 'Update game',
     'scoring.save.saving': 'Saving…',

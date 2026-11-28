@@ -47,7 +47,7 @@ app:
     team-session-ttl: PT12H
     team-session-cookie-name: team_session
     # Failed team-link exchanges are rate-limited in memory, per source IP
-    # (single-instance assumption — see FailedAttemptLimiter). Blocked callers get
+    # (single-instance assumption — see auth.FailedAttemptLimiter in backend/auth-core). Blocked callers get
     # the same generic rejection as a wrong guess.
     exchange-rate-limit:
       max-failures: 5

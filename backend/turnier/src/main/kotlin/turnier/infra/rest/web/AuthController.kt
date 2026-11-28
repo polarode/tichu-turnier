@@ -1,5 +1,6 @@
 package turnier.infra.rest.web
 
+import auth.SessionCookieFactory
 import turnier.application.api.LoginAdmin
 import turnier.application.api.LogoutAdmin
 import turnier.application.api.RefreshSession

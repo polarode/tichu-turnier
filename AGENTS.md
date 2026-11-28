@@ -78,6 +78,7 @@ a version), and each module keeps its own `gradle.lockfile`.
 ```
 backend/
 ├── settings.gradle.kts · build.gradle.kts · gradle/libs.versions.toml
+├── auth-core/           # session-cookie auth mechanics (package auth), plain classes
 ├── tichu-core/          # pure Kotlin Tichu scoring (package tichu.rules), its GLOSSARY.md
 └── turnier/             # the tournament app (packages turnier.*), its GLOSSARY.md
 ```
@@ -85,6 +86,10 @@ backend/
 `tichu-core` is a plain library: no Spring, no Jackson, only the Kotlin stdlib at runtime.
 It scores a game by position; each app wraps it, attaches its own ids and maps a
 `TichuRuleViolation` to its own error codes (turnier: `domain/GameScoring.kt`).
+`auth-core` holds the session-cookie mechanics (tokens, bcrypt, rate limiter, cookie factory,
+a session filter base) as plain classes without `@Configuration`; each app's
+`SecurityConfiguration` builds them from its own `app.auth.*` properties and keeps its own
+ports, principals, route rules and session tables.
 
 Each app module is hexagonal (ports & adapters). Dependencies point inward: `infra` → `application`
 → `domain`. `domain` depends on nothing framework-specific.

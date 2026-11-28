@@ -1,15 +1,9 @@
 package turnier.infra.security
 
+import auth.SessionAuthenticationFilter
+import auth.SessionCookieFactory
 import turnier.application.api.AuthenticateSession
-import turnier.infra.rest.web.SessionCookieFactory
-import turnier.vocabulary.UnauthenticatedException
-import jakarta.servlet.FilterChain
-import jakarta.servlet.http.HttpServletRequest
-import jakarta.servlet.http.HttpServletResponse
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
-import org.springframework.security.core.authority.SimpleGrantedAuthority
-import org.springframework.security.core.context.SecurityContextHolder
-import org.springframework.web.filter.OncePerRequestFilter
+import turnier.application.api.AuthenticatedAdmin
 
 /**
  * Turns the admin session cookie into a Spring Security authentication before the
@@ -18,33 +12,15 @@ import org.springframework.web.filter.OncePerRequestFilter
  * cookie simply leaves the request unauthenticated, so the filter chain's entry point
  * produces the RFC 7807 401. This is the server-side guard: it lives in the security
  * chain, not in any controller, so no endpoint can forget it.
+ *
+ * The shared [SessionAuthenticationFilter] keeps the default hook: a request that already
+ * carries an authentication is left alone.
  */
 class AdminSessionAuthenticationFilter(
-    private val sessionCookie: SessionCookieFactory,
-    private val authenticateSession: AuthenticateSession,
-) : OncePerRequestFilter() {
-
-    override fun doFilterInternal(
-        request: HttpServletRequest,
-        response: HttpServletResponse,
-        filterChain: FilterChain,
-    ) {
-        if (SecurityContextHolder.getContext().authentication == null) {
-            sessionCookie.read(request)?.let { token ->
-                try {
-                    val admin = authenticateSession.authenticate(token)
-                    val authentication = UsernamePasswordAuthenticationToken(
-                        admin,
-                        null,
-                        listOf(SimpleGrantedAuthority(ADMIN_SESSION_AUTHORITY)),
-                    )
-                    SecurityContextHolder.getContext().authentication = authentication
-                } catch (_: UnauthenticatedException) {
-                    // Leave the request anonymous; the entry point answers with 401.
-                    SecurityContextHolder.clearContext()
-                }
-            }
-        }
-        filterChain.doFilter(request, response)
-    }
-}
+    sessionCookie: SessionCookieFactory,
+    authenticateSession: AuthenticateSession,
+) : SessionAuthenticationFilter<AuthenticatedAdmin>(
+    sessionCookie,
+    unauthenticatedAsNull(authenticateSession::authenticate),
+    ADMIN_SESSION_AUTHORITY,
+)

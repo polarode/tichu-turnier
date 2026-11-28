@@ -3,7 +3,7 @@ package turnier.infra.rest
 import turnier.application.api.BootstrapOwner
 import turnier.domain.AdminRole
 import turnier.domain.AdminUserRepository
-import turnier.infra.security.BcryptPasswordHasher
+import turnier.infra.security.BcryptPasswordHasherAdapter
 import turnier.testsupport.PostgresBackedIntegrationTest
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -87,7 +87,7 @@ class OwnerBootstrapIntegrationTest(
 
         // Computed once per JVM from the real hasher, then reused for every context
         // build, so a rebuild cannot invalidate the configured credential.
-        private val OWNER_PASSWORD_HASH = BcryptPasswordHasher().hash(OWNER_PASSWORD)
+        private val OWNER_PASSWORD_HASH = BcryptPasswordHasherAdapter().hash(OWNER_PASSWORD)
 
         @JvmStatic
         @DynamicPropertySource

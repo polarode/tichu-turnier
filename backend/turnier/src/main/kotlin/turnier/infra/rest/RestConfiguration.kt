@@ -1,5 +1,6 @@
 package turnier.infra.rest
 
+import auth.SessionCookieFactory
 import turnier.application.api.AddCoOrganizer
 import turnier.application.api.ApproveAdmin
 import turnier.application.api.CheckPublicTournamentVisible
@@ -62,7 +63,6 @@ import turnier.infra.rest.web.PublicTournamentController
 import turnier.infra.rest.web.PublicTournamentEventsController
 import turnier.infra.rest.web.InviteController
 import turnier.infra.rest.web.OrganizersController
-import turnier.infra.rest.web.SessionCookieFactory
 import turnier.infra.rest.web.TeamAuthController
 import turnier.infra.rest.web.TeamController
 import turnier.infra.rest.web.TeamEventsController

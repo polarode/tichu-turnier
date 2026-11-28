@@ -1,5 +1,6 @@
 package turnier.application.usecase
 
+import auth.FailedAttemptLimiter
 import turnier.application.api.AddCoOrganizer
 import turnier.application.api.ApproveAdmin
 import turnier.application.api.AuthenticateSession

@@ -12,8 +12,8 @@ import turnier.domain.IdGenerator
 import turnier.domain.InviteId
 import turnier.domain.InviteStatus
 import turnier.domain.normalizeEmail
-import turnier.infra.security.BcryptPasswordHasher
-import turnier.infra.security.SecureSessionTokens
+import turnier.infra.security.BcryptPasswordHasherAdapter
+import turnier.infra.security.SecureSessionTokensAdapter
 import turnier.testsupport.InMemoryAdminInviteRepository
 import turnier.testsupport.InMemoryAdminUserRepository
 import turnier.vocabulary.EmailAlreadyRegisteredException
@@ -37,7 +37,7 @@ import kotlin.test.assertTrue
  * Pure unit test: no Spring context. The invite use cases are the seam where the owner
  * role, the invite lifecycle and the invite→account audit are enforced, so the matrix is
  * exercised here against in-memory ports. Token entropy is checked against the real
- * [SecureSessionTokens] adapter, so "high-entropy and stored hashed" is not simulated.
+ * [SecureSessionTokensAdapter], so "high-entropy and stored hashed" is not simulated.
  */
 class InviteUseCasesTest {
 
@@ -46,8 +46,8 @@ class InviteUseCasesTest {
     private val inviteTtl = Duration.ofDays(7)
     private val users = InMemoryAdminUserRepository()
     private val invites = InMemoryAdminInviteRepository()
-    private val passwordHasher = BcryptPasswordHasher()
-    private val sessionTokens = SecureSessionTokens()
+    private val passwordHasher = BcryptPasswordHasherAdapter()
+    private val sessionTokens = SecureSessionTokensAdapter()
 
     private val idGenerator = object : IdGenerator {
         private var counter = 0

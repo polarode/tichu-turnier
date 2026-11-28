@@ -1,10 +1,10 @@
 package turnier.infra.security
 
+import auth.SessionCookieFactory
 import turnier.application.api.AuthenticateSession
 import turnier.application.api.AuthenticateTeamSession
 import turnier.domain.PasswordHasher
 import turnier.domain.SessionTokens
-import turnier.infra.rest.web.SessionCookieFactory
 import tools.jackson.databind.ObjectMapper
 import jakarta.servlet.DispatcherType
 import org.springframework.beans.factory.annotation.Value
@@ -36,10 +36,10 @@ class SecurityConfiguration(
 ) {
 
     @Bean
-    fun passwordHasher(): PasswordHasher = BcryptPasswordHasher()
+    fun passwordHasher(): PasswordHasher = BcryptPasswordHasherAdapter()
 
     @Bean
-    fun sessionTokens(): SessionTokens = SecureSessionTokens()
+    fun sessionTokens(): SessionTokens = SecureSessionTokensAdapter()
 
     @Bean
     fun corsConfigurationSource(): CorsConfigurationSource {

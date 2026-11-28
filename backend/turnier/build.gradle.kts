@@ -26,6 +26,8 @@ dependencies {
     implementation(libs.jackson.module.kotlin)
     // Pure Tichu scoring rules (backend/tichu-core); turnier wraps them in GameScoring.
     implementation(project(":tichu-core"))
+    // Session-cookie auth mechanics shared with other apps (backend/auth-core, package auth).
+    implementation(project(":auth-core"))
     // The persistence adapter reads PostgreSQL-specific server error details (unique
     // constraint races) but must not hard-depend on the driver at runtime; it is already
     // a runtime dependency below.

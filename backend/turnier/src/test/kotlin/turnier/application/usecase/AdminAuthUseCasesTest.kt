@@ -1,5 +1,6 @@
 package turnier.application.usecase
 
+import auth.FailedAttemptLimiter
 import turnier.application.api.LoginAdmin
 import turnier.application.api.RegisterAdmin
 import turnier.testsupport.MutableClock
@@ -9,7 +10,7 @@ import turnier.domain.AdminStatus
 import turnier.domain.IdGenerator
 import turnier.domain.SessionId
 import turnier.domain.SessionTokens
-import turnier.infra.security.BcryptPasswordHasher
+import turnier.infra.security.BcryptPasswordHasherAdapter
 import turnier.testsupport.InMemoryAdminInviteRepository
 import turnier.testsupport.InMemoryAdminSessionRepository
 import turnier.testsupport.InMemoryAdminUserRepository
@@ -43,7 +44,7 @@ class AdminAuthUseCasesTest {
     private val users = InMemoryAdminUserRepository()
     private val invites = InMemoryAdminInviteRepository()
     private val sessions = InMemoryAdminSessionRepository()
-    private val passwordHasher = BcryptPasswordHasher()
+    private val passwordHasher = BcryptPasswordHasherAdapter()
     private val sessionTokens = object : SessionTokens {
         private var counter = 0
         override fun generate(): String = "token-${++counter}"

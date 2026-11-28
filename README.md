@@ -83,11 +83,11 @@ cd backend
 export OWNER_EMAIL='owner@example.com'
 export OWNER_PASSWORD_HASH='$2y$10$…'   # single $ — undo the .env $$ escaping
 export SPRING_DATASOURCE_URL='jdbc:postgresql://localhost:5433/tichu_turnier'
-./gradlew bootRun
+./gradlew :turnier:bootRun
 ./gradlew test                          # unit + integration tests (Testcontainers)
 ```
 
-The schema is owned by Flyway (`backend/src/main/resources/db/migration`); data
+The schema is owned by Flyway (`backend/turnier/src/main/resources/db/migration`); data
 lives in PostgreSQL and survives restarts.
 
 ### Frontend (without Docker)

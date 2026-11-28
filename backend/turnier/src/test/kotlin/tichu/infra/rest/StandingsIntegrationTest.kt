@@ -184,7 +184,7 @@ class StandingsIntegrationTest(
 
         val body = standings().andExpect(status().isOk).andReturn().response.contentAsString
 
-        val fixture = objectMapper.readTree(File("../contract-fixtures/standings.json"))
+        val fixture = objectMapper.readTree(File("../../contract-fixtures/standings.json"))
         assertEquals(fixture.get("response"), objectMapper.readTree(body))
     }
 

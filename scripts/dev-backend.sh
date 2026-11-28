@@ -50,4 +50,4 @@ if ! (exec 3<>"/dev/tcp/localhost/${POSTGRES_PORT}") 2>/dev/null; then
 fi
 
 cd "$ROOT/backend"
-exec ./gradlew bootRun
+exec ./gradlew :turnier:bootRun

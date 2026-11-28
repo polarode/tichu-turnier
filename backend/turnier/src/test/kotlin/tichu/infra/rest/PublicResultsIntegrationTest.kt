@@ -189,7 +189,7 @@ class PublicResultsIntegrationTest(
 
         val body = publicTournament()
 
-        val fixture = objectMapper.readTree(File("../contract-fixtures/public-tournament-published.json"))
+        val fixture = objectMapper.readTree(File("../../contract-fixtures/public-tournament-published.json"))
         assertEquals(fixture.get("response"), body)
     }
 

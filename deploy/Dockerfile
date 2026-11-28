@@ -18,17 +18,19 @@ RUN pnpm install --frozen-lockfile
 ENV VITE_API_URL=/
 RUN pnpm --filter @tichu/web build
 
-# Stage 2: backend boot jar with the SPA dist on the classpath.
+# Stage 2: backend (turnier) boot jar with the SPA dist on the classpath.
 FROM gradle:9-jdk21 AS backend
 WORKDIR /app
 COPY backend/settings.gradle.kts backend/build.gradle.kts ./
-COPY backend/src ./src
-COPY --from=frontend /fe/apps/web/dist ./src/main/resources/static
-RUN gradle bootJar --no-daemon
+COPY backend/gradle/libs.versions.toml ./gradle/
+COPY backend/turnier/build.gradle.kts backend/turnier/gradle.lockfile ./turnier/
+COPY backend/turnier/src ./turnier/src
+COPY --from=frontend /fe/apps/web/dist ./turnier/src/main/resources/static
+RUN gradle :turnier:bootJar --no-daemon
 
 # Stage 3: JRE runtime — the boot jar plus nothing else.
 FROM eclipse-temurin:21-jre-alpine
 WORKDIR /app
-COPY --from=backend /app/build/libs/app.jar app.jar
+COPY --from=backend /app/turnier/build/libs/app.jar app.jar
 EXPOSE 8080
 ENTRYPOINT ["java", "-jar", "app.jar"]

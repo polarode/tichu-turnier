@@ -6,8 +6,8 @@ for the full convention set.
 ## Run
 
 ```bash
-./gradlew bootRun     # http://localhost:8080
-./gradlew test        # tests
+./gradlew :turnier:bootRun     # http://localhost:8080
+./gradlew test        # tests (all modules)
 ./gradlew build       # compile + test + jar
 ```
 
@@ -228,7 +228,7 @@ stream opens, so the browser sees the stream start right away.
   Spring Data repository over its JPA entity, plus `UuidIdGenerator`,
   `ExpiredSessionSweeper` and `PersistenceConfiguration`. `InMemoryTournamentRepository`
   stays as a fast fake for use-case unit tests (the rest of the in-memory fakes live
-  under `src/test`).
+  under `turnier/src/test`).
 - `infra/security` — `BcryptPasswordHasher`, `SecureSessionTokens`, the admin and team
   session authentication filters, the problem-detail security handlers +
   `SecurityConfiguration`.
@@ -244,6 +244,6 @@ stream opens, so the browser sees the stream start right away.
   provisioning runner).
 
 The production adapter is JPA over PostgreSQL with the schema managed by Flyway
-(`src/main/resources/db/migration`). To swap the storage technology again, write
+(`turnier/src/main/resources/db/migration`). To swap the storage technology again, write
 a new adapter implementing the relevant repository port and change the bean in
 `PersistenceConfiguration`. Nothing else changes.

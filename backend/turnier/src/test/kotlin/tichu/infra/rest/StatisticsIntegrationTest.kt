@@ -217,7 +217,7 @@ class StatisticsIntegrationTest(
 
         val body = statistics().andExpect(status().isOk).andReturn().response.contentAsString
 
-        val fixture = objectMapper.readTree(File("../contract-fixtures/statistics.json"))
+        val fixture = objectMapper.readTree(File("../../contract-fixtures/statistics.json"))
         assertEquals(fixture.get("response"), objectMapper.readTree(body))
     }
 

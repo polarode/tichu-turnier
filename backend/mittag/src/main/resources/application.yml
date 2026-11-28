@@ -1,0 +1,33 @@
+spring:
+  application:
+    name: mittag
+
+  datasource:
+    url: jdbc:postgresql://localhost:5432/mittag
+    username: mittag
+    password: mittag
+
+  jpa:
+    open-in-view: false
+    hibernate:
+      # The schema belongs to Flyway; Hibernate must never create or alter it.
+      ddl-auto: validate
+
+  flyway:
+    enabled: true
+
+server:
+  port: 8081
+
+management:
+  endpoints:
+    web:
+      # Health endpoint at GET /health, outside the API namespace (same as turnier).
+      base-path: /
+  endpoint:
+    health:
+      # DataSource check included: unreachable DB yields 503; internals stay hidden.
+      show-details: never
+  health:
+    defaults:
+      enabled: true

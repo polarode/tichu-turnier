@@ -5,6 +5,7 @@ spring-dependency-management = "1.1.7"
 testcontainers = "1.21.4"
 # Pins the JUnit Platform for modules outside the Spring Boot BOM (tichu-core); same as turnier's lockfile.
 junit = "6.0.3"
+archunit = "1.5.1"
 
 [plugins]
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
@@ -39,5 +40,6 @@ spring-boot-testcontainers = { module = "org.springframework.boot:spring-boot-te
 testcontainers-junit-jupiter = { module = "org.testcontainers:junit-jupiter" }
 testcontainers-postgresql = { module = "org.testcontainers:postgresql" }
 kotlin-test-junit5 = { module = "org.jetbrains.kotlin:kotlin-test-junit5" }
+archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 junit-platform-launcher = { module = "org.junit.platform:junit-platform-launcher" }
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }

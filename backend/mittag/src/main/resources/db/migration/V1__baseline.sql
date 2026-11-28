@@ -1,0 +1,3 @@
+-- mittag baseline. This is the only Flyway folder for the app: every later migration
+-- is appended here as V2, V3, ... Core tables (players, circles, plays and the like)
+-- are unprefixed; the tables of a game are prefixed by the game, e.g. tichu_*.

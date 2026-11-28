@@ -1,0 +1,35 @@
+import { Link } from '@tanstack/react-router';
+import type { ReactNode } from 'react';
+
+import { LanguageSwitcher } from '@/shared/i18n/language-switcher.component.tsx';
+import { useI18n } from '@/shared/i18n/i18n.context.tsx';
+import { ThemeSwitcher } from '@/shared/theme/theme-switcher.component.tsx';
+
+/** The persistent frame every screen renders into: title, theme and language switch. */
+export function AppShell({ children }: { children: ReactNode }) {
+    const { t } = useI18n();
+
+    return (
+        <div className="flex min-h-screen flex-col">
+            <header className="border-b border-border bg-header text-header-foreground">
+                <div className="mx-auto flex w-full max-w-5xl items-center gap-x-4 px-4 py-3 sm:px-6">
+                    <Link
+                        to="/"
+                        className="rounded-md text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-header-foreground"
+                    >
+                        {t('app.name')}
+                    </Link>
+
+                    <div className="ml-auto flex items-center gap-2 sm:gap-3">
+                        <ThemeSwitcher />
+                        <LanguageSwitcher />
+                    </div>
+                </div>
+            </header>
+
+            <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
+                {children}
+            </main>
+        </div>
+    );
+}

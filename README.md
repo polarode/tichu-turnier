@@ -96,6 +96,7 @@ lives in PostgreSQL and survives restarts.
 cd frontend
 pnpm install
 pnpm dev:turnier         # http://localhost:3000
+pnpm dev:mittag          # http://localhost:3001 (mittag backend on :8081)
 pnpm typecheck && pnpm lint && pnpm test
 ```
 

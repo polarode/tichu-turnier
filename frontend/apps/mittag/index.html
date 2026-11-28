@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="de">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <!-- Icons: SVG where supported, PNG for iOS home screens. -->
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <!-- Android home screen: the manifest makes the app installable and launch standalone. -->
+        <link rel="manifest" href="/manifest.webmanifest" />
+        <!-- Browser chrome follows the primary brand colour of each theme. -->
+        <meta name="theme-color" content="#1f3a8a" media="(prefers-color-scheme: light)" />
+        <meta name="theme-color" content="#7f9cf0" media="(prefers-color-scheme: dark)" />
+        <title>Kartenrunde</title>
+        <script>
+            // Apply the stored theme before first paint so dark users never see a
+            // white flash. Mirrors shared/theme/theme.ts (key, values, default 'system').
+            (function () {
+                var preference = 'system';
+                try {
+                    var stored = localStorage.getItem('tichu.theme');
+                    if (stored === 'light' || stored === 'dark' || stored === 'system')
+                        preference = stored;
+                } catch (e) {}
+                var dark =
+                    preference === 'dark' ||
+                    (preference === 'system' &&
+                        window.matchMedia('(prefers-color-scheme: dark)').matches);
+                document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+            })();
+        </script>
+    </head>
+    <body>
+        <div id="root"></div>
+        <script type="module" src="/src/main.tsx"></script>
+    </body>
+</html>

@@ -139,6 +139,8 @@ cd backend
   game tables are prefixed by game (`tichu_*`).
 - Run locally with `scripts/dev-mittag.sh` (`:mittag:bootRun`, http://localhost:8081, the compose
   `mittag` database).
+- Run the frontend with `pnpm dev:mittag` in `frontend/` (http://localhost:3001). Vite proxies
+  `/api` to :8081, so dev is same-origin like production.
 - API changes stay backward compatible for one deploy: frontend and backend deploy independently
   ([ADR 0002](backend/mittag/docs/adr/0002-two-containers-one-origin.md)).
 
@@ -146,7 +148,7 @@ cd backend
 
 ```
 frontend/
-├── apps/turnier/src/
+├── apps/<app>/src/      # apps `turnier` and `mittag` share this layout
 │   ├── <area>-api/      # one folder per upstream API:
 │   │   ├── <area>.repository.ts # calls the API, parses zod, maps DTO→domain
 │   │   ├── dtos/              # zod schemas describing the wire format

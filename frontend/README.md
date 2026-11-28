@@ -1,13 +1,15 @@
 # Frontend — React + Vite + TanStack
 
-A pnpm workspace. The app lives in `apps/turnier`; shared UI primitives in
-`packages/ui`. See the root [`AGENTS.md`](../AGENTS.md) for conventions.
+A pnpm workspace with two apps: `apps/turnier` (the tournament app) and `apps/mittag`
+(Kartenrunde). Shared UI primitives live in `packages/ui`. See the root
+[`AGENTS.md`](../AGENTS.md) for conventions.
 
 ## Run
 
 ```bash
 pnpm install
 pnpm dev:turnier  # http://localhost:3000 (expects backend on :8080)
+pnpm dev:mittag   # http://localhost:3001 (proxies /api to mittag on :8081; start it with scripts/dev-mittag.sh)
 pnpm typecheck
 pnpm lint
 pnpm format:check # `pnpm format` rewrites files
@@ -18,13 +20,15 @@ The app moved from `apps/web` to `apps/turnier`, so an existing Docker dev setup
 `<project>_frontend_web_node_modules` volume unused; find it with
 `docker volume ls | grep frontend_web_node_modules` and remove it with `docker volume rm`.
 
-Point the app at a different backend with `VITE_API_URL`:
+Point turnier at a different backend with `VITE_API_URL` (mittag is same-origin and has none):
 
 ```bash
 VITE_API_URL=http://localhost:9000 pnpm dev:turnier
 ```
 
 ## Structure (`apps/turnier/src`)
+
+Mittag follows the same layout with the parts it needs so far.
 
 ```
 domain/              # framework-free domain models + write inputs

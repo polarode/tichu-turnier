@@ -1,0 +1,30 @@
+{
+    "name": "@tichu/mittag",
+    "version": "0.0.0",
+    "private": true,
+    "type": "module",
+    "scripts": {
+        "dev": "vite --port 3001",
+        "build": "tsc --noEmit && vite build",
+        "preview": "vite preview",
+        "typecheck": "tsc --noEmit",
+        "test": "vitest run",
+        "test:watch": "vitest"
+    },
+    "dependencies": {
+        "@tailwindcss/vite": "catalog:",
+        "@tanstack/react-query": "catalog:",
+        "@tanstack/react-router": "catalog:",
+        "@tichu/ui": "workspace:*",
+        "axios": "catalog:",
+        "lucide-react": "catalog:",
+        "react": "catalog:",
+        "react-dom": "catalog:",
+        "tailwindcss": "catalog:",
+        "zod": "catalog:"
+    },
+    "devDependencies": {
+        "@tanstack/router-plugin": "1.169.0",
+        "axios-mock-adapter": "2.1.0"
+    }
+}

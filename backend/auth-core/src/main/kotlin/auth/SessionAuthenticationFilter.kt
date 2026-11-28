@@ -1,0 +1,57 @@
+package auth
+
+import jakarta.servlet.FilterChain
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
+import org.springframework.security.core.authority.SimpleGrantedAuthority
+import org.springframework.security.core.context.SecurityContextHolder
+import org.springframework.web.filter.OncePerRequestFilter
+
+/**
+ * Turns a session cookie into a Spring Security authentication before the authorization
+ * decision runs. The filter never rejects on its own: an absent or invalid cookie leaves the
+ * request unauthenticated, and the chain's entry point answers. Each app subclasses it per
+ * session kind, passing its own cookie, token authenticator and granted authority.
+ *
+ * Hook: [shouldAuthenticate] decides whether this request is considered at all. The default
+ * skips requests that already carry an authentication, so an established authentication is
+ * kept. A subclass that must replace an existing authentication for some requests overrides
+ * it. The cookie is only read and looked up when the hook returns true.
+ *
+ * On success the security context gets a [UsernamePasswordAuthenticationToken] with the
+ * principal, no credentials, and one [SimpleGrantedAuthority] built from [authority]. The
+ * filter chain always continues.
+ */
+abstract class SessionAuthenticationFilter<P : Any>(
+    private val sessionCookie: SessionCookieFactory,
+    private val authenticator: SessionAuthenticator<P>,
+    private val authority: String,
+) : OncePerRequestFilter() {
+
+    /**
+     * Whether the request should be considered for session authentication. Defaults to
+     * "the security context holds no authentication yet".
+     */
+    protected open fun shouldAuthenticate(request: HttpServletRequest): Boolean =
+        SecurityContextHolder.getContext().authentication == null
+
+    override fun doFilterInternal(
+        request: HttpServletRequest,
+        response: HttpServletResponse,
+        filterChain: FilterChain,
+    ) {
+        if (shouldAuthenticate(request)) {
+            sessionCookie.read(request)?.let { token ->
+                authenticator.authenticate(token)?.let { principal ->
+                    SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
+                        principal,
+                        null,
+                        listOf(SimpleGrantedAuthority(authority)),
+                    )
+                }
+            }
+        }
+        filterChain.doFilter(request, response)
+    }
+}

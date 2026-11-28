@@ -50,14 +50,16 @@ tasks.bootJar {
 }
 
 // Optional SPA bundle, e.g. `./gradlew :turnier:build -PspaDist=../frontend/apps/web/dist`
-// (relative to backend/). The dist replaces the tracked placeholder under static/.
+// (relative to backend/). The dist replaces the tracked placeholder under static/ in the
+// boot jar only, so the tests keep running against the placeholder.
 val spaDist = providers.gradleProperty("spaDist")
 
-tasks.processResources {
+tasks.bootJar {
     if (spaDist.isPresent) {
+        // Matches the placeholder from the resources dir; the dist's paths have no static/ prefix.
         exclude("static/**")
         from(rootProject.file(spaDist.get())) {
-            into("static")
+            into("BOOT-INF/classes/static")
         }
     }
 }

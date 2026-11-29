@@ -45,7 +45,8 @@ sign-up and no self-claiming of a Player.
 _Avoid_: invitation, sign-up link, admin invite (turnier's term)
 
 **Owner**:
-The single Account that exists from configuration and runs the deployment.
+The single Account that exists from configuration and runs the deployment. It reaches
+every Circle without that Circle's Shared Login, whether or not it is a Circle Admin there.
 _Avoid_: superadmin, root
 
 **Circle Admin**:

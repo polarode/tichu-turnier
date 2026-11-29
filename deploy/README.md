@@ -72,8 +72,8 @@ Topology:
   `ghcr.io/polarode/tichu-turnier`, tagged `sha-<git-sha>` (immutable) and
   `latest`. No secrets are baked in (#43).
 - **Registry → VPS**: the image is public, so the VPS pulls it without any
-  registry credentials. Coolify's GHCR integration redeploys when `latest`
-  changes — auto-deploy-on-`main`.
+  registry credentials. Coolify does not watch GHCR itself: a cron job on the
+  VPS redeploys when `latest` changes (see [Auto-deploy](#auto-deploy)).
 - **Database**: Postgres runs on the VPS as a Coolify-managed container with a
   persistent Docker volume.
 - **Flyway note**: with the on-VPS Postgres there is no pooler, so
@@ -96,6 +96,56 @@ Provisioning is a human-only procedure (SSH, dashboard clicks); the
 `deploy/provision-vps.sh` wizard walks through it step by step — including the
 DNS A record, the Coolify domain + Let's Encrypt setup, and the teardown of the
 old Render/Neon deploy — and captures the values.
+
+## Auto-deploy
+
+Coolify does not notice a new image on GHCR, and the dashboard port (8000) is
+locked to the operator's IP, so neither GitHub webhooks nor a CI step can reach
+it. Instead, [`redeploy-on-new-image.sh`](./redeploy-on-new-image.sh) runs on
+the VPS every 5 minutes. It reads the digest of each image's `latest` tag from
+GHCR and, when it changed, calls Coolify's deploy API on `127.0.0.1:8000`.
+It covers turnier and both mittag apps.
+
+Set it up once, as root on the VPS:
+
+1. In Coolify, enable the API (Settings → Advanced → API Access) and create an
+   API token with the `deploy` permission (Keys & Tokens → API Tokens). If
+   *Allowed IPs* is set, add the IPv6 address among the `coolify` Docker
+   network's gateways
+   (`docker network inspect coolify -f '{{range .IPAM.Config}}{{.Gateway}} {{end}}'`).
+   Docker forwards the call to `127.0.0.1:8000` into
+   the dual-stack network over IPv6, so Coolify sees it coming from there, not
+   from `127.0.0.1` or the IPv4 gateway, and otherwise answers
+   `403 You are not allowed to access the API.` To check the address it sees:
+   `tcpdump -ni any 'tcp port 8080 and not host <your-ip>'` while calling the API.
+2. Note each app's resource UUID (the last part of its URL in the dashboard).
+3. Install the script and its config:
+
+   ```bash
+   install -m 755 redeploy-on-new-image.sh /usr/local/bin/redeploy-on-new-image
+   install -m 600 /dev/null /etc/redeploy-on-new-image.conf
+   cat >/etc/redeploy-on-new-image.conf <<'CONF'
+   COOLIFY_URL=http://127.0.0.1:8000
+   COOLIFY_TOKEN=<token>
+   TARGETS=(
+     "polarode/tichu-turnier:latest <turnier-uuid>"
+     "polarode/tichu-turnier/mittag-backend:latest <mittag-backend-uuid>"
+     "polarode/tichu-turnier/mittag-frontend:latest <mittag-frontend-uuid>"
+   )
+   CONF
+   ```
+
+4. Run it once by hand: `redeploy-on-new-image`. The first run only records
+   the current digests and deploys nothing.
+5. Add the cron entry (`flock` skips a run while the previous one is busy):
+
+   ```bash
+   echo '*/5 * * * * root flock -n /run/redeploy-on-new-image.lock /usr/local/bin/redeploy-on-new-image 2>&1 | logger -t redeploy-on-new-image' \
+     >/etc/cron.d/redeploy-on-new-image
+   ```
+
+Its output goes to the journal: `journalctl -t redeploy-on-new-image`. A failed
+deploy call keeps the old digest, so the next run retries.
 
 ## Production verification checklist
 

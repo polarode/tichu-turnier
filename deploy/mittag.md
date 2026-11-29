@@ -50,7 +50,7 @@ Run through this once, in order, and record the results here.
 | 8 | Backend app runs | Coolify: new app `mittag-backend`, image `ghcr.io/polarode/tichu-turnier/mittag-backend:latest`, domain `https://mittag.<domain>/api` with *Keep paths as-is* (otherwise Coolify strips `/api`), port `8080`, health check `GET /api/health`, environment variables from the table above. || ✅ 2026-11-29 |
 | 9 | Memory limits | `mittag-backend`: memory limit 512 MB. Also check turnier's app for a limit and record the result here. The repo records none, so read it in the Coolify UI. || ✅ 2026-11-29, 512 MB; turnier had none, now 512 MB too |
 | 10 | No custom labels | Neither app has custom Traefik labels; routing comes from the two domains above. || ✅ 2026-11-29 |
-| 11 | Auto-deploy | Both apps auto-deploy when their own `latest` changes. || ✅ 2026-11-29 |
+| 11 | Auto-deploy | Both apps are in the `TARGETS` of the VPS cron job ([deploy/README.md: Auto-deploy](./README.md#auto-deploy)); a push to `main` that changes an image redeploys that app within 5 minutes of the image run (`journalctl -t redeploy-on-new-image`). || |
 | 12 | Required checks | In the `main` ruleset, add the required checks `Build (and push on main) mittag backend image` and `Build (and push on main) mittag frontend image`. || ✅ 2026-11-29 |
 
 ## Smoke tests

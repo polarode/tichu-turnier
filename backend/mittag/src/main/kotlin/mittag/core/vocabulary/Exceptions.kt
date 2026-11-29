@@ -22,6 +22,12 @@ enum class ErrorCode {
 
     /** The name is already a Player's in some Circle, ignoring case and spacing. Mapped to HTTP 409, with the offending field `name`. */
     PLAYER_NAME_TAKEN,
+
+    /** A seat's line-up breaks a rule: a Player twice or not in the Circle, or a Guest name invalid or clashing. Mapped to HTTP 400, with the field `seats`. */
+    INVALID_LINE_UP,
+
+    /** A Game's recorded facts break its Game Type's rules. Mapped to HTTP 400, with the offending field. */
+    GAME_INVALID,
 }
 
 /** Base of the exceptions a use case throws; the web adapter maps each [code] to an HTTP status. */
@@ -29,6 +35,16 @@ open class ApiException(
     val code: ErrorCode,
     message: String,
 ) : RuntimeException(message)
+
+/**
+ * An [ApiException] anchored to one input [field], so the REST layer can name it in the problem response and the
+ * frontend shows the message next to that input.
+ */
+open class FieldAnchoredApiException(
+    code: ErrorCode,
+    val field: String,
+    message: String,
+) : ApiException(code, message)
 
 /** Thrown when a request needs an actor and carries none, such as a Circle read without any session. Mapped to HTTP 401. */
 class UnauthenticatedException(message: String) : ApiException(ErrorCode.UNAUTHENTICATED, message)
@@ -51,22 +67,25 @@ class ForbiddenException(message: String) : ApiException(ErrorCode.FORBIDDEN, me
  * that input. Mapped to HTTP 400.
  */
 class InvalidFieldException(
-    val field: String,
+    field: String,
     message: String,
-) : ApiException(ErrorCode.INVALID_INPUT, message)
+) : FieldAnchoredApiException(ErrorCode.INVALID_INPUT, field, message)
 
 /**
  * Thrown when a Circle is created with a slug another Circle already uses. The field is always
  * `slug`, so the frontend shows the message at the slug input. Mapped to HTTP 409.
  */
-class SlugTakenException(message: String) : ApiException(ErrorCode.SLUG_TAKEN, message) {
-    val field: String = "slug"
-}
+class SlugTakenException(message: String) : FieldAnchoredApiException(ErrorCode.SLUG_TAKEN, "slug", message)
 
 /**
  * Thrown when a Player is added under a name another Player already has, in any Circle. The field is always
  * `name`, and the message never says which Circle holds it. Mapped to HTTP 409.
  */
-class PlayerNameTakenException(message: String) : ApiException(ErrorCode.PLAYER_NAME_TAKEN, message) {
-    val field: String = "name"
-}
+class PlayerNameTakenException(message: String) : FieldAnchoredApiException(ErrorCode.PLAYER_NAME_TAKEN, "name", message)
+
+/**
+ * Thrown when a Game's line-up breaks a seat rule: a Player in two seats, a Player id unknown or outside the
+ * Circle, or a Guest name that is blank, too long, shared by two Guests or named like a Player. The field is
+ * always `seats`. Mapped to HTTP 400.
+ */
+class InvalidLineUpException(message: String) : FieldAnchoredApiException(ErrorCode.INVALID_LINE_UP, "seats", message)

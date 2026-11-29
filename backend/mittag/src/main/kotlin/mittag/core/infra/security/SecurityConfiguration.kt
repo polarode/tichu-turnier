@@ -88,6 +88,9 @@ class SecurityConfiguration(
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/players")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // The Tichu Games of a Circle: the same two session kinds as its Players; the use case decides the Circle.
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/games")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // Deny by default: every other API route needs an account session.
                 authorize.requestMatchers("/api/**").hasAuthority(ACCOUNT_SESSION_AUTHORITY)
                 // Outside the API namespace the container serves what it has; unknown paths stay 404.

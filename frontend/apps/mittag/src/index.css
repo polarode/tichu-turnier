@@ -1,7 +1,9 @@
 @import '@tichu/ui/index.css';
+@import '@tichu/rules/index.css';
 
 /* Make Tailwind scan the UI package sources for class names used there. */
 @source "../../../packages/ui/src";
+@source "../../../packages/rules/src";
 
 body {
     margin: 0;

@@ -1,3 +1,5 @@
+import { rulesEn } from '@tichu/rules/catalogs/en.ts';
+
 /**
  * English catalog. This file is the source of truth for translation keys:
  * `TranslationKey` is derived from it, and every other catalog must cover the
@@ -5,6 +7,7 @@
  * catalog, or maps to an empty string.
  */
 export const en = {
+    ...rulesEn,
     'app.name': 'Card Crew',
 
     'theme.label': 'Colour scheme',
@@ -24,6 +27,9 @@ export const en = {
     'error.forbidden': 'You do not have permission to do that.',
     'error.slugTaken': 'This address is already taken.',
     'error.playerNameTaken': 'This name is already taken.',
+    'error.invalidLineUp':
+        "This line-up isn't allowed: check for a Player seated twice or a Guest named like a Player.",
+    'error.gameInvalid': 'These scores break a Tichu rule.',
 
     'login.title': 'Sign in',
     'login.submit': 'Sign in',
@@ -77,7 +83,13 @@ export const en = {
     'circles.form.pending': 'Creating…',
     'tichu.newGame.title': 'New Game',
     'tichu.newGame.team': 'Team {n}',
+    'tichu.newGame.teamNames': '{first} & {second}',
+    'tichu.newGame.saved': 'Game saved: {team1} {score1} · {team2} {score2}',
     'tichu.newGame.emptySeat': 'Pick a player',
+    'tichu.newGame.gridEmptySeat': 'Empty seat',
+    'tichu.play.teamsVersus': '{team1} · {team2}',
+    'tichu.newGame.save': 'Save game',
+    'games.tichu.name': 'Tichu',
     'players.sheet.seatTitle': 'Team {team} · Seat {seat}',
     'players.sheet.search': 'Search',
     'players.sheet.empty': 'No Players match.',

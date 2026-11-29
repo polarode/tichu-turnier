@@ -50,20 +50,18 @@ class ArchitectureTest {
             }
         }
 
-        // Neither rule matches any class yet: mittag main has only mittag.main.Application.
-        // Core and game packages arrive with M4/M5, and the rules start biting then.
+        // Both rules match real classes: mittag.core and mittag.tichu. No allowEmptyShould, so a rule whose
+        // package disappears fails loudly instead of passing on an empty set.
         @JvmField
         @ArchTest
         val `core depends on no other mittag package`: ArchRule = noClasses()
             .that(coreClasses)
             .should().dependOnClassesThat(mittagClasses.and(coreClasses.negate()))
-            .allowEmptyShould(true)
 
         @JvmField
         @ArchTest
         val `game packages depend only on core and their own game package`: ArchRule = classes()
             .that(gameClasses)
             .should(onlyCoreOrOwnGame)
-            .allowEmptyShould(true)
     }
 }

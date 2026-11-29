@@ -16,6 +16,7 @@
         "@tailwindcss/vite": "catalog:",
         "@tanstack/react-query": "catalog:",
         "@tanstack/react-router": "catalog:",
+        "@tichu/rules": "workspace:*",
         "@tichu/ui": "workspace:*",
         "axios": "catalog:",
         "lucide-react": "catalog:",

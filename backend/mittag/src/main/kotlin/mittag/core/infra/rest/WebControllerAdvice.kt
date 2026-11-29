@@ -2,12 +2,10 @@ package mittag.core.infra.rest
 
 import mittag.core.vocabulary.ApiException
 import mittag.core.vocabulary.ErrorCode
+import mittag.core.vocabulary.FieldAnchoredApiException
 import mittag.core.vocabulary.ForbiddenException
 import mittag.core.vocabulary.InvalidCredentialsException
-import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.NotFoundException
-import mittag.core.vocabulary.PlayerNameTakenException
-import mittag.core.vocabulary.SlugTakenException
 import mittag.core.vocabulary.TooManyAttemptsException
 import mittag.core.vocabulary.UnauthenticatedException
 import org.springframework.http.HttpStatus
@@ -55,26 +53,17 @@ class WebControllerAdvice {
     @ExceptionHandler(ForbiddenException::class)
     fun handleForbidden(ex: ForbiddenException): ProblemDetail = problem(HttpStatus.FORBIDDEN, ex)
 
-    /** Field-anchored validation failure: the offending field travels as a member. */
-    @ExceptionHandler(InvalidFieldException::class)
-    fun handleInvalidField(ex: InvalidFieldException): ProblemDetail {
-        val problem = problem(HttpStatus.BAD_REQUEST, ex)
-        problem.setProperty("field", ex.field)
-        return problem
-    }
-
-    /** A Circle slug another Circle already uses: 409, anchored to `slug`. */
-    @ExceptionHandler(SlugTakenException::class)
-    fun handleSlugTaken(ex: SlugTakenException): ProblemDetail {
-        val problem = problem(HttpStatus.CONFLICT, ex)
-        problem.setProperty("field", ex.field)
-        return problem
-    }
-
-    /** A Player name another Player already has, in any Circle: 409, anchored to `name`. */
-    @ExceptionHandler(PlayerNameTakenException::class)
-    fun handlePlayerNameTaken(ex: PlayerNameTakenException): ProblemDetail {
-        val problem = problem(HttpStatus.CONFLICT, ex)
+    /**
+     * A failure anchored to one input field: the offending field travels as a member, so the frontend shows the
+     * message at that input. A value already taken is 409; a value that breaks a rule is 400.
+     */
+    @ExceptionHandler(FieldAnchoredApiException::class)
+    fun handleFieldAnchored(ex: FieldAnchoredApiException): ProblemDetail {
+        val status = when (ex.code) {
+            ErrorCode.SLUG_TAKEN, ErrorCode.PLAYER_NAME_TAKEN -> HttpStatus.CONFLICT
+            else -> HttpStatus.BAD_REQUEST
+        }
+        val problem = problem(status, ex)
         problem.setProperty("field", ex.field)
         return problem
     }

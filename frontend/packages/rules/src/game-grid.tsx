@@ -41,7 +41,7 @@ const PHONE_SCOREBOARD = [
 ] as const;
 
 /** A points figure with a typographic minus when negative: `50`, `−25`. */
-function formatPoints(points: number): string {
+export function formatPoints(points: number): string {
     return points < 0 ? `−${Math.abs(points)}` : `${points}`;
 }
 

@@ -20,6 +20,8 @@ import mittag.core.domain.CircleSession
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
+import mittag.core.domain.Play
+import mittag.core.domain.PlayRepository
 import mittag.core.domain.Player
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.playerNameKey
@@ -259,5 +261,19 @@ internal class InMemoryPlayerRepository(
     override fun findByCircle(circleId: CircleId): List<Player> {
         val ids = memberships.playerIdsIn(circleId)
         return players.values.filter { it.id.value in ids }
+    }
+}
+
+/** Keeps Plays by id, in insertion order, so a test can see exactly what a refused use case left behind. */
+internal class InMemoryPlayRepository : PlayRepository {
+
+    private val plays = LinkedHashMap<String, Play>()
+
+    /** Every Play saved so far, in the order they were saved. */
+    val saved: List<Play> get() = plays.values.toList()
+
+    override fun save(play: Play): Play {
+        plays[play.id.value] = play
+        return play
     }
 }

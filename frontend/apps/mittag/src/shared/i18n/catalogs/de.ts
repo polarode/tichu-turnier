@@ -1,7 +1,10 @@
+import { rulesDe } from '@tichu/rules/catalogs/de.ts';
+
 import type { Catalog } from './en.ts';
 
 /** German catalog. Typed as `Catalog`, so a missing or unknown key is a compile error. */
 export const de: Catalog = {
+    ...rulesDe,
     'app.name': 'Kartenrunde',
 
     'theme.label': 'Farbschema',
@@ -22,6 +25,9 @@ export const de: Catalog = {
     'error.forbidden': 'Du hast keine Berechtigung für diese Aktion.',
     'error.slugTaken': 'Diese Adresse ist schon vergeben.',
     'error.playerNameTaken': 'Dieser Name ist schon vergeben.',
+    'error.invalidLineUp':
+        'Diese Aufstellung geht nicht: Sitzt jemand doppelt oder heißt ein Gast wie ein Spieler?',
+    'error.gameInvalid': 'Diese Punkte verstoßen gegen eine Tichu-Regel.',
 
     'login.title': 'Anmelden',
     'login.submit': 'Anmelden',
@@ -75,7 +81,13 @@ export const de: Catalog = {
     'circles.form.pending': 'Wird erstellt…',
     'tichu.newGame.title': 'Neues Spiel',
     'tichu.newGame.team': 'Team {n}',
+    'tichu.newGame.teamNames': '{first} & {second}',
+    'tichu.newGame.saved': 'Spiel gespeichert: {team1} {score1} · {team2} {score2}',
     'tichu.newGame.emptySeat': 'Spieler wählen',
+    'tichu.newGame.gridEmptySeat': 'Leerer Platz',
+    'tichu.play.teamsVersus': '{team1} · {team2}',
+    'tichu.newGame.save': 'Spiel speichern',
+    'games.tichu.name': 'Tichu',
     'players.sheet.seatTitle': 'Team {team} · Platz {seat}',
     'players.sheet.search': 'Suchen',
     'players.sheet.empty': 'Keine Spieler gefunden.',

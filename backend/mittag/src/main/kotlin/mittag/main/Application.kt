@@ -4,6 +4,9 @@ import mittag.core.application.usecase.UseCaseConfiguration
 import mittag.core.infra.persistence.PersistenceConfiguration
 import mittag.core.infra.rest.RestConfiguration
 import mittag.core.infra.security.SecurityConfiguration
+import mittag.tichu.application.usecase.TichuUseCaseConfiguration
+import mittag.tichu.infra.persistence.TichuPersistenceConfiguration
+import mittag.tichu.infra.rest.TichuRestConfiguration
 import org.springframework.boot.autoconfigure.EnableAutoConfiguration
 import org.springframework.boot.runApplication
 import org.springframework.boot.security.autoconfigure.UserDetailsServiceAutoConfiguration
@@ -27,6 +30,9 @@ import org.springframework.context.annotation.Import
     SecurityConfiguration::class,
     RestConfiguration::class,
     BootstrapConfiguration::class,
+    TichuUseCaseConfiguration::class,
+    TichuPersistenceConfiguration::class,
+    TichuRestConfiguration::class,
 )
 class Application
 

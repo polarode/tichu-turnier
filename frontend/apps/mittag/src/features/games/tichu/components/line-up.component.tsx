@@ -11,7 +11,7 @@ import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
-/** Four seats: 0–1 are Team 1, 2–3 are Team 2. Held in component state only. */
+/** Four seats: 0–1 are Team 1, 2–3 are Team 2. Held by the screen that shows the line-up. */
 export type Seats = [
     Participant | null,
     Participant | null,
@@ -35,10 +35,17 @@ function withSeat(seats: Seats, index: number, value: Participant | null): Seats
  * Players. A Player already seated elsewhere is not offered for this seat, and a Guest seat
  * is labelled as one.
  */
-export function LineUp({ slug }: { slug: string }) {
+export function LineUp({
+    slug,
+    seats,
+    onSeatsChange,
+}: {
+    slug: string;
+    seats: Seats;
+    onSeatsChange: (seats: Seats) => void;
+}) {
     const { t } = useI18n();
     const players = usePlayersQuery(slug);
-    const [seats, setSeats] = useState<Seats>([null, null, null, null]);
     const [openSeat, setOpenSeat] = useState<number | null>(null);
 
     const allPlayers = players.data ?? [];
@@ -119,11 +126,11 @@ export function LineUp({ slug }: { slug: string }) {
                     guestNames={guestNamesOfOtherSeats(openSeat)}
                     current={seats[openSeat] ?? null}
                     onPick={(participant) => {
-                        setSeats(withSeat(seats, openSeat, participant));
+                        onSeatsChange(withSeat(seats, openSeat, participant));
                         setOpenSeat(null);
                     }}
                     onClear={() => {
-                        setSeats(withSeat(seats, openSeat, null));
+                        onSeatsChange(withSeat(seats, openSeat, null));
                         setOpenSeat(null);
                     }}
                 />

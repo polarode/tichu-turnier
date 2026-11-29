@@ -35,7 +35,7 @@ _Avoid_: guest player, placeholder player, anonymous
 A login, linked to one or more Players, e.g. one person and their family members. Only
 the linked Account sees a Player's statistics across Circles. It reaches every Circle
 where it is a Circle Admin or one of its Players has a Circle Membership, without that
-Circle's Shared Login. Comes to exist only through an Account Invite.
+Circle's Shared Login. Comes to exist only through an Account Invite, except an Owner.
 _Avoid_: user, admin, player
 
 **Account Invite**:
@@ -45,7 +45,9 @@ sign-up and no self-claiming of a Player.
 _Avoid_: invitation, sign-up link, admin invite (turnier's term)
 
 **Owner**:
-The single Account that exists from configuration and runs the deployment. It reaches
+An Account that runs the deployment and exists because the configuration names it, not
+through an Account Invite. The configuration names one at a time; an Account it named
+earlier stays an Owner. It reaches
 every Circle without that Circle's Shared Login, whether or not it is a Circle Admin there.
 _Avoid_: superadmin, root
 

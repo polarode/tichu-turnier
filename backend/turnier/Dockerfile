@@ -5,7 +5,7 @@
 #
 # The build context is backend/turnier; its .dockerignore lets only build/libs/app.jar through.
 # See deploy/README.md for running the image.
-FROM eclipse-temurin:21-jre-alpine
+FROM eclipse-temurin:25-jre-alpine
 RUN addgroup -S app && adduser -S -G app app
 WORKDIR /app
 COPY build/libs/app.jar app.jar

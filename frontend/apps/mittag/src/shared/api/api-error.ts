@@ -49,3 +49,8 @@ export function isNotFound(error: unknown): boolean {
 export function isUnauthenticated(error: unknown): boolean {
     return error instanceof ApiError && error.code === 'UNAUTHENTICATED';
 }
+
+/** True when the backend answered PLAYER_NAME_TAKEN, i.e. a Player of that name exists in some Circle. */
+export function isPlayerNameTaken(error: unknown): boolean {
+    return error instanceof ApiError && error.code === 'PLAYER_NAME_TAKEN';
+}

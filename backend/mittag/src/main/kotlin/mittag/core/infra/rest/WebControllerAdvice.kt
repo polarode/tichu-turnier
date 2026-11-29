@@ -6,6 +6,7 @@ import mittag.core.vocabulary.ForbiddenException
 import mittag.core.vocabulary.InvalidCredentialsException
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.NotFoundException
+import mittag.core.vocabulary.PlayerNameTakenException
 import mittag.core.vocabulary.SlugTakenException
 import mittag.core.vocabulary.TooManyAttemptsException
 import mittag.core.vocabulary.UnauthenticatedException
@@ -65,6 +66,14 @@ class WebControllerAdvice {
     /** A Circle slug another Circle already uses: 409, anchored to `slug`. */
     @ExceptionHandler(SlugTakenException::class)
     fun handleSlugTaken(ex: SlugTakenException): ProblemDetail {
+        val problem = problem(HttpStatus.CONFLICT, ex)
+        problem.setProperty("field", ex.field)
+        return problem
+    }
+
+    /** A Player name another Player already has, in any Circle: 409, anchored to `name`. */
+    @ExceptionHandler(PlayerNameTakenException::class)
+    fun handlePlayerNameTaken(ex: PlayerNameTakenException): ProblemDetail {
         val problem = problem(HttpStatus.CONFLICT, ex)
         problem.setProperty("field", ex.field)
         return problem

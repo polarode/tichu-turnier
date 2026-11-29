@@ -19,6 +19,9 @@ enum class ErrorCode {
 
     /** A Circle with this slug already exists. Mapped to HTTP 409, with the offending field `slug`. */
     SLUG_TAKEN,
+
+    /** The name is already a Player's in some Circle, ignoring case and spacing. Mapped to HTTP 409, with the offending field `name`. */
+    PLAYER_NAME_TAKEN,
 }
 
 /** Base of the exceptions a use case throws; the web adapter maps each [code] to an HTTP status. */
@@ -58,4 +61,12 @@ class InvalidFieldException(
  */
 class SlugTakenException(message: String) : ApiException(ErrorCode.SLUG_TAKEN, message) {
     val field: String = "slug"
+}
+
+/**
+ * Thrown when a Player is added under a name another Player already has, in any Circle. The field is always
+ * `name`, and the message never says which Circle holds it. Mapped to HTTP 409.
+ */
+class PlayerNameTakenException(message: String) : ApiException(ErrorCode.PLAYER_NAME_TAKEN, message) {
+    val field: String = "name"
 }

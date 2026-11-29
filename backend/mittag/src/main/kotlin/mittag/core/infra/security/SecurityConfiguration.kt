@@ -82,6 +82,12 @@ class SecurityConfiguration(
                 // The use case answers 404 before 401, and decides the access, so a Circle read is open to the filter chain.
                 authorize.requestMatchers(HttpMethod.GET, "/api/circles/*").permitAll()
                 authorize.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                // The Players of a Circle: a Shared Login of that Circle may read and add them, as may an account
+                // session; the use case decides which Circle. Every other Circle write stays Account-only.
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/players")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/players")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // Deny by default: every other API route needs an account session.
                 authorize.requestMatchers("/api/**").hasAuthority(ACCOUNT_SESSION_AUTHORITY)
                 // Outside the API namespace the container serves what it has; unknown paths stay 404.

@@ -1,8 +1,10 @@
 package mittag.core.infra.rest
 
 import auth.SessionCookieFactory
+import mittag.core.application.api.AddPlayer
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.ListCircles
+import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
 import mittag.core.application.api.LoginToCircle
 import mittag.core.application.api.LogoutAccount
@@ -45,6 +47,12 @@ class RestConfiguration {
         logoutFromCircle,
         circleSessionCookies,
     )
+
+    @Bean
+    fun playerController(
+        listPlayers: ListPlayers,
+        addPlayer: AddPlayer,
+    ): PlayerController = PlayerController(listPlayers, addPlayer)
 
     @Bean
     fun webControllerAdvice(): WebControllerAdvice = WebControllerAdvice()

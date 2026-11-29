@@ -13,11 +13,16 @@ import mittag.core.application.api.IssuedCircleSession
 import mittag.core.application.api.LoginToCircle
 import mittag.core.domain.CircleAdminRepository
 import mittag.core.domain.CircleId
+import mittag.core.domain.CircleMembership
+import mittag.core.domain.CircleMembershipRepository
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSession
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
+import mittag.core.domain.Player
+import mittag.core.domain.PlayerRepository
+import mittag.core.domain.playerNameKey
 import mittag.core.domain.SessionTokens
 import java.time.Clock
 import java.time.Duration
@@ -44,6 +49,9 @@ internal class CircleFixture {
     )
 
     private val idGenerator = SequentialIdGenerator()
+    private val playerIdGenerator = SequentialIdGenerator("player")
+    val memberships = InMemoryCircleMembershipRepository()
+    val players = InMemoryPlayerRepository(memberships)
     private val clock: Clock = Clock.fixed(FIXED_NOW, ZoneOffset.UTC)
 
     val circleSessions = InMemoryCircleSessionRepository()
@@ -107,6 +115,18 @@ internal class CircleFixture {
 
     fun list(): List<Circle> = ListCirclesCommand(circles).list(owner)
 
+    fun listPlayers(slug: String, actor: Actor): List<Player> =
+        ListPlayersCommand(circles, CircleAccessPolicy(admins), players).list(actor, slug)
+
+    fun addPlayer(slug: String, actor: Actor, name: String?): Player = AddPlayerCommand(
+        circles,
+        CircleAccessPolicy(admins),
+        players,
+        memberships,
+        playerIdGenerator,
+        clock,
+    ).add(actor, slug, name)
+
     fun create(
         name: String = "Lunch Crew",
         slug: String = "lunch-crew",
@@ -121,10 +141,10 @@ internal val CIRCLE_SESSION_TTL: Duration = Duration.ofDays(180)
 /** How long a Circle session is left alone before a request renews it, as in `app.auth.session-renew-after`. */
 internal val SESSION_RENEW_AFTER: Duration = Duration.ofHours(24)
 
-/** Hands out `circle-1`, `circle-2`, ... so a test can refer to the ids it was given. */
-internal class SequentialIdGenerator : IdGenerator {
+/** Hands out `circle-1`, `circle-2`, ... (or `<prefix>-1`, ...) so a test can refer to the ids it was given. */
+internal class SequentialIdGenerator(private val prefix: String = "circle") : IdGenerator {
     private var counter = 0
-    override fun newId(): String = "circle-${++counter}"
+    override fun newId(): String = "$prefix-${++counter}"
 }
 
 /** Keeps circles in insertion order; sorting is the use case's job, not the fake's. */
@@ -203,5 +223,41 @@ internal class InMemoryCircleSessionRepository : CircleSessionRepository {
 
     override fun deleteExpiredBefore(now: Instant) {
         sessions.values.removeIf { it.isExpired(now) }
+    }
+}
+
+/** Keeps Circle Memberships as (circle, player) pairs, in insertion order. */
+internal class InMemoryCircleMembershipRepository : CircleMembershipRepository {
+
+    private val rows = mutableListOf<CircleMembership>()
+
+    override fun save(membership: CircleMembership): CircleMembership {
+        rows += membership
+        return membership
+    }
+
+    /** The ids of the Players that have a Circle Membership in [circleId]. */
+    fun playerIdsIn(circleId: CircleId): Set<String> =
+        rows.filter { it.circleId == circleId }.map { it.playerId.value }.toSet()
+}
+
+/** Keeps Players by id; the name key is computed from the stored name, as the JPA adapter does. */
+internal class InMemoryPlayerRepository(
+    private val memberships: InMemoryCircleMembershipRepository,
+) : PlayerRepository {
+
+    private val players = LinkedHashMap<String, Player>()
+
+    override fun save(player: Player): Player {
+        players[player.id.value] = player
+        return player
+    }
+
+    override fun existsByNameKey(nameKey: String): Boolean =
+        players.values.any { playerNameKey(it.name) == nameKey }
+
+    override fun findByCircle(circleId: CircleId): List<Player> {
+        val ids = memberships.playerIdsIn(circleId)
+        return players.values.filter { it.id.value in ids }
     }
 }

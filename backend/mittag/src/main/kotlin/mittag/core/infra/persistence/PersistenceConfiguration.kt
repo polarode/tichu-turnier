@@ -3,9 +3,11 @@ package mittag.core.infra.persistence
 import mittag.core.domain.AccountRepository
 import mittag.core.domain.AccountSessionRepository
 import mittag.core.domain.CircleAdminRepository
+import mittag.core.domain.CircleMembershipRepository
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
+import mittag.core.domain.PlayerRepository
 import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -30,6 +32,8 @@ class PersistenceConfiguration(
     private val springDataCircleRepository: SpringDataCircleRepository,
     private val springDataCircleAdminRepository: SpringDataCircleAdminRepository,
     private val springDataCircleSessionRepository: SpringDataCircleSessionRepository,
+    private val springDataPlayerRepository: SpringDataPlayerRepository,
+    private val springDataCircleMembershipRepository: SpringDataCircleMembershipRepository,
 ) {
 
     @Bean
@@ -49,6 +53,13 @@ class PersistenceConfiguration(
     @Bean
     fun circleAdminRepository(clock: Clock): CircleAdminRepository =
         JpaCircleAdminRepository(springDataCircleAdminRepository, clock)
+
+    @Bean
+    fun playerRepository(): PlayerRepository = JpaPlayerRepository(springDataPlayerRepository)
+
+    @Bean
+    fun circleMembershipRepository(): CircleMembershipRepository =
+        JpaCircleMembershipRepository(springDataCircleMembershipRepository)
 
     @Bean
     fun idGenerator(): IdGenerator = UuidIdGenerator()

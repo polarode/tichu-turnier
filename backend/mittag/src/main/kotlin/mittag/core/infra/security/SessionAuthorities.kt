@@ -7,8 +7,10 @@ package mittag.core.infra.security
 const val ACCOUNT_SESSION_AUTHORITY = "ROLE_ACCOUNT_SESSION"
 
 /**
- * The authority granted to a Shared Login session. No route requires it: the Circle read is open to the chain
- * and its use case decides access, so a Shared Login reaches only its own Circle. Every other route needs
- * [ACCOUNT_SESSION_AUTHORITY], so a Shared Login can never pass an account endpoint.
+ * The authority granted to a Shared Login session. Two kinds of route accept it: the Circle read, which is open
+ * to the chain and whose use case decides access, and the Players of a Circle (GET and POST
+ * under `/api/circles/{slug}/players`), which the chain lets through to a use case that checks the Circle. Every other
+ * route needs [ACCOUNT_SESSION_AUTHORITY], so a Shared Login can never pass an account endpoint such as rename
+ * or the Shared Login password.
  */
 const val CIRCLE_SESSION_AUTHORITY = "ROLE_CIRCLE_SESSION"

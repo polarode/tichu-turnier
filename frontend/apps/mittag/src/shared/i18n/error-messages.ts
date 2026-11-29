@@ -15,6 +15,7 @@ export const ERROR_MESSAGE_KEYS: Record<ApiErrorCode, TranslationKey> = {
     UNAUTHENTICATED: 'error.unauthenticated',
     FORBIDDEN: 'error.forbidden',
     SLUG_TAKEN: 'error.slugTaken',
+    PLAYER_NAME_TAKEN: 'error.playerNameTaken',
 };
 
 /** The catalog key for a backend error code; never returns a missing key. */

@@ -14,6 +14,7 @@ import { Route as LoginRouteImport } from './routes/login'
 import { Route as CirclesNewRouteImport } from './routes/circles.new'
 import { Route as CSlugIndexRouteImport } from './routes/c.$slug.index'
 import { Route as CSlugSettingsRouteImport } from './routes/c.$slug.settings'
+import { Route as CSlugTichuNewRouteImport } from './routes/c.$slug.tichu.new'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -40,6 +41,11 @@ const CSlugSettingsRoute = CSlugSettingsRouteImport.update({
   path: '/c/$slug/settings',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CSlugTichuNewRoute = CSlugTichuNewRouteImport.update({
+  id: '/c/$slug/tichu/new',
+  path: '/c/$slug/tichu/new',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -47,6 +53,7 @@ export interface FileRoutesByFullPath {
   '/circles/new': typeof CirclesNewRoute
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug/': typeof CSlugIndexRoute
+  '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -54,6 +61,7 @@ export interface FileRoutesByTo {
   '/circles/new': typeof CirclesNewRoute
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug': typeof CSlugIndexRoute
+  '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -62,12 +70,25 @@ export interface FileRoutesById {
   '/circles/new': typeof CirclesNewRoute
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug/': typeof CSlugIndexRoute
+  '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/login' | '/circles/new' | '/c/$slug/settings' | '/c/$slug/'
+  fullPaths:
+    | '/'
+    | '/login'
+    | '/circles/new'
+    | '/c/$slug/settings'
+    | '/c/$slug/'
+    | '/c/$slug/tichu/new'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/login' | '/circles/new' | '/c/$slug/settings' | '/c/$slug'
+  to:
+    | '/'
+    | '/login'
+    | '/circles/new'
+    | '/c/$slug/settings'
+    | '/c/$slug'
+    | '/c/$slug/tichu/new'
   id:
     | '__root__'
     | '/'
@@ -75,6 +96,7 @@ export interface FileRouteTypes {
     | '/circles/new'
     | '/c/$slug/settings'
     | '/c/$slug/'
+    | '/c/$slug/tichu/new'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -83,6 +105,7 @@ export interface RootRouteChildren {
   CirclesNewRoute: typeof CirclesNewRoute
   CSlugSettingsRoute: typeof CSlugSettingsRoute
   CSlugIndexRoute: typeof CSlugIndexRoute
+  CSlugTichuNewRoute: typeof CSlugTichuNewRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -122,6 +145,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CSlugSettingsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/c/$slug/tichu/new': {
+      id: '/c/$slug/tichu/new'
+      path: '/c/$slug/tichu/new'
+      fullPath: '/c/$slug/tichu/new'
+      preLoaderRoute: typeof CSlugTichuNewRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -131,6 +161,7 @@ const rootRouteChildren: RootRouteChildren = {
   CirclesNewRoute: CirclesNewRoute,
   CSlugSettingsRoute: CSlugSettingsRoute,
   CSlugIndexRoute: CSlugIndexRoute,
+  CSlugTichuNewRoute: CSlugTichuNewRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

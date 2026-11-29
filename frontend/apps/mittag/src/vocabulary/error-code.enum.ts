@@ -12,6 +12,7 @@ export const ERROR_CODES = [
     'UNAUTHENTICATED',
     'FORBIDDEN',
     'SLUG_TAKEN',
+    'PLAYER_NAME_TAKEN',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

@@ -1,11 +1,13 @@
 package mittag.core.application.usecase
 
 import auth.FailedAttemptLimiter
+import mittag.core.application.api.AddPlayer
 import mittag.core.application.api.AuthenticateCircleSession
 import mittag.core.application.api.AuthenticateSession
 import mittag.core.application.api.BootstrapOwner
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.ListCircles
+import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
 import mittag.core.application.api.LoginToCircle
 import mittag.core.application.api.LogoutAccount
@@ -16,10 +18,12 @@ import mittag.core.application.api.ViewCircle
 import mittag.core.domain.AccountRepository
 import mittag.core.domain.AccountSessionRepository
 import mittag.core.domain.CircleAdminRepository
+import mittag.core.domain.CircleMembershipRepository
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
+import mittag.core.domain.PlayerRepository
 import mittag.core.domain.SessionTokens
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
@@ -148,6 +152,23 @@ class UseCaseConfiguration(
     @Bean
     fun renameCircle(circles: CircleRepository, circleAccessPolicy: CircleAccessPolicy): RenameCircle =
         RenameCircleCommand(circles, circleAccessPolicy)
+
+    @Bean
+    fun listPlayers(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        players: PlayerRepository,
+    ): ListPlayers = ListPlayersCommand(circles, circleAccessPolicy, players)
+
+    @Bean
+    fun addPlayer(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        players: PlayerRepository,
+        memberships: CircleMembershipRepository,
+        idGenerator: IdGenerator,
+        clock: Clock,
+    ): AddPlayer = AddPlayerCommand(circles, circleAccessPolicy, players, memberships, idGenerator, clock)
 
     @Bean
     fun setSharedLoginPassword(

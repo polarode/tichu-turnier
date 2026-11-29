@@ -7,7 +7,7 @@ checklist) lives in [`deploy/README.md`](../deploy/README.md) — this document
 covers everything after first boot.
 
 The box is small: 1 vCPU, 2 GB RAM, 60 GB disk, 2 GB swapfile
-(provisioned by [`scripts/provision-vps.sh`](../scripts/provision-vps.sh)).
+(provisioned by [`deploy/provision-vps.sh`](../deploy/provision-vps.sh)).
 Keep that in mind for every command below.
 
 ## Coolify app logs
@@ -179,5 +179,5 @@ A short routine, once a month:
 - [`deploy/README.md`](../deploy/README.md) — image, environment variables,
   HTTPS/DNS topology, production verification checklist.
 - [`deploy/mittag.md`](../deploy/mittag.md) — mittag's images, environment variables, setup checklist, smoke tests and rollback.
-- [`scripts/provision-vps.sh`](../scripts/provision-vps.sh) — the
+- [`deploy/provision-vps.sh`](../deploy/provision-vps.sh) — the
   provisioning wizard that sets this stack up.

@@ -1,0 +1,29 @@
+# Local services for the Mittag app. A compose project of its own (`mittag`, from this
+# folder's name), so turnier's `docker compose down -v` never touches mittag's data.
+#
+#   docker compose up -d     # start, in this folder
+#   docker compose down      # stop (add -v to drop the data)
+#
+# `dev-backend.sh` in this folder starts it when nothing listens on POSTGRES_PORT. Compose reads
+# the `.env` next to this file (copy `.env.example`).
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: mittag
+      POSTGRES_USER: mittag
+      POSTGRES_PASSWORD: mittag
+    ports:
+      # Host port is configurable; the default keeps it clear of turnier's Postgres on 5432.
+      - "${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U mittag -d mittag"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+volumes:
+  pgdata:

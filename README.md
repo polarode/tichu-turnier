@@ -46,32 +46,36 @@ each subproject for its details.
 ### Postgres + frontend (Docker), backend on the host
 
 ```bash
+cd deploy/local/turnier
+cp .env.example .env     # once; set the owner hash (see the file)
 docker compose up        # Postgres + frontend dev server
-scripts/dev-backend.sh   # backend via ./gradlew :turnier:bootRun
+./dev-backend.sh         # backend via ./gradlew :turnier:bootRun
 ```
 
+Each app's local setup lives in `deploy/local/<app>/`: its `docker-compose.yml`, its
+`.env.example` (copy to `.env` in the same folder) and `dev-backend.sh`.
+
 - Backend on http://localhost:8080, frontend on http://localhost:3000
-- Mittag backend on http://localhost:8081 via `scripts/dev-mittag.sh`, using the `mittag`
-  database of the same compose postgres (created on a fresh volume only; see `docker-compose.yml`)
+- Mittag backend on http://localhost:8081 via `deploy/local/mittag/dev-backend.sh`, using its own
+  Postgres from `deploy/local/mittag/docker-compose.yml` on `localhost:5433` (started by the script)
 - PostgreSQL data persists in the `pgdata` volume; the backend applies Flyway
   migrations on startup
 - Postgres is published on `localhost:${POSTGRES_PORT:-5432}`. If 5432 is
-  already taken on your machine, `cp .env.example .env` and set `POSTGRES_PORT`
-  (e.g. `5433`).
+  already taken on your machine, set `POSTGRES_PORT` in `deploy/local/turnier/.env`
+  (e.g. `5434`; mittag's Postgres uses 5433).
 - The first platform admin (owner) is provisioned at backend startup from
-  `OWNER_EMAIL` + `OWNER_PASSWORD_HASH` in `.env`; registration alone only creates a
-  pending account that an owner must approve. Copy `.env.example` to `.env` and set a
-  bcrypt hash to get in (see the file for the generation command).
+  `OWNER_EMAIL` + `OWNER_PASSWORD_HASH` in `deploy/local/turnier/.env`; registration alone only
+  creates a pending account that an owner must approve. Set a bcrypt hash there to get in (see the file for the generation command).
 
 ### Backend
 
-The dev script reads the repo's `.env` (owner credentials, `POSTGRES_PORT`),
+The dev script reads `deploy/local/turnier/.env` (owner credentials, `POSTGRES_PORT`),
 un-escapes the compose `$$` escaping, points the datasource at
 `localhost:${POSTGRES_PORT}`, starts Postgres via compose if nothing is listening, and
 runs `./gradlew :turnier:bootRun`:
 
 ```bash
-scripts/dev-backend.sh   # http://localhost:8080
+deploy/local/turnier/dev-backend.sh   # http://localhost:8080
 ```
 
 Manual equivalent: Spring does not read `.env`, so it needs the owner credentials as
@@ -154,7 +158,7 @@ exists without the `OWNER` role and is deliberately never promoted or overwritte
 Fix it once, then restart — the bootstrap converges the password hash from config:
 
 ```bash
-docker compose exec postgres psql -U tichu -d tichu_turnier -c \
+docker compose -f deploy/local/turnier/docker-compose.yml exec postgres psql -U tichu -d tichu_turnier -c \
   "update admin_users set role='OWNER' where email='<owner-email>';"
 ```
 
@@ -167,7 +171,7 @@ Check, in order:
 - The startup log shows the owner bootstrap acting on your email (convergence or
   refusal — see above).
 - The hash handed to Spring contains **single** `$`: a `$$…` value is compose's
-  `.env` escaping and is not a valid bcrypt hash. `scripts/dev-backend.sh` handles
+  `.env` escaping and is not a valid bcrypt hash. `deploy/local/turnier/dev-backend.sh` handles
   this; a manual `export` must undo the escaping itself.
 - The datasource URL points at the port Postgres is actually published on
-  (`POSTGRES_PORT` from `.env`, not necessarily 5432).
+  (`POSTGRES_PORT` from `deploy/local/turnier/.env`, not necessarily 5432).

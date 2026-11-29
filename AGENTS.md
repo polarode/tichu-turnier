@@ -138,8 +138,8 @@ cd backend
   `backend/mittag/src/test/kotlin/mittag/ArchitectureTest.kt` (ArchUnit) enforces this. See [ADR 0003](backend/mittag/docs/adr/0003-game-types-as-modules-behind-plays.md).
 - One Flyway folder (`backend/mittag/src/main/resources/db/migration`). Core tables are unprefixed,
   game tables are prefixed by game (`tichu_*`).
-- Run locally with `scripts/dev-mittag.sh` (`:mittag:bootRun`, http://localhost:8081, the compose
-  `mittag` database).
+- Run locally with `deploy/local/mittag/dev-backend.sh` (`:mittag:bootRun`, http://localhost:8081, its own
+  Postgres from `deploy/local/mittag/docker-compose.yml` on port 5433; settings in that folder's `.env`).
 - Run the frontend with `pnpm dev:mittag` in `frontend/` (http://localhost:3001). Vite proxies
   `/api` to :8081, so dev is same-origin like production.
 - API changes stay backward compatible for one deploy: frontend and backend deploy independently

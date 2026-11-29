@@ -16,10 +16,10 @@ the jar carries only the placeholder page. Add `-x test` to skip the tests local
 ## Run it locally
 
 The backend needs a PostgreSQL database. Point it at any Postgres via
-`SPRING_DATASOURCE_URL`, or spin one up with the repo's compose file first:
+`SPRING_DATASOURCE_URL`, or spin one up with the local compose file first:
 
 ```bash
-docker compose up -d postgres
+docker compose -f deploy/local/turnier/docker-compose.yml up -d postgres
 
 docker run --rm -p 8080:8080 \
   -e SPRING_DATASOURCE_URL=jdbc:postgresql://host.docker.internal:5432/tichu_turnier \
@@ -93,7 +93,7 @@ Topology:
   `JAVA_TOOL_OPTIONS=-XX:MaxRAMPercentage=75`.
 
 Provisioning is a human-only procedure (SSH, dashboard clicks); the
-`scripts/provision-vps.sh` wizard walks through it step by step — including the
+`deploy/provision-vps.sh` wizard walks through it step by step — including the
 DNS A record, the Coolify domain + Let's Encrypt setup, and the teardown of the
 old Render/Neon deploy — and captures the values.
 
@@ -123,4 +123,4 @@ goes into the closing comment of the deploy issue.
   `static/`.
 - No secrets are baked in: everything sensitive is runtime configuration.
 - Local development does not use the image: compose runs Postgres and the frontend
-  dev server, and `scripts/dev-backend.sh` runs the backend on the host.
+  dev server, and `deploy/local/turnier/dev-backend.sh` runs the backend on the host.

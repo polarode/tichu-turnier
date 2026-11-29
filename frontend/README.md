@@ -10,7 +10,7 @@ A pnpm workspace with two apps: `apps/turnier` (the tournament app) and `apps/mi
 ```bash
 pnpm install
 pnpm dev:turnier  # http://localhost:3000 (expects backend on :8080)
-pnpm dev:mittag   # http://localhost:3001 (proxies /api to mittag on :8081; start it with scripts/dev-mittag.sh)
+pnpm dev:mittag   # http://localhost:3001 (proxies /api to mittag on :8081; start it with deploy/local/mittag/dev-backend.sh)
 pnpm typecheck
 pnpm lint
 pnpm format:check # `pnpm format` rewrites files

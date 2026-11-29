@@ -27,7 +27,7 @@ context from when it was written, not part of its decision.
 
 - Operating the host is a human responsibility: swapfile, Docker, Coolify
   upgrades, provider firewall (22, 80, 443), and DNS are maintained by hand.
-  `scripts/provision-vps.sh` walks through provisioning; there is no
+  `deploy/provision-vps.sh` walks through provisioning; there is no
   infrastructure-as-code for the host itself.
 - The database lives on the same VM. A VM loss means data loss unless backups
   are taken; there is no provider-managed database to fall back on. There is

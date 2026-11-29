@@ -3,7 +3,7 @@ spring:
     name: mittag
 
   datasource:
-    url: jdbc:postgresql://localhost:5432/mittag
+    url: jdbc:postgresql://localhost:5433/mittag
     username: mittag
     password: mittag
 

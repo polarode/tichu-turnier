@@ -1,3 +1,13 @@
+# Local services for turnier: Postgres and the frontend dev server.
+#
+#   docker compose up        # in this folder
+#
+# Compose reads the `.env` next to this file (copy `.env.example`); dev-backend.sh reads it too.
+#
+# The project keeps the name it had in the repo root, so the existing `tichu-turnier_*`
+# volumes (local data) stay in use.
+name: tichu-turnier
+
 services:
   postgres:
     image: postgres:17-alpine
@@ -7,13 +17,10 @@ services:
       POSTGRES_PASSWORD: tichu
     ports:
       # Host port is configurable so it can coexist with a Postgres already on 5432.
-      # The backend runs on the host (`scripts/dev-backend.sh`) and connects to this port.
+      # The backend runs on the host (`dev-backend.sh` in this folder) and connects to this port.
       - "${POSTGRES_PORT:-5432}:5432"
     volumes:
       - pgdata:/var/lib/postgresql/data
-      # Creates the `mittag` role and database. Runs only when the pgdata volume is new;
-      # for an existing volume run `docker compose down -v` (drops all data) or CREATE them by hand.
-      - ./scripts/postgres-init:/docker-entrypoint-initdb.d:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U tichu -d tichu_turnier"]
       interval: 5s
@@ -34,7 +41,7 @@ services:
     ports:
       - "3000:3000"
     volumes:
-      - ./frontend:/app
+      - ../../../frontend:/app
       - frontend_node_modules:/app/node_modules
       - frontend_turnier_node_modules:/app/apps/turnier/node_modules
       - frontend_ui_node_modules:/app/packages/ui/node_modules

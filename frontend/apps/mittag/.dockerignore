@@ -1,0 +1,4 @@
+# Build context: only the built SPA and its nginx config reach the daemon.
+*
+!dist/**
+!nginx.conf

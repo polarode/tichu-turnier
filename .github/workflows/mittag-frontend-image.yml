@@ -1,0 +1,225 @@
+name: CI - Mittag Frontend Image
+
+# Builds the mittag frontend image (mittag ADR 0002, `frontend/apps/mittag/Dockerfile`).
+# The SPA is built here, outside Docker, and the image is nginx plus `dist` and `nginx.conf`.
+#   - PRs: check, build and smoke-test only — catch type, test, build and nginx breakage
+#     before main. Every PR runs it, because the main ruleset requires this check.
+#   - main: check, build, smoke-test, then push that same image to GHCR as `sha-<git-sha>` (immutable) and
+#     `latest`. Coolify on the VPS watches GHCR and deploys the new image automatically.
+#
+# The smoke test runs before anything is pushed, so a broken `nginx.conf` can't reach `latest`.
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'frontend/apps/mittag/**'
+      - 'frontend/packages/**'
+      - 'frontend/.npmrc'
+      - 'frontend/.oxfmtrc.json'
+      - 'frontend/.oxlintrc.json'
+      - 'frontend/package.json'
+      - 'frontend/pnpm-lock.yaml'
+      - 'frontend/pnpm-workspace.yaml'
+      - 'frontend/tsconfig.base.json'
+      - 'frontend/lint/**'
+      - '.github/workflows/mittag-frontend-image.yml'
+  # No path filter on PRs: the check is required by the main ruleset, and a required
+  # check that path filtering skips stays pending and blocks the merge.
+  pull_request:
+    branches:
+      - main
+
+env:
+  IMAGE: ghcr.io/${{ github.repository }}/mittag-frontend
+
+jobs:
+  mittag-frontend-image:
+    name: Build (and push on main) mittag frontend image
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7.0.1
+
+      - name: Setup PNPM
+        uses: pnpm/action-setup@v6.1.1
+        with:
+          package_json_file: frontend/package.json
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v7.1.0
+        with:
+          node-version: '26.13.1'
+          cache: 'pnpm'
+          cache-dependency-path: frontend/pnpm-lock.yaml
+
+      - name: Install dependencies
+        working-directory: frontend
+        run: pnpm install --frozen-lockfile
+
+      - name: Type check mittag
+        working-directory: frontend
+        run: pnpm --filter @tichu/mittag... typecheck
+
+      - name: Lint
+        working-directory: frontend
+        run: pnpm lint
+
+      - name: Format check
+        working-directory: frontend
+        run: pnpm format:check
+
+      - name: Run mittag tests
+        working-directory: frontend
+        run: pnpm --filter @tichu/mittag... test
+
+      - name: Build SPA
+        working-directory: frontend
+        # No VITE_API_URL: the api-client hardcodes baseURL '/' and mittag is same-origin
+        # by construction (ADR 0002), so there is nothing to inject.
+        run: pnpm --filter @tichu/mittag... build
+
+      - name: Set up Docker Buildx
+        uses: docker/setup-buildx-action@v4.4.1
+
+      - name: Build image
+        uses: docker/build-push-action@v7.4.0
+        with:
+          context: frontend/apps/mittag
+          load: true
+          push: false
+          tags: mittag-frontend:smoke
+          cache-from: type=gha,scope=mittag-frontend
+          cache-to: type=gha,mode=max,scope=mittag-frontend
+
+      - name: Smoke test image
+        env:
+          SMOKE_IMAGE: mittag-frontend:smoke
+        run: |
+          set -u
+          name="mittag-frontend-smoke-$$"
+          dist=frontend/apps/mittag/dist
+          tmp=$(mktemp -d)
+          failures=0
+          trap 'docker rm -f "$name" >/dev/null 2>&1; rm -rf "$tmp"' EXIT
+
+          expect_eq() { # expect_eq <label> <expected> <actual>
+            if [ "$2" = "$3" ]; then
+              echo "ok:   $1 = $3"
+            else
+              echo "FAIL: $1: expected '$2', got '$3'" >&2
+              failures=$((failures + 1))
+            fi
+          }
+          expect_index() { # expect_index <label> <body-file>: body is the built index.html
+            if cmp -s "$dist/index.html" "$2"; then
+              echo "ok:   $1 body is index.html"
+            else
+              echo "FAIL: $1 body is not index.html" >&2
+              failures=$((failures + 1))
+            fi
+          }
+          expect_not_index() { # expect_not_index <label> <body-file>
+            if cmp -s "$dist/index.html" "$2"; then
+              echo "FAIL: $1 body is index.html (SPA fallback leaked)" >&2
+              failures=$((failures + 1))
+            else
+              echo "ok:   $1 body is not index.html"
+            fi
+          }
+          # get <key> <path> [curl args]: stores body and headers under $tmp/<key>.*, prints status
+          get() {
+            local key=$1 path=$2
+            shift 2
+            curl -sS -o "$tmp/$key.body" -D "$tmp/$key.headers" -w '%{http_code}' "$@" "$base$path"
+          }
+          # header <key> <name>: value of the last response header, CR stripped
+          header() {
+            grep -i "^$2:" "$tmp/$1.headers" | tail -n 1 | cut -d: -f2- | tr -d '\r' | sed 's/^ //'
+          }
+
+          docker run -d --name "$name" -p 127.0.0.1::80 "$SMOKE_IMAGE" >/dev/null || {
+            echo "FAIL: container did not start from $SMOKE_IMAGE" >&2
+            exit 1
+          }
+          port=$(docker port "$name" 80/tcp | head -n 1 | awk -F: '{print $NF}')
+          base="http://127.0.0.1:$port"
+
+          for _ in $(seq 1 30); do
+            curl -sS -o /dev/null "$base/" && break
+            sleep 1
+          done
+
+          index_js=$(grep -o '/assets/[^"]*\.js' "$dist/index.html" | head -n 1)
+          if [ -z "$index_js" ]; then
+            echo "FAIL: no /assets/*.js referenced in $dist/index.html" >&2
+            exit 1
+          fi
+
+          # SPA fallback and the no-cache default
+          expect_eq "GET / status" 200 "$(get root /)"
+          expect_eq "GET / Content-Type" text/html "$(header root content-type | cut -d';' -f1)"
+          expect_eq "GET / Cache-Control" no-cache "$(header root cache-control)"
+          expect_index "GET /" "$tmp/root.body"
+
+          expect_eq "GET /some/route status" 200 "$(get route /some/route)"
+          expect_eq "GET /some/route Content-Type" text/html "$(header route content-type | cut -d';' -f1)"
+          expect_eq "GET /some/route Cache-Control" no-cache "$(header route cache-control)"
+          expect_index "GET /some/route" "$tmp/route.body"
+
+          # /api never falls back to index.html (ADR 0002)
+          expect_eq "GET /api/x status" 404 "$(get apix /api/x)"
+          expect_not_index "GET /api/x" "$tmp/apix.body"
+          expect_eq "GET /api status" 404 "$(get api /api)"
+          expect_not_index "GET /api" "$tmp/api.body"
+
+          # hashed assets: immutable, gzip on request
+          expect_eq "GET $index_js status" 200 "$(get asset "$index_js")"
+          expect_eq "GET $index_js Cache-Control" "max-age=31536000, immutable" "$(header asset cache-control)"
+          expect_eq "GET $index_js gzip Content-Encoding" gzip \
+            "$(get assetgz "$index_js" -H 'Accept-Encoding: gzip' >/dev/null; header assetgz content-encoding)"
+          expect_eq "GET /assets/nope.js status" 404 "$(get nope /assets/nope.js)"
+          expect_not_index "GET /assets/nope.js" "$tmp/nope.body"
+
+          # root files revalidate; the manifest is served as its own media type
+          expect_eq "GET /favicon.svg status" 200 "$(get favicon /favicon.svg)"
+          expect_eq "GET /favicon.svg Cache-Control" no-cache "$(header favicon cache-control)"
+          expect_eq "GET /manifest.webmanifest Content-Type" application/manifest+json \
+            "$(get manifest /manifest.webmanifest >/dev/null; header manifest content-type | cut -d';' -f1)"
+
+          # Docker's own health probe (HEALTHCHECK in the Dockerfile)
+          health=starting
+          for _ in $(seq 1 30); do
+            health=$(docker inspect --format '{{.State.Health.Status}}' "$name" 2>/dev/null || echo missing)
+            [ "$health" = healthy ] && break
+            sleep 1
+          done
+          expect_eq "container health" healthy "$health"
+
+          if [ "$failures" -gt 0 ]; then
+            echo "smoke test: $failures check(s) failed" >&2
+            exit 1
+          fi
+          echo "smoke test: all checks passed"
+
+      - name: Login to GHCR
+        if: ${{ github.event_name == 'push' }}
+        uses: docker/login-action@v4.8.0
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      # Pushes the image the smoke test ran, not a rebuild.
+      - name: Push image (main)
+        if: github.event_name == 'push'
+        run: |
+          for tag in "sha-${{ github.sha }}" latest; do
+            docker tag mittag-frontend:smoke "$IMAGE:$tag"
+            docker push "$IMAGE:$tag"
+          done

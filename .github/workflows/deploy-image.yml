@@ -23,8 +23,15 @@ on:
       - 'backend/*.gradle.kts'
       - 'backend/gradlew'
       - 'backend/gradlew.bat'
-      - 'frontend/**'
-      - 'deploy/**'
+      # Only what turnier's SPA build reads, so a mittag-only change doesn't rebuild it.
+      # deploy/ holds only docs, so it is left out too.
+      - 'frontend/apps/turnier/**'
+      - 'frontend/packages/**'
+      - 'frontend/package.json'
+      - 'frontend/pnpm-lock.yaml'
+      - 'frontend/pnpm-workspace.yaml'
+      - 'frontend/.npmrc'
+      - 'frontend/tsconfig.base.json'
       - '.github/workflows/deploy-image.yml'
   # No path filter on PRs: the check is required by the main ruleset, and a required
   # check that path filtering skips stays pending and blocks the merge.

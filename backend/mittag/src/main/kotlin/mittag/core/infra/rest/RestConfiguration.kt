@@ -4,10 +4,13 @@ import auth.SessionCookieFactory
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.LoginAccount
+import mittag.core.application.api.LoginToCircle
 import mittag.core.application.api.LogoutAccount
+import mittag.core.application.api.LogoutFromCircle
 import mittag.core.application.api.RenameCircle
 import mittag.core.application.api.SetSharedLoginPassword
 import mittag.core.application.api.ViewCircle
+import mittag.core.infra.security.CircleSessionCookies
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 
@@ -29,7 +32,19 @@ class RestConfiguration {
         viewCircle: ViewCircle,
         renameCircle: RenameCircle,
         setSharedLoginPassword: SetSharedLoginPassword,
-    ): CircleController = CircleController(listCircles, createCircle, viewCircle, renameCircle, setSharedLoginPassword)
+        loginToCircle: LoginToCircle,
+        logoutFromCircle: LogoutFromCircle,
+        circleSessionCookies: CircleSessionCookies,
+    ): CircleController = CircleController(
+        listCircles,
+        createCircle,
+        viewCircle,
+        renameCircle,
+        setSharedLoginPassword,
+        loginToCircle,
+        logoutFromCircle,
+        circleSessionCookies,
+    )
 
     @Bean
     fun webControllerAdvice(): WebControllerAdvice = WebControllerAdvice()

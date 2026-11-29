@@ -20,6 +20,8 @@ vi.mock('@/circles-api/circles.repository.ts', () => ({
         list: vi.fn(),
         create: vi.fn(),
         get: vi.fn(),
+        login: vi.fn(),
+        logout: vi.fn(),
         rename: vi.fn(),
         setSharedLoginPassword: vi.fn(),
     },

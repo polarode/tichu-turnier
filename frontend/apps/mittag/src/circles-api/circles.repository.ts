@@ -3,7 +3,11 @@ import {
     circleViewDtoToDomain,
     newCircleToDto,
 } from '@/circles-api/mappers/circle.mapper.ts';
-import { circleDtoSchema, circleViewDtoSchema } from '@/circles-api/dtos/circle.dto.ts';
+import {
+    circleDtoSchema,
+    circleViewDtoSchema,
+    type CircleLoginRequestDto,
+} from '@/circles-api/dtos/circle.dto.ts';
 import type { Circle, CircleView, NewCircle } from '@/domain/circle.domain.ts';
 import { apiClient } from '@/shared/api/api-client.ts';
 
@@ -34,6 +38,18 @@ async function get(slug: string): Promise<CircleView> {
     return circleViewDtoToDomain(circleViewDtoSchema.parse(data));
 }
 
+/** Opens a Circle with its Shared Login password; a wrong one rejects with `INVALID_CREDENTIALS`. */
+async function login(slug: string, password: string): Promise<CircleView> {
+    const body: CircleLoginRequestDto = { password };
+    const { data } = await apiClient.post<unknown>(`${circleUrl(slug)}/login`, body);
+    return circleViewDtoToDomain(circleViewDtoSchema.parse(data));
+}
+
+/** Ends this Circle's Shared Login session in this browser. Other Circles stay open. */
+async function logout(slug: string): Promise<void> {
+    await apiClient.post(`${circleUrl(slug)}/logout`);
+}
+
 /** Renames a Circle. The slug stays fixed. */
 async function rename(slug: string, name: string): Promise<Circle> {
     const { data } = await apiClient.patch<unknown>(circleUrl(slug), { name });
@@ -49,6 +65,8 @@ export const CirclesRepository = {
     list,
     create,
     get,
+    login,
+    logout,
     rename,
     setSharedLoginPassword,
 };

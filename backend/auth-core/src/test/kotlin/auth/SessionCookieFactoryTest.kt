@@ -53,6 +53,28 @@ class SessionCookieFactoryTest {
     }
 
     @Test
+    fun `session and expired cookies carry the configured path when one is given`() {
+        val scoped = SessionCookieFactory(
+            cookieName = "circle_session",
+            secure = true,
+            ttl = Duration.ofDays(180),
+            path = "/api/circles/lunch",
+        )
+
+        assertEquals("/api/circles/lunch", scoped.session("token-value").path)
+        assertTrue(scoped.session("token-value").toString().contains("Path=/api/circles/lunch"))
+        assertEquals("/api/circles/lunch", scoped.expired().path)
+        assertTrue(scoped.expired().toString().contains("Path=/api/circles/lunch"))
+        assertTrue(scoped.expired().toString().contains("Max-Age=0"))
+    }
+
+    @Test
+    fun `cookies default to path root when no path is given`() {
+        assertTrue(factory.session("token-value").toString().contains("Path=/;"))
+        assertEquals("/", factory.expired().path)
+    }
+
+    @Test
     fun `read returns the session cookie value from the request`() {
         val request = MockHttpServletRequest().apply {
             setCookies(jakarta.servlet.http.Cookie("other", "x"), jakarta.servlet.http.Cookie("session", "token-value"))

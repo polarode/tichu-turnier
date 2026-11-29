@@ -1,12 +1,15 @@
 package mittag.core.application.usecase
 
 import auth.FailedAttemptLimiter
+import mittag.core.application.api.AuthenticateCircleSession
 import mittag.core.application.api.AuthenticateSession
 import mittag.core.application.api.BootstrapOwner
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.LoginAccount
+import mittag.core.application.api.LoginToCircle
 import mittag.core.application.api.LogoutAccount
+import mittag.core.application.api.LogoutFromCircle
 import mittag.core.application.api.RenameCircle
 import mittag.core.application.api.SetSharedLoginPassword
 import mittag.core.application.api.ViewCircle
@@ -14,6 +17,7 @@ import mittag.core.domain.AccountRepository
 import mittag.core.domain.AccountSessionRepository
 import mittag.core.domain.CircleAdminRepository
 import mittag.core.domain.CircleRepository
+import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
 import mittag.core.domain.SessionTokens
@@ -34,6 +38,9 @@ class UseCaseConfiguration(
     @param:Value("\${app.auth.session-renew-after}") private val sessionRenewAfter: Duration,
     @param:Value("\${app.auth.login-rate-limit.max-failures:5}") private val loginMaxFailures: Int,
     @param:Value("\${app.auth.login-rate-limit.window:PT15M}") private val loginWindow: Duration,
+    @param:Value("\${app.auth.circle-session-ttl}") private val circleSessionTtl: Duration,
+    @param:Value("\${app.auth.circle-login-rate-limit.max-failures:20}") private val circleLoginMaxFailures: Int,
+    @param:Value("\${app.auth.circle-login-rate-limit.window:PT15M}") private val circleLoginWindow: Duration,
     @param:Value("\${app.auth.owner.email:}") private val ownerEmail: String,
     @param:Value("\${app.auth.owner.password-hash:}") private val ownerPasswordHash: String,
 ) {
@@ -73,6 +80,35 @@ class UseCaseConfiguration(
         sessionTokens: SessionTokens,
     ): LogoutAccount = LogoutAccountCommand(sessions, sessionTokens)
 
+    /**
+     * Its own limiter, built here rather than as a bean: a second [FailedAttemptLimiter] bean would make
+     * the Owner login's injection by type ambiguous. Each Circle login counts per IP across all Circles.
+     */
+    @Bean
+    fun loginToCircle(
+        circles: CircleRepository,
+        passwordHasher: PasswordHasher,
+        circleSessions: CircleSessionRepository,
+        sessionTokens: SessionTokens,
+        logoutFromCircle: LogoutFromCircle,
+        clock: Clock,
+    ): LoginToCircle = LoginToCircleCommand(
+        circles,
+        passwordHasher,
+        circleSessions,
+        sessionTokens,
+        FailedAttemptLimiter(clock, circleLoginMaxFailures, circleLoginWindow),
+        logoutFromCircle,
+        clock,
+        circleSessionTtl,
+    )
+
+    @Bean
+    fun logoutFromCircle(
+        circleSessions: CircleSessionRepository,
+        sessionTokens: SessionTokens,
+    ): LogoutFromCircle = LogoutFromCircleCommand(circleSessions, sessionTokens)
+
     @Bean
     fun authenticateSession(
         sessions: AccountSessionRepository,
@@ -81,6 +117,14 @@ class UseCaseConfiguration(
         clock: Clock,
     ): AuthenticateSession =
         AuthenticateSessionCommand(sessions, accounts, sessionTokens, clock, sessionTtl, sessionRenewAfter)
+
+    @Bean
+    fun authenticateCircleSession(
+        circleSessions: CircleSessionRepository,
+        sessionTokens: SessionTokens,
+        clock: Clock,
+    ): AuthenticateCircleSession =
+        AuthenticateCircleSessionCommand(circleSessions, sessionTokens, clock, circleSessionTtl, sessionRenewAfter)
 
     @Bean
     fun circleAccessPolicy(circleAdmins: CircleAdminRepository): CircleAccessPolicy = CircleAccessPolicy(circleAdmins)
@@ -110,5 +154,6 @@ class UseCaseConfiguration(
         circles: CircleRepository,
         circleAccessPolicy: CircleAccessPolicy,
         passwordHasher: PasswordHasher,
-    ): SetSharedLoginPassword = SetSharedLoginPasswordCommand(circles, circleAccessPolicy, passwordHasher)
+        circleSessions: CircleSessionRepository,
+    ): SetSharedLoginPassword = SetSharedLoginPasswordCommand(circles, circleAccessPolicy, passwordHasher, circleSessions)
 }

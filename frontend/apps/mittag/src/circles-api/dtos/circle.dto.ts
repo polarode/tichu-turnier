@@ -26,3 +26,8 @@ export interface NewCircleRequestDto {
     slug: string;
     password: string;
 }
+
+/** `POST /api/circles/<slug>/login` payload: the Circle's Shared Login password. */
+export interface CircleLoginRequestDto {
+    password: string;
+}

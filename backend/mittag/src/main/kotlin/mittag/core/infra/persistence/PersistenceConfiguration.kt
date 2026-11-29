@@ -4,6 +4,7 @@ import mittag.core.domain.AccountRepository
 import mittag.core.domain.AccountSessionRepository
 import mittag.core.domain.CircleAdminRepository
 import mittag.core.domain.CircleRepository
+import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
@@ -28,6 +29,7 @@ class PersistenceConfiguration(
     private val springDataAccountSessionRepository: SpringDataAccountSessionRepository,
     private val springDataCircleRepository: SpringDataCircleRepository,
     private val springDataCircleAdminRepository: SpringDataCircleAdminRepository,
+    private val springDataCircleSessionRepository: SpringDataCircleSessionRepository,
 ) {
 
     @Bean
@@ -41,6 +43,10 @@ class PersistenceConfiguration(
     fun circleRepository(): CircleRepository = JpaCircleRepository(springDataCircleRepository)
 
     @Bean
+    fun circleSessionRepository(): CircleSessionRepository =
+        JpaCircleSessionRepository(springDataCircleSessionRepository)
+
+    @Bean
     fun circleAdminRepository(clock: Clock): CircleAdminRepository =
         JpaCircleAdminRepository(springDataCircleAdminRepository, clock)
 
@@ -50,6 +56,7 @@ class PersistenceConfiguration(
     @Bean
     fun expiredSessionSweeper(
         accountSessionRepository: AccountSessionRepository,
+        circleSessionRepository: CircleSessionRepository,
         clock: Clock,
-    ): ExpiredSessionSweeper = ExpiredSessionSweeper(accountSessionRepository, clock)
+    ): ExpiredSessionSweeper = ExpiredSessionSweeper(accountSessionRepository, circleSessionRepository, clock)
 }

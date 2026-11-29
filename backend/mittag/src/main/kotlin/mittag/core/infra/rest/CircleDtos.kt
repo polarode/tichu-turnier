@@ -22,6 +22,11 @@ data class SharedLoginBody(
     val password: String,
 )
 
+/** The Shared Login password someone at the table types to open the Circle. A wrong one is a 401, not a field error. */
+data class CircleLoginBody(
+    val password: String,
+)
+
 /** Public view of a Circle. Deliberately has no password hash. */
 data class CircleResponse(
     val id: String,

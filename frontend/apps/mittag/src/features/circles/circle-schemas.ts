@@ -47,6 +47,13 @@ export function createRenameSchema(t: I18n['t']) {
 
 export type RenameValues = z.infer<ReturnType<typeof createRenameSchema>>;
 
+/** The Circle's password form on its page. Only presence is checked: the server judges the password. */
+export function createCircleLoginSchema(t: I18n['t']) {
+    return z.object({ password: z.string().min(1, t('validation.password.required')) });
+}
+
+export type CircleLoginValues = z.infer<ReturnType<typeof createCircleLoginSchema>>;
+
 /** The Shared Login password form on the settings page. */
 export function createSharedLoginSchema(t: I18n['t']) {
     return z.object({ password: passwordRule(t) });

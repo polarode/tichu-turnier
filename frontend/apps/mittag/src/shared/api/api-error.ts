@@ -44,3 +44,8 @@ export class ApiError extends Error {
 export function isNotFound(error: unknown): boolean {
     return error instanceof ApiError && error.code === 'NOT_FOUND';
 }
+
+/** True when the backend answered UNAUTHENTICATED, e.g. a Circle without a session for this visitor. */
+export function isUnauthenticated(error: unknown): boolean {
+    return error instanceof ApiError && error.code === 'UNAUTHENTICATED';
+}

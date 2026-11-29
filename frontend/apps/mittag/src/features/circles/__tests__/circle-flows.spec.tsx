@@ -20,6 +20,8 @@ vi.mock('@/circles-api/circles.repository.ts', () => ({
         list: vi.fn(),
         create: vi.fn(),
         get: vi.fn(),
+        login: vi.fn(),
+        logout: vi.fn(),
         rename: vi.fn(),
         setSharedLoginPassword: vi.fn(),
     },
@@ -28,6 +30,9 @@ vi.mock('@/circles-api/circles.repository.ts', () => ({
 const auth = vi.mocked(AuthRepository);
 const circles = vi.mocked(CirclesRepository);
 const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as const };
+
+const noSession = () =>
+    new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
 
 const EMPTY_CIRCLES = 'Noch keine Gruppen.';
 
@@ -205,41 +210,169 @@ describe('mittag circle flows', () => {
             );
         });
 
-        it('shows the sign-in form in place of the home to a visitor without a session', async () => {
-            auth.session.mockRejectedValue(
+        it('says the Circle was not found for an unknown address even without a session', async () => {
+            auth.session.mockRejectedValue(noSession());
+            circles.get.mockRejectedValue(
+                new ApiError({ code: 'NOT_FOUND', status: 404, field: null, message: 'gone' }),
+            );
+            renderApp('/c/unbekannt');
+
+            expect(await screen.findByRole('alert')).toHaveTextContent('Gruppe nicht gefunden');
+            expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
+        });
+    });
+
+    describe('Circle password form', () => {
+        const shared = {
+            id: 'c-1',
+            slug: 'freitagsrunde',
+            name: 'Freitagsrunde',
+            access: 'SHARED_LOGIN' as const,
+        };
+
+        beforeEach(() => {
+            auth.session.mockRejectedValue(noSession());
+            circles.get.mockRejectedValue(
                 new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no' }),
             );
-            renderApp('/c/freitagsrunde');
-
-            expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-            expect(
-                screen.queryByText('Am Tisch? Öffne den Link deiner Gruppe.'),
-            ).not.toBeInTheDocument();
-            expect(circles.get).not.toHaveBeenCalled();
         });
 
-        it('shows the Circle home after an Owner signs in on the Circle page', async () => {
-            auth.session.mockRejectedValue(
-                new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no' }),
-            );
-            auth.login.mockResolvedValue(owner);
-            circles.get.mockResolvedValue({
-                id: 'c-1',
-                slug: 'freitagsrunde',
-                name: 'Freitagsrunde',
-                access: 'OWNER',
-            });
-            const { router } = renderApp('/c/freitagsrunde');
+        it('shows the Circle password form in place of the home, with a link to the account sign-in', async () => {
+            renderApp('/c/freitagsrunde');
 
-            await userEvent.type(await screen.findByLabelText('E-Mail'), 'owner@example.com');
-            await userEvent.type(screen.getByLabelText('Passwort'), 'correct-password');
-            await userEvent.click(screen.getByRole('button', { name: 'Anmelden' }));
+            expect(
+                await screen.findByRole('heading', { name: 'Gruppe öffnen' }),
+            ).toBeInTheDocument();
+            expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password');
+            expect(screen.queryByLabelText('E-Mail')).not.toBeInTheDocument();
+            expect(screen.getByRole('link', { name: 'Mit deinem Konto anmelden' })).toHaveAttribute(
+                'href',
+                '/login',
+            );
+        });
+
+        it('opens the Circle home after the right password, without a settings link', async () => {
+            circles.login.mockResolvedValue(shared);
+            renderApp('/c/freitagsrunde');
+
+            await userEvent.type(await screen.findByLabelText('Passwort'), 'geheim-123');
+            await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
 
             expect(
                 await screen.findByRole('heading', { name: 'Freitagsrunde' }),
             ).toBeInTheDocument();
-            expect(router.state.location.pathname).toBe('/c/freitagsrunde');
-            expect(screen.queryByLabelText('E-Mail')).not.toBeInTheDocument();
+            expect(screen.getByText('Noch nichts eingetragen.')).toBeInTheDocument();
+            expect(screen.queryByRole('link', { name: 'Einstellungen' })).not.toBeInTheDocument();
+            expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
+            expect(circles.login).toHaveBeenCalledWith('freitagsrunde', 'geheim-123');
+        });
+
+        it('says the password is wrong in Circle words and keeps the form', async () => {
+            circles.login.mockRejectedValue(
+                new ApiError({
+                    code: 'INVALID_CREDENTIALS',
+                    status: 401,
+                    field: null,
+                    message: 'wrong',
+                }),
+            );
+            renderApp('/c/freitagsrunde');
+
+            await userEvent.type(await screen.findByLabelText('Passwort'), 'falsch');
+            await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent('Falsches Passwort.');
+            expect(screen.queryByText('E-Mail oder Passwort ist falsch.')).not.toBeInTheDocument();
+            expect(screen.getByLabelText('Passwort')).toBeInTheDocument();
+        });
+
+        it('shows the too-many-attempts text when the Circle login is rate limited', async () => {
+            circles.login.mockRejectedValue(
+                new ApiError({
+                    code: 'TOO_MANY_ATTEMPTS',
+                    status: 429,
+                    field: null,
+                    message: 'slow down',
+                }),
+            );
+            renderApp('/c/freitagsrunde');
+
+            await userEvent.type(await screen.findByLabelText('Passwort'), 'falsch');
+            await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
+
+            expect(await screen.findByRole('alert')).toHaveTextContent(
+                'Zu viele fehlgeschlagene Anmeldeversuche.',
+            );
+        });
+    });
+
+    describe('Leave Circle', () => {
+        const shared = {
+            id: 'c-1',
+            slug: 'freitagsrunde',
+            name: 'Freitagsrunde',
+            access: 'SHARED_LOGIN' as const,
+        };
+
+        it('ends the Shared Login from the header and shows the password form again', async () => {
+            auth.session.mockRejectedValue(noSession());
+            circles.get.mockResolvedValueOnce(shared).mockRejectedValue(
+                new ApiError({
+                    code: 'UNAUTHENTICATED',
+                    status: 401,
+                    field: null,
+                    message: 'no',
+                }),
+            );
+            circles.logout.mockResolvedValue(undefined);
+            renderApp('/c/freitagsrunde');
+
+            await userEvent.click(await screen.findByRole('button', { name: 'Gruppenmenü' }));
+            await userEvent.click(screen.getByRole('menuitem', { name: 'Gruppe verlassen' }));
+
+            expect(
+                await screen.findByRole('heading', { name: 'Gruppe öffnen' }),
+            ).toBeInTheDocument();
+            expect(circles.logout).toHaveBeenCalledWith('freitagsrunde');
+            expect(circles.list).not.toHaveBeenCalled();
+        });
+
+        it('does not show the Owner a cached Circle home after logging out', async () => {
+            circles.get.mockResolvedValueOnce({ ...shared, access: 'OWNER' }).mockRejectedValue(
+                new ApiError({
+                    code: 'UNAUTHENTICATED',
+                    status: 401,
+                    field: null,
+                    message: 'no',
+                }),
+            );
+            auth.logout.mockResolvedValue(undefined);
+            const { router, queryClient } = renderApp('/c/freitagsrunde');
+            // The app keeps data fresh for 30 s, so a cached Circle would be reused without a refetch.
+            queryClient.setDefaultOptions({ queries: { retry: false, staleTime: 30_000 } });
+
+            await screen.findByRole('heading', { name: 'Freitagsrunde' });
+            await userEvent.click(screen.getByRole('button', { name: 'Konto' }));
+            await userEvent.click(screen.getByRole('menuitem', { name: 'Abmelden' }));
+            await waitFor(() => expect(router.state.location.pathname).toBe('/'));
+            await router.navigate({ to: '/c/$slug', params: { slug: 'freitagsrunde' } });
+
+            expect(
+                await screen.findByRole('heading', { name: 'Gruppe öffnen' }),
+            ).toBeInTheDocument();
+            expect(
+                screen.queryByRole('heading', { name: 'Freitagsrunde' }),
+            ).not.toBeInTheDocument();
+        });
+
+        it('offers no Leave Circle to an Owner on the Circle page', async () => {
+            circles.get.mockResolvedValue({ ...shared, access: 'OWNER' });
+            renderApp('/c/freitagsrunde');
+
+            expect(
+                await screen.findByRole('heading', { name: 'Freitagsrunde' }),
+            ).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Gruppenmenü' })).not.toBeInTheDocument();
         });
     });
 

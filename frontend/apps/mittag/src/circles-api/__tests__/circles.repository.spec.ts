@@ -80,6 +80,28 @@ describe('CirclesRepository', () => {
         });
     });
 
+    it('opens a Circle with its password as a Shared Login and maps the view it answers', async () => {
+        mock.onPost('/api/circles/mittag-runde/login').reply(200, {
+            ...circleDto,
+            access: 'SHARED_LOGIN',
+        });
+
+        await expect(CirclesRepository.login('mittag-runde', 'geheim-123')).resolves.toEqual({
+            id: 'circle-1',
+            slug: 'mittag-runde',
+            name: 'Mittag Runde',
+            access: 'SHARED_LOGIN',
+        });
+        expect(JSON.parse(mock.history.post[0]!.data)).toEqual({ password: 'geheim-123' });
+    });
+
+    it('ends the Shared Login of one Circle with a POST to its logout', async () => {
+        mock.onPost('/api/circles/mittag-runde/logout').reply(204);
+
+        await expect(CirclesRepository.logout('mittag-runde')).resolves.toBeUndefined();
+        expect(mock.history.post[0]!.url).toBe('/api/circles/mittag-runde/logout');
+    });
+
     it('encodes the slug in the Circle URL', async () => {
         mock.onGet('/api/circles/my%20circle').reply(200, { ...circleDto, access: 'OWNER' });
 

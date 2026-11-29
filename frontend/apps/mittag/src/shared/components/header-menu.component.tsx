@@ -2,6 +2,10 @@ import { useEffect, useRef, type KeyboardEvent, type ReactNode } from 'react';
 
 import { useHeaderPopover } from '@/shared/hooks/use-header-popover.hook.ts';
 
+/** The look of one entry in any header menu, shared by every menu the header opens. */
+export const MENU_ITEM_CLASS =
+    'flex w-full items-center gap-2 px-3 py-2 text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-50';
+
 export interface HeaderMenuOption<T extends string> {
     value: T;
     label: string;
@@ -112,7 +116,7 @@ export function HeaderMenu<T extends string>({
                                     onValueChange(option.value);
                                     close(true);
                                 }}
-                                className="flex w-full items-center gap-2 px-3 py-2 text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+                                className={MENU_ITEM_CLASS}
                             >
                                 <span
                                     aria-hidden="true"

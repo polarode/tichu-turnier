@@ -8,6 +8,7 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.NotFoundException
 import mittag.core.vocabulary.SlugTakenException
 import mittag.core.vocabulary.TooManyAttemptsException
+import mittag.core.vocabulary.UnauthenticatedException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
 import org.springframework.http.converter.HttpMessageNotReadableException
@@ -42,6 +43,10 @@ class WebControllerAdvice {
         fieldErrors.firstOrNull()?.field?.let { problem.setProperty("field", it) }
         return problem
     }
+
+    /** A request that needs an actor and has none, such as a Circle read without any session: 401. */
+    @ExceptionHandler(UnauthenticatedException::class)
+    fun handleUnauthenticated(ex: UnauthenticatedException): ProblemDetail = problem(HttpStatus.UNAUTHORIZED, ex)
 
     @ExceptionHandler(NotFoundException::class)
     fun handleNotFound(ex: NotFoundException): ProblemDetail = problem(HttpStatus.NOT_FOUND, ex)

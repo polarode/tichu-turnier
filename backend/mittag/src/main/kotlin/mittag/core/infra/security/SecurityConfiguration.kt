@@ -1,6 +1,7 @@
 package mittag.core.infra.security
 
 import auth.SessionCookieFactory
+import mittag.core.application.api.AuthenticateCircleSession
 import mittag.core.application.api.AuthenticateSession
 import mittag.core.domain.PasswordHasher
 import mittag.core.domain.SessionTokens
@@ -16,7 +17,10 @@ import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
 import java.time.Duration
 
-/** The session cookie of an account login. One cookie per session kind; Circle cookies come later. */
+/**
+ * The session cookie of an account login, on `Path=/`. The Shared Login cookies of the Circles sit beside
+ * it on their own paths and are built by [CircleSessionCookies] (mittag ADR 0004).
+ */
 internal const val ACCOUNT_SESSION_COOKIE = "account_session"
 
 /**
@@ -24,13 +28,15 @@ internal const val ACCOUNT_SESSION_COOKIE = "account_session"
  *
  * The chain is stateless: the session lives in an httpOnly cookie, not an HttpSession. It has no
  * CSRF token, because the cookie is SameSite=Lax and the API accepts only JSON, the same stance
- * turnier takes. Authentication is delegated to [AccountSessionAuthenticationFilter]. The chain is
- * deny-by-default under `/api`, and everything outside `/api` is left to the container (ADR 0002).
+ * turnier takes. Authentication is delegated to two filters that run in order: the account filter, then
+ * [CircleSessionAuthenticationFilter], which only fills in when no Account authenticated the request. The chain
+ * is deny-by-default under `/api`, and everything outside `/api` is left to the container (ADR 0002).
  */
 @Configuration
 class SecurityConfiguration(
     @param:Value("\${app.auth.cookie-secure}") private val cookieSecure: Boolean,
     @param:Value("\${app.auth.session-ttl}") private val sessionTtl: Duration,
+    @param:Value("\${app.auth.circle-session-ttl}") private val circleSessionTtl: Duration,
 ) {
 
     @Bean
@@ -44,13 +50,19 @@ class SecurityConfiguration(
         SessionCookieFactory(ACCOUNT_SESSION_COOKIE, cookieSecure, sessionTtl)
 
     @Bean
+    fun circleSessionCookies(): CircleSessionCookies = CircleSessionCookies(cookieSecure, circleSessionTtl)
+
+    @Bean
     fun securityFilterChain(
         http: HttpSecurity,
         accountSessionCookieFactory: SessionCookieFactory,
         authenticateSession: AuthenticateSession,
+        authenticateCircleSession: AuthenticateCircleSession,
+        circleSessionCookies: CircleSessionCookies,
         objectMapper: ObjectMapper,
     ): SecurityFilterChain {
         val authenticationFilter = AccountSessionAuthenticationFilter(accountSessionCookieFactory, authenticateSession)
+        val circleAuthenticationFilter = CircleSessionAuthenticationFilter(circleSessionCookies, authenticateCircleSession)
 
         return http
             .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
@@ -65,6 +77,10 @@ class SecurityConfiguration(
                 authorize.dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
                 // Login and logout validate their own input and cookie; the liveness probe is public.
                 authorize.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/logout").permitAll()
+                // A Shared Login is anonymous by design: the Circle's password is what it checks.
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/login", "/api/circles/*/logout").permitAll()
+                // The use case answers 404 before 401, and decides the access, so a Circle read is open to the filter chain.
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*").permitAll()
                 authorize.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
                 // Deny by default: every other API route needs an account session.
                 authorize.requestMatchers("/api/**").hasAuthority(ACCOUNT_SESSION_AUTHORITY)
@@ -78,6 +94,10 @@ class SecurityConfiguration(
             // Must run before the anonymous filter, otherwise an anonymous token is already in the
             // context and the cookie would never be considered.
             .addFilterBefore(authenticationFilter, AnonymousAuthenticationFilter::class.java)
+            // The circle filter runs after the account filter, so an Account wins. Its order number equals the
+            // anonymous filter's; it still runs first only because it is registered earlier (a stable sort), and
+            // CircleSharedLoginIntegrationTest fails if that ever changes.
+            .addFilterAfter(circleAuthenticationFilter, AccountSessionAuthenticationFilter::class.java)
             .build()
     }
 }

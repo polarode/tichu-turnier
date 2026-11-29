@@ -27,6 +27,9 @@ open class ApiException(
     message: String,
 ) : RuntimeException(message)
 
+/** Thrown when a request needs an actor and carries none, such as a Circle read without any session. Mapped to HTTP 401. */
+class UnauthenticatedException(message: String) : ApiException(ErrorCode.UNAUTHENTICATED, message)
+
 /** Thrown when the email or password does not match an account. Mapped to HTTP 401. */
 class InvalidCredentialsException(message: String) : ApiException(ErrorCode.INVALID_CREDENTIALS, message)
 

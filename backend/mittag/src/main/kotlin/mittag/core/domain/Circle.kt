@@ -16,6 +16,12 @@ data class Circle(
     val createdAt: Instant,
 )
 
+/**
+ * The shape of a Circle slug: 3 to 40 characters of a-z, 0-9 and hyphen. It is the only text that becomes part
+ * of a Shared Login cookie path, so every place that takes a slug from a request checks it against this.
+ */
+val CIRCLE_SLUG_PATTERN = Regex("[a-z0-9-]{3,40}")
+
 /** A typed id keeps domain signatures explicit and avoids passing bare strings around. */
 @JvmInline
 value class CircleId(val value: String)
@@ -24,7 +30,7 @@ value class CircleId(val value: String)
  * What an Account may do in a Circle, as shown to it. [OWNER] reaches every Circle without being a
  * Circle Admin there, and an Owner who is also a Circle Admin is shown as [OWNER]. [CIRCLE_ADMIN]
  * manages one Circle through its Circle Admin row. [SHARED_LOGIN] is the access of a session that
- * unlocked the Circle with its Shared Login; no use case returns it yet, and #210 starts doing so.
+ * unlocked the Circle with its Shared Login, and the Shared Login login is the one that returns it.
  */
 enum class CircleAccess {
     OWNER,

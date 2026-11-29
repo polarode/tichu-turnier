@@ -1,13 +1,16 @@
 package mittag.core.application.usecase
 
 import mittag.core.domain.CircleAccess
+import mittag.core.domain.SharedLoginActor
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.NotFoundException
+import mittag.core.vocabulary.UnauthenticatedException
 import mittag.core.vocabulary.SlugTakenException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 /**
@@ -30,6 +33,19 @@ class CircleUseCasesTest {
         assertEquals("hashed:new password", stored.sharedLoginPasswordHash)
         assertEquals("Lunch Crew", stored.name)
         assertEquals("lunch-crew", stored.slug)
+    }
+
+    @Test
+    fun `setting a new password revokes that circle's shared login sessions and keeps another circle's`() {
+        val crew = fixture.create(slug = "lunch-crew", password = "old password")
+        val other = fixture.create(name = "Other Crew", slug = "other-crew", password = "other password")
+        fixture.saveCircleSession("crew-token", crew.id, FIXED_NOW, FIXED_NOW.plus(CIRCLE_SESSION_TTL))
+        fixture.saveCircleSession("other-token", other.id, FIXED_NOW, FIXED_NOW.plus(CIRCLE_SESSION_TTL))
+
+        fixture.setSharedLoginPassword("lunch-crew", "new password")
+
+        assertNull(fixture.authenticateCircleSession("crew-token"))
+        assertEquals(SharedLoginActor(other.id), fixture.authenticateCircleSession("other-token")?.actor)
     }
 
     @Test
@@ -102,6 +118,18 @@ class CircleUseCasesTest {
     @Test
     fun `reports an unknown slug as not found`() {
         assertFailsWith<NotFoundException> { fixture.view("no-such-crew") }
+    }
+
+    @Test
+    fun `a known slug without an actor is refused as unauthenticated`() {
+        fixture.create(slug = "lunch-crew")
+
+        assertFailsWith<UnauthenticatedException> { fixture.viewAs(null, "lunch-crew") }
+    }
+
+    @Test
+    fun `an unknown slug without an actor is refused as not found, before authentication`() {
+        assertFailsWith<NotFoundException> { fixture.viewAs(null, "no-such-crew") }
     }
 
     // --- list -----------------------------------------------------------------------------

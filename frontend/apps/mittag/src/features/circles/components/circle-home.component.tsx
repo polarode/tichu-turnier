@@ -1,43 +1,26 @@
 import { Link } from '@tanstack/react-router';
 
-import { isNotFound } from '@/shared/api/api-error.ts';
+import { isNotFound, isUnauthenticated } from '@/shared/api/api-error.ts';
+import { CircleLoginForm } from '@/features/circles/components/circle-login-form.component.tsx';
 import { CircleNotFound } from '@/features/circles/components/circle-not-found.component.tsx';
-import { LoginScreen } from '@/features/auth/components/login-screen.component.tsx';
-import { useSession } from '@/features/auth/hooks/auth-queries.hook.ts';
 import { canManageCircle } from '@/domain/circle.domain.ts';
 import { useCircle } from '@/features/circles/hooks/circle-queries.hook.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
- * A Circle's home. Without a session the sign-in form stands in for it; the Circle's own
- * Shared Login form belongs here later. An unknown slug shows "Circle not found".
+ * A Circle's home. The Circle's own answer decides what the page shows: its home when the
+ * caller has access (an Account or the Shared Login), its password form when it does not.
+ * An unknown slug shows "Circle not found".
  */
 export function CircleHome({ slug }: { slug: string }) {
-    const { t } = useI18n();
-    const session = useSession();
-
-    if (session.isPending) return <p className="text-muted-foreground">{t('common.loading')}</p>;
-    if (session.isError) {
-        return (
-            <p role="alert" className="text-sm text-destructive">
-                {localizedErrorMessage(session.error, t)}
-            </p>
-        );
-    }
-    // Stays on the Circle page after sign-in: the session update renders the home in its place.
-    if (!session.data) return <LoginScreen showHint={false} redirectTo={null} />;
-
-    return <CircleHomeBody slug={slug} />;
-}
-
-function CircleHomeBody({ slug }: { slug: string }) {
     const { t } = useI18n();
     const circle = useCircle(slug);
 
     if (circle.isPending) return <p className="text-muted-foreground">{t('common.loading')}</p>;
     if (circle.isError) {
         if (isNotFound(circle.error)) return <CircleNotFound />;
+        if (isUnauthenticated(circle.error)) return <CircleLoginForm slug={slug} />;
         return (
             <p role="alert" className="text-sm text-destructive">
                 {localizedErrorMessage(circle.error, t)}

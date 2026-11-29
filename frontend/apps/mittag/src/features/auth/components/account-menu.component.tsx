@@ -3,11 +3,9 @@ import { LogOut } from 'lucide-react';
 
 import { useLogout, useSession } from '@/features/auth/hooks/auth-queries.hook.ts';
 import { isOwner } from '@/domain/account.domain.ts';
+import { MENU_ITEM_CLASS } from '@/shared/components/header-menu.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { useHeaderPopover } from '@/shared/hooks/use-header-popover.hook.ts';
-
-const MENU_ITEM_CLASS =
-    'flex w-full items-center gap-2 px-3 py-2 text-sm transition-colors outline-none hover:bg-accent hover:text-accent-foreground focus-visible:bg-accent focus-visible:text-accent-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset disabled:opacity-50';
 
 /**
  * Avatar in the header, shown only while an Owner is signed in. Its menu names the account

@@ -2,8 +2,11 @@ package mittag.core.application.usecase
 
 import mittag.core.domain.AccountId
 import mittag.core.domain.CircleAccess
+import mittag.core.domain.SharedLoginActor
+import mittag.core.vocabulary.ForbiddenException
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNull
 
 /**
@@ -40,5 +43,17 @@ class CircleAccessPolicyTest {
         fixture.admins.add(other.id, otherAdmin)
 
         assertNull(policy.accessOf(otherAdmin, isOwner = false, circle = circle))
+    }
+
+    @Test
+    fun `a shared login of the circle has shared login access to it`() {
+        assertEquals(CircleAccess.SHARED_LOGIN, policy.require(SharedLoginActor(circle.id), circle))
+    }
+
+    @Test
+    fun `a shared login of another circle is refused as forbidden`() {
+        val other = fixture.create(name = "Other Crew", slug = "other-crew")
+
+        assertFailsWith<ForbiddenException> { policy.require(SharedLoginActor(other.id), circle) }
     }
 }

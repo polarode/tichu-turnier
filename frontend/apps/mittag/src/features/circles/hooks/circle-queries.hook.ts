@@ -30,6 +30,31 @@ export function useCircle(slug: string) {
     return useQuery(circleQueryOptions(slug));
 }
 
+/**
+ * Opens a Circle with its password. The answer is the Circle's own view, so it goes straight
+ * into that Circle's query and the page shows the home; the Owner's list stays untouched.
+ */
+export function useCircleLogin(slug: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: (password: string) => CirclesRepository.login(slug, password),
+        onSuccess: (view) => queryClient.setQueryData(circleQueryKey(slug), view),
+    });
+}
+
+/**
+ * Ends this Circle's Shared Login. Only that Circle's query refetches: the server now answers
+ * UNAUTHENTICATED for it, so the page falls back to the password form.
+ */
+export function useLeaveCircle(slug: string) {
+    const queryClient = useQueryClient();
+    return useMutation({
+        mutationFn: () => CirclesRepository.logout(slug),
+        onSuccess: () =>
+            queryClient.invalidateQueries({ queryKey: circleQueryKey(slug), exact: true }),
+    });
+}
+
 /** Creates a Circle; the list refetches so the new one shows up. */
 export function useCreateCircle() {
     const queryClient = useQueryClient();

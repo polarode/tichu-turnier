@@ -122,7 +122,9 @@ class CircleControllerIntegrationTest(
             .andExpect(status().isUnauthorized)
             .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
 
-        mockMvc.perform(get("/api/circles/${uniqueSlug()}"))
+        val slug = uniqueSlug()
+        createCircle(name = "Lunch Crew", slug = slug).andExpect(status().isCreated)
+        mockMvc.perform(get("/api/circles/$slug"))
             .andExpect(status().isUnauthorized)
             .andExpect(jsonPath("$.code").value("UNAUTHENTICATED"))
     }

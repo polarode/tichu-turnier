@@ -1,9 +1,9 @@
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { type QueryClient, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
 import type { Account, Credentials } from '@/domain/account.domain.ts';
 import { ApiError } from '@/shared/api/api-error.ts';
-import { sessionQueryKey } from '@/shared/constants/query-keys.ts';
+import { circlesQueryKey, sessionQueryKey } from '@/shared/constants/query-keys.ts';
 
 /**
  * Resolves the current account from the session cookie. A 401 is a normal "not signed
@@ -39,7 +39,10 @@ export function useLogin() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: (credentials: Credentials) => AuthRepository.login(credentials),
-        onSuccess: (account) => queryClient.setQueryData(sessionQueryKey(), account),
+        onSuccess: (account) => {
+            queryClient.setQueryData(sessionQueryKey(), account);
+            forgetCircles(queryClient);
+        },
     });
 }
 
@@ -47,6 +50,17 @@ export function useLogout() {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: () => AuthRepository.logout(),
-        onSuccess: () => queryClient.setQueryData(sessionQueryKey(), null),
+        onSuccess: () => {
+            queryClient.setQueryData(sessionQueryKey(), null);
+            forgetCircles(queryClient);
+        },
     });
+}
+
+/**
+ * The Circles were read as the previous account, so their access no longer holds: a Circle
+ * page must ask again instead of showing a cached home to the wrong visitor.
+ */
+function forgetCircles(queryClient: QueryClient) {
+    queryClient.removeQueries({ queryKey: circlesQueryKey() });
 }

@@ -1,5 +1,6 @@
 package mittag.core.application.usecase
 
+import mittag.core.domain.CIRCLE_SLUG_PATTERN
 import mittag.core.vocabulary.InvalidFieldException
 
 /**
@@ -18,8 +19,6 @@ internal object CircleInputValidator {
      */
     const val MAX_PASSWORD_LENGTH = 72
 
-    private val slugPattern = Regex("[a-z0-9-]{3,40}")
-
     /** Returns the trimmed name, or refuses a blank or over-long one. */
     fun name(raw: String): String {
         val trimmed = raw.trim()
@@ -33,7 +32,7 @@ internal object CircleInputValidator {
     }
 
     fun slug(raw: String) {
-        if (!slugPattern.matches(raw)) {
+        if (!CIRCLE_SLUG_PATTERN.matches(raw)) {
             throw InvalidFieldException("slug", "Circle slug must be 3 to 40 characters of a-z, 0-9 and hyphen")
         }
     }

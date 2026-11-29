@@ -15,7 +15,7 @@ data class Account(
     val passwordHash: String,
     val role: AccountRole,
     val createdAt: Instant,
-)
+) : Actor
 
 /** A typed id keeps domain signatures explicit and avoids passing bare strings around. */
 @JvmInline

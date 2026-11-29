@@ -13,7 +13,9 @@ import org.springframework.web.filter.OncePerRequestFilter
  * Turns a session cookie into a Spring Security authentication before the authorization
  * decision runs. The filter never rejects on its own: an absent or invalid cookie leaves the
  * request unauthenticated, and the chain's entry point answers. Each app subclasses it per
- * session kind, passing its own cookie, token authenticator and granted authority.
+ * session kind, passing its own cookie, token authenticator and granted authority. The cookie
+ * factory is chosen per request by [sessionCookieFor] (for example by a path segment), and
+ * null means the request carries no such session, so the filter skips it.
  *
  * Hook: [shouldAuthenticate] decides whether this request is considered at all. The default
  * skips requests that already carry an authentication, so an established authentication is
@@ -27,10 +29,17 @@ import org.springframework.web.filter.OncePerRequestFilter
  * follows the server's sliding window. The filter chain always continues.
  */
 abstract class SessionAuthenticationFilter<P : Any>(
-    private val sessionCookie: SessionCookieFactory,
+    private val sessionCookieFor: (HttpServletRequest) -> SessionCookieFactory?,
     private val authenticator: SessionAuthenticator<P>,
     private val authority: String,
 ) : OncePerRequestFilter() {
+
+    /** A filter whose requests all use the same [sessionCookie]. */
+    constructor(
+        sessionCookie: SessionCookieFactory,
+        authenticator: SessionAuthenticator<P>,
+        authority: String,
+    ) : this({ sessionCookie }, authenticator, authority)
 
     /**
      * Whether the request should be considered for session authentication. Defaults to
@@ -45,15 +54,17 @@ abstract class SessionAuthenticationFilter<P : Any>(
         filterChain: FilterChain,
     ) {
         if (shouldAuthenticate(request)) {
-            sessionCookie.read(request)?.let { token ->
-                authenticator.authenticate(token)?.let { session ->
-                    SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
-                        session.principal,
-                        null,
-                        listOf(SimpleGrantedAuthority(authority)),
-                    )
-                    if (session.renewed) {
-                        response.addHeader(HttpHeaders.SET_COOKIE, sessionCookie.session(token).toString())
+            sessionCookieFor(request)?.let { sessionCookie ->
+                sessionCookie.read(request)?.let { token ->
+                    authenticator.authenticate(token)?.let { session ->
+                        SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
+                            session.principal,
+                            null,
+                            listOf(SimpleGrantedAuthority(authority)),
+                        )
+                        if (session.renewed) {
+                            response.addHeader(HttpHeaders.SET_COOKIE, sessionCookie.session(token).toString())
+                        }
                     }
                 }
             }

@@ -1,0 +1,44 @@
+package mittag.core.infra.persistence
+
+import mittag.core.domain.AccountRepository
+import mittag.core.domain.AccountSessionRepository
+import mittag.core.domain.IdGenerator
+import org.springframework.boot.persistence.autoconfigure.EntityScan
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.data.jpa.repository.config.EnableJpaRepositories
+import org.springframework.scheduling.annotation.EnableScheduling
+import java.time.Clock
+
+/**
+ * Wiring for the persistence adapter. The repository ports are implemented by the JPA adapters
+ * on PostgreSQL; the schema is created and migrated by Flyway.
+ *
+ * `@EnableJpaRepositories` and `@EntityScan` point Spring Data at this package, because the
+ * application does no classpath scanning.
+ */
+@Configuration
+@EnableScheduling
+@EnableJpaRepositories(basePackages = ["mittag.core.infra.persistence"])
+@EntityScan(basePackages = ["mittag.core.infra.persistence"])
+class PersistenceConfiguration(
+    private val springDataAccountRepository: SpringDataAccountRepository,
+    private val springDataAccountSessionRepository: SpringDataAccountSessionRepository,
+) {
+
+    @Bean
+    fun accountRepository(): AccountRepository = JpaAccountRepository(springDataAccountRepository)
+
+    @Bean
+    fun accountSessionRepository(): AccountSessionRepository =
+        JpaAccountSessionRepository(springDataAccountSessionRepository)
+
+    @Bean
+    fun idGenerator(): IdGenerator = UuidIdGenerator()
+
+    @Bean
+    fun expiredSessionSweeper(
+        accountSessionRepository: AccountSessionRepository,
+        clock: Clock,
+    ): ExpiredSessionSweeper = ExpiredSessionSweeper(accountSessionRepository, clock)
+}

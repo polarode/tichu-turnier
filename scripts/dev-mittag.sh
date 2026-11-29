@@ -1,8 +1,9 @@
 #!/usr/bin/env bash
 # Run the Mittag backend locally on the host, against the `mittag` database of the compose postgres.
 #
-# Mirrors scripts/dev-backend.sh, minus the owner bootstrap (Mittag has no owner provisioning yet):
-#   - picks POSTGRES_PORT out of `.env`
+# Mirrors scripts/dev-backend.sh:
+#   - picks POSTGRES_PORT, OWNER_EMAIL and OWNER_PASSWORD_HASH out of `.env` (the same Owner as
+#     turnier) and un-escapes the hash's `$$` back to `$` before handing it to Spring
 #   - points SPRING_DATASOURCE_URL at localhost:${POSTGRES_PORT}/mittag (compose publishes
 #     Postgres on that port; application.yml's default only matches 5432)
 #   - the mittag role and database come from scripts/postgres-init (fresh pgdata volume only)
@@ -26,9 +27,16 @@ if [[ -f "$ENV_FILE" ]]; then
     value="${value%\"}"
     value="${value#\"}"
     case "$key" in
-      POSTGRES_PORT) export "$key=$value" ;;
+      POSTGRES_PORT | OWNER_EMAIL | OWNER_PASSWORD_HASH) export "$key=$value" ;;
     esac
   done < "$ENV_FILE"
+
+  if [[ -n "${OWNER_PASSWORD_HASH:-}" && "$OWNER_PASSWORD_HASH" == *'$$'* ]]; then
+    OWNER_PASSWORD_HASH="${OWNER_PASSWORD_HASH//\$\$/\$}"
+    export OWNER_PASSWORD_HASH
+  fi
+else
+  echo "dev-mittag: no .env at $ROOT/.env — owner bootstrap will be skipped; continuing." >&2
 fi
 
 POSTGRES_PORT="${POSTGRES_PORT:-5432}"

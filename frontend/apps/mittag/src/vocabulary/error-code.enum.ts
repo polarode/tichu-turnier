@@ -1,10 +1,17 @@
 /**
  * Stable machine-readable error codes returned in the `code` member of the backend's
  * RFC 7807 problem responses. The frontend localizes against these, so they must never
- * be renamed without a backend change. Mittag starts with the generic codes only; game
- * packages add their own as they arrive.
+ * be renamed without a backend change. Mittag starts with the generic and account codes;
+ * game packages add their own as they arrive.
  */
-export const ERROR_CODES = ['NOT_FOUND', 'INVALID_INPUT', 'UNAUTHENTICATED', 'FORBIDDEN'] as const;
+export const ERROR_CODES = [
+    'NOT_FOUND',
+    'INVALID_INPUT',
+    'INVALID_CREDENTIALS',
+    'TOO_MANY_ATTEMPTS',
+    'UNAUTHENTICATED',
+    'FORBIDDEN',
+] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];
 

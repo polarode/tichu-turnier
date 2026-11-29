@@ -1,10 +1,15 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { THEME_STORAGE_KEY } from '@/shared/theme/theme.ts';
 import { installMatchMedia, type FakeMatchMedia } from '@/test-helpers/match-media.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
+
+vi.mock(
+    '@/auth-api/auth.repository.ts',
+    () => import('@/test-helpers/signed-out-auth-repository.ts'),
+);
 
 let os: FakeMatchMedia;
 

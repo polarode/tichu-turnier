@@ -30,6 +30,7 @@ Backend only: the frontend needs none. Secrets live only in Coolify.
 | `SPRING_DATASOURCE_PASSWORD` | The generated role password (checklist row 4). |
 | `SPRING_FLYWAY_URL` | Same URL as the datasource. Required: the app fails fast at boot without it. |
 | `SPRING_FLYWAY_USERNAME` / `SPRING_FLYWAY_PASSWORD` | Optional. They default to the datasource credentials. |
+| `OWNER_EMAIL` / `OWNER_PASSWORD_HASH` | The Owner, provisioned at startup; leave both unset to skip it. The hash is bcrypt, never plaintext: `htpasswd -bnBC 10 "" '<password>' \| sed 's/^://' \| tr -d '\n'`. Enter it with single `$` and mark the variable literal in Coolify, so no `$` is interpolated; a malformed hash fails startup. A new value converges on the next deploy, which is how the password is rotated. |
 | `PORT` | Optional. Default `8080`. |
 | `JAVA_TOOL_OPTIONS` | `-XX:MaxRAMPercentage=75` |
 

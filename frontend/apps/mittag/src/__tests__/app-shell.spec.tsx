@@ -1,8 +1,13 @@
 import { screen } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
 import { renderApp } from '@/test-helpers/render-app.tsx';
+
+vi.mock(
+    '@/auth-api/auth.repository.ts',
+    () => import('@/test-helpers/signed-out-auth-repository.ts'),
+);
 
 describe('AppShell', () => {
     it('shows the German title by default and switches to English through the language switcher', async () => {

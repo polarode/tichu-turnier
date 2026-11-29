@@ -10,6 +10,8 @@ export const ERROR_MESSAGE_KEYS: Record<ApiErrorCode, TranslationKey> = {
     UNKNOWN: 'error.unknown',
     NOT_FOUND: 'error.notFound',
     INVALID_INPUT: 'error.invalidInput',
+    INVALID_CREDENTIALS: 'error.invalidCredentials',
+    TOO_MANY_ATTEMPTS: 'error.tooManyAttempts',
     UNAUTHENTICATED: 'error.unauthenticated',
     FORBIDDEN: 'error.forbidden',
 };

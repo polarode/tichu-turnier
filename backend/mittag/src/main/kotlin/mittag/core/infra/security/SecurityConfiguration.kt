@@ -1,0 +1,83 @@
+package mittag.core.infra.security
+
+import auth.SessionCookieFactory
+import mittag.core.application.api.AuthenticateSession
+import mittag.core.domain.PasswordHasher
+import mittag.core.domain.SessionTokens
+import tools.jackson.databind.ObjectMapper
+import jakarta.servlet.DispatcherType
+import org.springframework.beans.factory.annotation.Value
+import org.springframework.context.annotation.Bean
+import org.springframework.context.annotation.Configuration
+import org.springframework.http.HttpMethod
+import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.http.SessionCreationPolicy
+import org.springframework.security.web.SecurityFilterChain
+import org.springframework.security.web.authentication.AnonymousAuthenticationFilter
+import java.time.Duration
+
+/** The session cookie of an account login. One cookie per session kind; Circle cookies come later. */
+internal const val ACCOUNT_SESSION_COOKIE = "account_session"
+
+/**
+ * Wires the cryptography adapters behind the domain ports and the API-wide security filter chain.
+ *
+ * The chain is stateless: the session lives in an httpOnly cookie, not an HttpSession. It has no
+ * CSRF token, because the cookie is SameSite=Lax and the API accepts only JSON, the same stance
+ * turnier takes. Authentication is delegated to [AccountSessionAuthenticationFilter]. The chain is
+ * deny-by-default under `/api`, and everything outside `/api` is left to the container (ADR 0002).
+ */
+@Configuration
+class SecurityConfiguration(
+    @param:Value("\${app.auth.cookie-secure}") private val cookieSecure: Boolean,
+    @param:Value("\${app.auth.session-ttl}") private val sessionTtl: Duration,
+) {
+
+    @Bean
+    fun passwordHasher(): PasswordHasher = BcryptPasswordHasherAdapter()
+
+    @Bean
+    fun sessionTokens(): SessionTokens = SecureSessionTokensAdapter()
+
+    @Bean
+    fun accountSessionCookieFactory(): SessionCookieFactory =
+        SessionCookieFactory(ACCOUNT_SESSION_COOKIE, cookieSecure, sessionTtl)
+
+    @Bean
+    fun securityFilterChain(
+        http: HttpSecurity,
+        accountSessionCookieFactory: SessionCookieFactory,
+        authenticateSession: AuthenticateSession,
+        objectMapper: ObjectMapper,
+    ): SecurityFilterChain {
+        val authenticationFilter = AccountSessionAuthenticationFilter(accountSessionCookieFactory, authenticateSession)
+
+        return http
+            .sessionManagement { it.sessionCreationPolicy(SessionCreationPolicy.STATELESS) }
+            .formLogin { it.disable() }
+            .httpBasic { it.disable() }
+            .logout { it.disable() }
+            .csrf { it.disable() }
+            .authorizeHttpRequests { authorize ->
+                // Otherwise a failed request re-enters the chain and turns into a 401.
+                authorize.dispatcherTypeMatchers(DispatcherType.ERROR).permitAll()
+                // Session filters skip async re-dispatches; authorization already ran on the initial request.
+                authorize.dispatcherTypeMatchers(DispatcherType.ASYNC).permitAll()
+                // Login and logout validate their own input and cookie; the liveness probe is public.
+                authorize.requestMatchers(HttpMethod.POST, "/api/auth/login", "/api/auth/logout").permitAll()
+                authorize.requestMatchers(HttpMethod.GET, "/api/health").permitAll()
+                // Deny by default: every other API route needs an account session.
+                authorize.requestMatchers("/api/**").hasAuthority(ACCOUNT_SESSION_AUTHORITY)
+                // Outside the API namespace the container serves what it has; unknown paths stay 404.
+                authorize.anyRequest().permitAll()
+            }
+            .exceptionHandling { exceptions ->
+                exceptions.authenticationEntryPoint(ProblemDetailAuthenticationEntryPoint(objectMapper))
+                exceptions.accessDeniedHandler(ProblemDetailAccessDeniedHandler(objectMapper))
+            }
+            // Must run before the anonymous filter, otherwise an anonymous token is already in the
+            // context and the cookie would never be considered.
+            .addFilterBefore(authenticationFilter, AnonymousAuthenticationFilter::class.java)
+            .build()
+    }
+}

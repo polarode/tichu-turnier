@@ -1,7 +1,6 @@
 # =============================================================================
 # Production profile — the app must boot from environment variables alone.
 # Activate with SPRING_PROFILES_ACTIVE=prod; no secrets are baked into the image.
-# No auth settings yet: the session cookie and owner keys come with authentication.
 #
 # Environment variables (all required unless a default is shown):
 #
@@ -25,6 +24,12 @@
 #   SPRING_FLYWAY_USERNAME    Flyway credentials, optional: they default to the
 #   SPRING_FLYWAY_PASSWORD    runtime datasource credentials, which is correct
 #                             (usually identical to the datasource role).
+#
+#   OWNER_EMAIL               The Owner's login email, provisioned idempotently at
+#   OWNER_PASSWORD_HASH       startup. The hash is bcrypt, never plaintext. Optional:
+#                             when unset, no Owner is created. Mapped in the base
+#                             application.yml; listed here because production boots
+#                             need them.
 # =============================================================================
 spring:
   datasource:
@@ -51,3 +56,9 @@ server:
   # Behind the TLS-terminating proxy, trust X-Forwarded-* so redirects and
   # generated URLs use the real scheme/host.
   forward-headers-strategy: framework
+
+app:
+  auth:
+    # Explicit, not inherited: production cookies must be Secure. The proxy
+    # terminates TLS, and forward-headers-strategy keeps the scheme honest.
+    cookie-secure: true

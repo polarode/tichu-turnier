@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router';
 import type { ReactNode } from 'react';
 
+import { AccountMenu } from '@/features/auth/components/account-menu.component.tsx';
 import { LanguageSwitcher } from '@/shared/i18n/language-switcher.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { ThemeSwitcher } from '@/shared/theme/theme-switcher.component.tsx';
@@ -23,6 +24,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     <div className="ml-auto flex items-center gap-2 sm:gap-3">
                         <ThemeSwitcher />
                         <LanguageSwitcher />
+                        <AccountMenu />
                     </div>
                 </div>
             </header>

@@ -31,3 +31,22 @@ management:
   health:
     defaults:
       enabled: true
+
+app:
+  auth:
+    # Account session lifetime (ISO-8601 duration). 30 days, pushed out on use (sliding window).
+    session-ttl: P30D
+    # A session is renewed on use only when its last renewal is older than this, so most requests do not write.
+    session-renew-after: PT24H
+    # Local http dev runs without Secure cookies; production sets it true (application-prod.yml).
+    cookie-secure: false
+    # Failed logins are rate-limited in memory, per source IP (single-instance assumption, as in
+    # turnier). A blocked source is refused even with the right password.
+    login-rate-limit:
+      max-failures: 5
+      window: PT15M
+    # First Owner, provisioned idempotently at startup when both members are set. The credential is
+    # a bcrypt hash, never plaintext. Left blank, no Owner is created.
+    owner:
+      email: ${OWNER_EMAIL:}
+      password-hash: ${OWNER_PASSWORD_HASH:}

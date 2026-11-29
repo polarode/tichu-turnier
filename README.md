@@ -135,6 +135,8 @@ and [`docs/operations.md`](./docs/operations.md) for the runbook: log
 tailing, Postgres backups and restore drills, credential rotation, patching
 and the monthly ops checklist.
 
+For the production deploy of mittag, see [`deploy/mittag.md`](./deploy/mittag.md).
+
 ## CI
 
 GitHub Actions runs the backend (`./gradlew build`) and the frontend

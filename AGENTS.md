@@ -130,9 +130,10 @@ cd backend
 
 ### Mittag
 
-- `mittag.core` is hexagonal (`domain`, `application/{api,usecase}`, `infra/{rest,persistence}`,
-  `vocabulary`). `mittag.main` holds `Application` and the `@Import`s. Each Game Type gets one
-  package `mittag.<game>` (`mittag.tichu`, later `mittag.rebelprincess`), itself hexagonal.
+- Business code goes into `mittag.core`, created with the first use case, which is hexagonal
+  (`domain`, `application/{api,usecase}`, `infra/{rest,persistence}`, `vocabulary`). `mittag.main`
+  holds `Application` and the `@Import`s. Each Game Type gets one package `mittag.<game>` (`mittag.tichu`, later
+  `mittag.rebelprincess`), itself hexagonal.
 - Game packages depend only on `mittag.core`; core depends on no game.
   `backend/mittag/src/test/kotlin/mittag/ArchitectureTest.kt` (ArchUnit) enforces this. See [ADR 0003](backend/mittag/docs/adr/0003-game-types-as-modules-behind-plays.md).
 - One Flyway folder (`backend/mittag/src/main/resources/db/migration`). Core tables are unprefixed,
@@ -143,6 +144,7 @@ cd backend
   `/api` to :8081, so dev is same-origin like production.
 - API changes stay backward compatible for one deploy: frontend and backend deploy independently
   ([ADR 0002](backend/mittag/docs/adr/0002-two-containers-one-origin.md)).
+- Production (images, env vars, setup checklist, smoke tests, rollback): [`deploy/mittag.md`](deploy/mittag.md).
 
 ## Frontend (`frontend/`) — React + Vite + TanStack (pnpm workspace)
 

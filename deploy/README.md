@@ -66,10 +66,11 @@ secured with a subdomain + Let's Encrypt (#50).
 Topology:
 
 - **Image**: CI (`.github/workflows/deploy-image.yml`) builds the SPA and the
-  jar (running the backend tests), then the image from `backend/turnier/Dockerfile`,
-  on every push to `main`, and pushes it to the **public** GHCR package
+  jar (running the backend tests), then the image from `backend/turnier/Dockerfile`.
+  Every PR builds it without pushing. A push to `main` that touches turnier's paths
+  builds it and pushes it to the **public** GHCR package
   `ghcr.io/polarode/tichu-turnier`, tagged `sha-<git-sha>` (immutable) and
-  `latest`. No secrets are baked in (#43); PRs build the image without pushing.
+  `latest`. No secrets are baked in (#43).
 - **Registry → VPS**: the image is public, so the VPS pulls it without any
   registry credentials. Coolify's GHCR integration redeploys when `latest`
   changes — auto-deploy-on-`main`.

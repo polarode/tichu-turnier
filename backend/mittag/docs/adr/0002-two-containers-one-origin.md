@@ -7,8 +7,9 @@ Date: 2026-11-26 · Status: accepted
 Mittag ships as two images: a static frontend served by nginx and a backend jar. They
 run as two Coolify applications on the same host, and Traefik routes them by path:
 `/api/**` goes to the backend and everything else to nginx. The browser still sees one
-origin. Each image is built, tested and auto-deployed by its own path-filtered workflow,
-so either half can be released without the other.
+origin. Each image is built, tested and auto-deployed by its own workflow, so either half
+can be released without the other. Only pushes to `main` are path-filtered; every
+PR runs both workflows, so their required checks never stay pending.
 
 ## Considered options
 

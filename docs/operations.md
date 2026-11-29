@@ -33,6 +33,8 @@ database check — an unreachable database yields 503.
 Coolify-managed Postgres resources support scheduled dumps. In the Postgres
 resource's dashboard, configure a **scheduled backup** (daily is fine for this
 app's data volume) writing to the backup directory Coolify manages on the VPS.
+The shared Postgres resource holds two databases, `tichu_turnier` (turnier) and
+`mittag`; both must be in the resource's **Databases to back up** list.
 
 Scheduled dumps alone are **not enough**: they live on the same 2 GB box as
 the database. Copy dumps off the VPS as part of your routine — e.g. after each
@@ -77,11 +79,13 @@ backup procedure changes (at minimum: try it once a quarter).
      -c '\dt' -c 'select count(*) from tournaments;'
    ```
 
-   Tables exist, row counts look plausible.
+   Tables exist, row counts look plausible. For the `mittag` dump, list its
+   tables and check `select count(*) from flyway_schema_history;`. Run the drill
+   once per dump, each in a fresh container.
 
 4. Optionally boot the app against the restored database
-   (`SPRING_DATASOURCE_URL` pointing at the drill container) and log in —
-   that proves the restore end to end, including Flyway's `ddl-auto: validate`
+   (`SPRING_DATASOURCE_URL` pointing at the drill container) and log in (for
+   mittag: `GET /api/health` is UP) — that proves the restore end to end, including Flyway's `ddl-auto: validate`
    passing against the restored schema.
 
 5. Clean up: `docker rm -f restore-drill`.
@@ -164,8 +168,9 @@ A short routine, once a month:
 - [ ] **Reboot check**: `/var/run/reboot-required` pending? Reboot.
 - [ ] **Disk space**: `df -h /` — dumps and Docker layers accumulate;
       `docker system prune -f` if usage creeps up.
-- [ ] **Backups still happening**: check the backup timestamps in the Postgres
-      resource's Backups tab, and confirm an off-box copy exists.
+- [ ] **Backups still happening**: check the backup timestamps for both
+      `tichu_turnier` and `mittag` in the Postgres resource's Backups tab, and
+      confirm an off-box copy exists for each.
 - [ ] **Swap/memory**: `free -h` — swap should be mostly idle; sustained swap
       pressure means it's time to look at what's growing.
 
@@ -173,5 +178,6 @@ A short routine, once a month:
 
 - [`deploy/README.md`](../deploy/README.md) — image, environment variables,
   HTTPS/DNS topology, production verification checklist.
+- [`deploy/mittag.md`](../deploy/mittag.md) — mittag's images, environment variables, setup checklist, smoke tests and rollback.
 - [`scripts/provision-vps.sh`](../scripts/provision-vps.sh) — the
   provisioning wizard that sets this stack up.

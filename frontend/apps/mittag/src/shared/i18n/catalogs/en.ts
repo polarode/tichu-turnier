@@ -22,6 +22,7 @@ export const en = {
     'error.tooManyAttempts': 'Too many failed sign-in attempts. Please try again in a few minutes.',
     'error.unauthenticated': 'Please sign in to continue.',
     'error.forbidden': 'You do not have permission to do that.',
+    'error.slugTaken': 'This address is already taken.',
 
     'login.title': 'Sign in',
     'login.submit': 'Sign in',
@@ -39,8 +40,35 @@ export const en = {
     'validation.email.invalid': 'Enter a valid email address.',
     'validation.password.required': 'Password is required.',
 
+    'common.loading': 'Loading…',
+
     'circles.title': 'Circles',
     'circles.empty': 'No Circles yet.',
+    'circles.new': 'New Circle',
+    'circles.home.empty': 'Nothing recorded yet.',
+    'circles.settings.link': 'Settings',
+    'circles.settings.title': 'Settings',
+    'circles.settings.rename': 'Rename',
+    'circles.settings.saved': 'Saved.',
+    'circles.settings.back': 'Back to the Circle',
+    'circles.settings.sharedLogin': 'Shared Login',
+    'circles.settings.setPassword': 'Set new password',
+    'circles.settings.showPassword': 'Show password',
+    'circles.settings.hidePassword': 'Hide password',
+    'circles.notFound': 'Circle not found',
+    'circles.backToList': 'Back to Circles',
+    'circles.form.name': 'Name',
+    'circles.form.slug': 'Address',
+    'circles.form.slugHint': 'Reachable at /c/{slug}',
+    'circles.form.password': 'Password',
+    'circles.form.submit': 'Create',
+    'circles.form.pending': 'Creating…',
+    'validation.circle.name.required': 'Name is required.',
+    'validation.circle.name.tooLong': 'The name can be at most 80 characters long.',
+    'validation.circle.slug.invalid': 'Use 3 to 40 lowercase letters, digits or dashes.',
+    'validation.circle.password.tooShort': 'The password needs at least 8 characters.',
+    'validation.circle.password.tooLong':
+        'The password is too long: at most 72 characters, and umlauts count twice.',
 };
 
 /** Union of every user-facing string the app can render. */

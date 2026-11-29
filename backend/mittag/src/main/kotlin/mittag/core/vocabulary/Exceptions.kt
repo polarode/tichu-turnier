@@ -16,6 +16,9 @@ enum class ErrorCode {
 
     /** Too many failed logins from one source; the caller must wait for the window to pass. Mapped to HTTP 429. */
     TOO_MANY_ATTEMPTS,
+
+    /** A Circle with this slug already exists. Mapped to HTTP 409, with the offending field `slug`. */
+    SLUG_TAKEN,
 }
 
 /** Base of the exceptions a use case throws; the web adapter maps each [code] to an HTTP status. */
@@ -29,3 +32,27 @@ class InvalidCredentialsException(message: String) : ApiException(ErrorCode.INVA
 
 /** Thrown when a source has failed to log in too often recently. Mapped to HTTP 429. */
 class TooManyAttemptsException(message: String) : ApiException(ErrorCode.TOO_MANY_ATTEMPTS, message)
+
+/** Thrown when a requested entity does not exist. Mapped to HTTP 404. */
+class NotFoundException(message: String) : ApiException(ErrorCode.NOT_FOUND, message)
+
+/** Thrown when the actor may not perform the operation. Mapped to HTTP 403. */
+class ForbiddenException(message: String) : ApiException(ErrorCode.FORBIDDEN, message)
+
+/**
+ * Thrown when a specific field of the input fails a validation rule. Carries the offending field
+ * so the REST layer can anchor the problem response to it; the frontend shows the message next to
+ * that input. Mapped to HTTP 400.
+ */
+class InvalidFieldException(
+    val field: String,
+    message: String,
+) : ApiException(ErrorCode.INVALID_INPUT, message)
+
+/**
+ * Thrown when a Circle is created with a slug another Circle already uses. The field is always
+ * `slug`, so the frontend shows the message at the slug input. Mapped to HTTP 409.
+ */
+class SlugTakenException(message: String) : ApiException(ErrorCode.SLUG_TAKEN, message) {
+    val field: String = "slug"
+}

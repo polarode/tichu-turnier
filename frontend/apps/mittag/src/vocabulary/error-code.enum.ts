@@ -11,6 +11,7 @@ export const ERROR_CODES = [
     'TOO_MANY_ATTEMPTS',
     'UNAUTHENTICATED',
     'FORBIDDEN',
+    'SLUG_TAKEN',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

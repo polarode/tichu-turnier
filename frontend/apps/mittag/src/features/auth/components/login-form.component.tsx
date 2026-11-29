@@ -10,8 +10,13 @@ import { FormField } from '@/shared/components/form-field.component.tsx';
 import { applyServerError } from '@/shared/forms/server-error.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
-/** Sign-in form: client-side validation, localized server errors, back to the home page on success. */
-export function LoginForm() {
+interface LoginFormProps {
+    /** Where a successful sign-in goes; `null` stays on the current page (the Circle home reacts to the new session). */
+    redirectTo?: '/' | null;
+}
+
+/** Sign-in form: client-side validation, localized server errors, and on success back to `redirectTo`. */
+export function LoginForm({ redirectTo = '/' }: LoginFormProps) {
     const { t } = useI18n();
     const navigate = useNavigate();
     const login = useLogin();
@@ -20,7 +25,7 @@ export function LoginForm() {
     const onSubmit = form.handleSubmit(async (values) => {
         try {
             await login.mutateAsync(values);
-            await navigate({ to: '/' });
+            if (redirectTo !== null) await navigate({ to: redirectTo });
         } catch (error) {
             applyServerError(form.setError, error, t);
         }

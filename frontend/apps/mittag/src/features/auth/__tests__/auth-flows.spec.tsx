@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
+import { CirclesRepository } from '@/circles-api/circles.repository.ts';
 import { ApiError } from '@/shared/api/api-error.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
 
@@ -14,7 +15,18 @@ vi.mock('@/auth-api/auth.repository.ts', () => ({
     },
 }));
 
+vi.mock('@/circles-api/circles.repository.ts', () => ({
+    CirclesRepository: {
+        list: vi.fn(),
+        create: vi.fn(),
+        get: vi.fn(),
+        rename: vi.fn(),
+        setSharedLoginPassword: vi.fn(),
+    },
+}));
+
 const auth = vi.mocked(AuthRepository);
+const circles = vi.mocked(CirclesRepository);
 const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as const };
 
 const noSession = () =>
@@ -33,6 +45,7 @@ describe('mittag owner login flows', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         auth.session.mockRejectedValue(noSession());
+        circles.list.mockResolvedValue([]);
     });
 
     it('shows the login form and the table hint to a visitor on the home page', async () => {
@@ -65,7 +78,7 @@ describe('mittag owner login flows', () => {
         await fillCredentials('owner@example.com', 'correct-password');
 
         expect(await screen.findByRole('heading', { name: 'Gruppen' })).toBeInTheDocument();
-        expect(screen.getByText(EMPTY_CIRCLES)).toBeInTheDocument();
+        expect(await screen.findByText(EMPTY_CIRCLES)).toBeInTheDocument();
 
         await userEvent.click(screen.getByRole('button', { name: 'Konto' }));
         expect(screen.getByRole('menuitem', { name: 'Abmelden' })).toBeInTheDocument();

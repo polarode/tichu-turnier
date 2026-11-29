@@ -1,0 +1,55 @@
+import { z } from 'zod';
+
+import type { I18n } from '@/shared/i18n/i18n.context.tsx';
+
+/**
+ * Circle form schemas, built per locale so their messages are localized. They mirror the
+ * backend rules (name length, address shape, password length) without becoming the source
+ * of truth: the server still validates every submission.
+ */
+function nameRule(t: I18n['t']) {
+    return z
+        .string()
+        .trim()
+        .min(1, t('validation.circle.name.required'))
+        .max(80, t('validation.circle.name.tooLong'));
+}
+
+function passwordRule(t: I18n['t']) {
+    return (
+        z
+            .string()
+            .min(8, t('validation.circle.password.tooShort'))
+            .max(72, t('validation.circle.password.tooLong'))
+            // bcrypt reads at most 72 bytes, so the server also caps the UTF-8 length: an umlaut counts twice.
+            .refine(
+                (value) => new TextEncoder().encode(value).length <= 72,
+                t('validation.circle.password.tooLong'),
+            )
+    );
+}
+
+/** The create form: name, address and the Shared Login password. */
+export function createCircleSchema(t: I18n['t']) {
+    return z.object({
+        name: nameRule(t),
+        slug: z.string().regex(/^[a-z0-9-]{3,40}$/, t('validation.circle.slug.invalid')),
+        password: passwordRule(t),
+    });
+}
+
+export type CircleCreateValues = z.infer<ReturnType<typeof createCircleSchema>>;
+
+/** The rename form on the settings page. */
+export function createRenameSchema(t: I18n['t']) {
+    return z.object({ name: nameRule(t) });
+}
+
+export type RenameValues = z.infer<ReturnType<typeof createRenameSchema>>;
+
+/** The Shared Login password form on the settings page. */
+export function createSharedLoginSchema(t: I18n['t']) {
+    return z.object({ password: passwordRule(t) });
+}
+
+export type SharedLoginValues = z.infer<ReturnType<typeof createSharedLoginSchema>>;

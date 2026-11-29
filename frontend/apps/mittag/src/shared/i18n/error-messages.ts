@@ -14,6 +14,7 @@ export const ERROR_MESSAGE_KEYS: Record<ApiErrorCode, TranslationKey> = {
     TOO_MANY_ATTEMPTS: 'error.tooManyAttempts',
     UNAUTHENTICATED: 'error.unauthenticated',
     FORBIDDEN: 'error.forbidden',
+    SLUG_TAKEN: 'error.slugTaken',
 };
 
 /** The catalog key for a backend error code; never returns a missing key. */

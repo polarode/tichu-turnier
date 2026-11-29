@@ -3,10 +3,17 @@ package mittag.core.application.usecase
 import auth.FailedAttemptLimiter
 import mittag.core.application.api.AuthenticateSession
 import mittag.core.application.api.BootstrapOwner
+import mittag.core.application.api.CreateCircle
+import mittag.core.application.api.ListCircles
 import mittag.core.application.api.LoginAccount
 import mittag.core.application.api.LogoutAccount
+import mittag.core.application.api.RenameCircle
+import mittag.core.application.api.SetSharedLoginPassword
+import mittag.core.application.api.ViewCircle
 import mittag.core.domain.AccountRepository
 import mittag.core.domain.AccountSessionRepository
+import mittag.core.domain.CircleAdminRepository
+import mittag.core.domain.CircleRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
 import mittag.core.domain.SessionTokens
@@ -74,4 +81,34 @@ class UseCaseConfiguration(
         clock: Clock,
     ): AuthenticateSession =
         AuthenticateSessionCommand(sessions, accounts, sessionTokens, clock, sessionTtl, sessionRenewAfter)
+
+    @Bean
+    fun circleAccessPolicy(circleAdmins: CircleAdminRepository): CircleAccessPolicy = CircleAccessPolicy(circleAdmins)
+
+    @Bean
+    fun createCircle(
+        circles: CircleRepository,
+        circleAdmins: CircleAdminRepository,
+        passwordHasher: PasswordHasher,
+        idGenerator: IdGenerator,
+        clock: Clock,
+    ): CreateCircle = CreateCircleCommand(circles, circleAdmins, passwordHasher, idGenerator, clock)
+
+    @Bean
+    fun listCircles(circles: CircleRepository): ListCircles = ListCirclesCommand(circles)
+
+    @Bean
+    fun viewCircle(circles: CircleRepository, circleAccessPolicy: CircleAccessPolicy): ViewCircle =
+        ViewCircleCommand(circles, circleAccessPolicy)
+
+    @Bean
+    fun renameCircle(circles: CircleRepository, circleAccessPolicy: CircleAccessPolicy): RenameCircle =
+        RenameCircleCommand(circles, circleAccessPolicy)
+
+    @Bean
+    fun setSharedLoginPassword(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        passwordHasher: PasswordHasher,
+    ): SetSharedLoginPassword = SetSharedLoginPasswordCommand(circles, circleAccessPolicy, passwordHasher)
 }

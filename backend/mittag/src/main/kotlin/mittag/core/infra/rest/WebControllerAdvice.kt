@@ -2,10 +2,15 @@ package mittag.core.infra.rest
 
 import mittag.core.vocabulary.ApiException
 import mittag.core.vocabulary.ErrorCode
+import mittag.core.vocabulary.ForbiddenException
 import mittag.core.vocabulary.InvalidCredentialsException
+import mittag.core.vocabulary.InvalidFieldException
+import mittag.core.vocabulary.NotFoundException
+import mittag.core.vocabulary.SlugTakenException
 import mittag.core.vocabulary.TooManyAttemptsException
 import org.springframework.http.HttpStatus
 import org.springframework.http.ProblemDetail
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -37,6 +42,33 @@ class WebControllerAdvice {
         fieldErrors.firstOrNull()?.field?.let { problem.setProperty("field", it) }
         return problem
     }
+
+    @ExceptionHandler(NotFoundException::class)
+    fun handleNotFound(ex: NotFoundException): ProblemDetail = problem(HttpStatus.NOT_FOUND, ex)
+
+    @ExceptionHandler(ForbiddenException::class)
+    fun handleForbidden(ex: ForbiddenException): ProblemDetail = problem(HttpStatus.FORBIDDEN, ex)
+
+    /** Field-anchored validation failure: the offending field travels as a member. */
+    @ExceptionHandler(InvalidFieldException::class)
+    fun handleInvalidField(ex: InvalidFieldException): ProblemDetail {
+        val problem = problem(HttpStatus.BAD_REQUEST, ex)
+        problem.setProperty("field", ex.field)
+        return problem
+    }
+
+    /** A Circle slug another Circle already uses: 409, anchored to `slug`. */
+    @ExceptionHandler(SlugTakenException::class)
+    fun handleSlugTaken(ex: SlugTakenException): ProblemDetail {
+        val problem = problem(HttpStatus.CONFLICT, ex)
+        problem.setProperty("field", ex.field)
+        return problem
+    }
+
+    /** A body that is missing a member or is ill-typed: 400, without a field, as the body is unreadable. */
+    @ExceptionHandler(HttpMessageNotReadableException::class)
+    fun handleNotReadable(ex: HttpMessageNotReadableException): ProblemDetail =
+        problemDetail(HttpStatus.BAD_REQUEST, ErrorCode.INVALID_INPUT, "Request body is missing a field or is malformed")
 
     private fun problem(status: HttpStatus, ex: ApiException): ProblemDetail =
         problemDetail(status, ex.code, ex.message ?: status.reasonPhrase)

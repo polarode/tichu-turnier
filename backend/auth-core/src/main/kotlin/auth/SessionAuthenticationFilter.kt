@@ -3,6 +3,7 @@ package auth
 import jakarta.servlet.FilterChain
 import jakarta.servlet.http.HttpServletRequest
 import jakarta.servlet.http.HttpServletResponse
+import org.springframework.http.HttpHeaders
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken
 import org.springframework.security.core.authority.SimpleGrantedAuthority
 import org.springframework.security.core.context.SecurityContextHolder
@@ -20,8 +21,10 @@ import org.springframework.web.filter.OncePerRequestFilter
  * it. The cookie is only read and looked up when the hook returns true.
  *
  * On success the security context gets a [UsernamePasswordAuthenticationToken] with the
- * principal, no credentials, and one [SimpleGrantedAuthority] built from [authority]. The
- * filter chain always continues.
+ * principal, no credentials, and one [SimpleGrantedAuthority] built from [authority]. If the
+ * authenticator reports [SessionAuthentication.renewed], the response also gets a fresh
+ * `Set-Cookie` for the same token (same max-age as a new session), so the browser's expiry
+ * follows the server's sliding window. The filter chain always continues.
  */
 abstract class SessionAuthenticationFilter<P : Any>(
     private val sessionCookie: SessionCookieFactory,
@@ -43,12 +46,15 @@ abstract class SessionAuthenticationFilter<P : Any>(
     ) {
         if (shouldAuthenticate(request)) {
             sessionCookie.read(request)?.let { token ->
-                authenticator.authenticate(token)?.let { principal ->
+                authenticator.authenticate(token)?.let { session ->
                     SecurityContextHolder.getContext().authentication = UsernamePasswordAuthenticationToken(
-                        principal,
+                        session.principal,
                         null,
                         listOf(SimpleGrantedAuthority(authority)),
                     )
+                    if (session.renewed) {
+                        response.addHeader(HttpHeaders.SET_COOKIE, sessionCookie.session(token).toString())
+                    }
                 }
             }
         }

@@ -27,7 +27,9 @@ class SessionAuthenticationFilterTest {
 
     @Test
     fun `valid token sets the principal and the authority on the security context`() {
-        val filter = TestFilter(authenticator = { token -> if (token == VALID_TOKEN) PRINCIPAL else null })
+        val filter = TestFilter(authenticator = { token ->
+            if (token == VALID_TOKEN) SessionAuthentication(PRINCIPAL) else null
+        })
         val chain = MockFilterChain()
 
         filter.doFilter(requestWithCookie(VALID_TOKEN), MockHttpServletResponse(), chain)
@@ -56,7 +58,7 @@ class SessionAuthenticationFilterTest {
         var consulted = false
         val filter = TestFilter(authenticator = {
             consulted = true
-            PRINCIPAL
+            SessionAuthentication(PRINCIPAL)
         })
         val chain = MockFilterChain()
 
@@ -71,7 +73,7 @@ class SessionAuthenticationFilterTest {
     fun `default hook skips a request that already has an authentication`() {
         val existing = UsernamePasswordAuthenticationToken("someone-else", null, emptyList())
         SecurityContextHolder.getContext().authentication = existing
-        val filter = TestFilter(authenticator = { PRINCIPAL })
+        val filter = TestFilter(authenticator = { SessionAuthentication(PRINCIPAL) })
 
         filter.doFilter(requestWithCookie(VALID_TOKEN), MockHttpServletResponse(), MockFilterChain())
 
@@ -82,10 +84,35 @@ class SessionAuthenticationFilterTest {
     fun `overridden shouldAuthenticate replaces an existing authentication`() {
         SecurityContextHolder.getContext().authentication =
             UsernamePasswordAuthenticationToken("someone-else", null, emptyList())
-        val filter = TestFilter(authenticator = { PRINCIPAL }, alwaysAuthenticate = true)
+        val filter = TestFilter(authenticator = { SessionAuthentication(PRINCIPAL) }, alwaysAuthenticate = true)
 
         filter.doFilter(requestWithCookie(VALID_TOKEN), MockHttpServletResponse(), MockFilterChain())
 
+        assertEquals(PRINCIPAL, currentAuthentication()?.principal)
+    }
+
+    @Test
+    fun `renewed authentication re-issues the session cookie with the token and the factory max-age`() {
+        val filter = TestFilter(authenticator = { SessionAuthentication(PRINCIPAL, renewed = true) })
+        val response = MockHttpServletResponse()
+
+        filter.doFilter(requestWithCookie(VALID_TOKEN), response, MockFilterChain())
+
+        val setCookies = response.getHeaders(SET_COOKIE)
+        assertEquals(1, setCookies.size)
+        assertTrue(setCookies.single().toString().startsWith("session=valid-token;"))
+        assertTrue(setCookies.single().toString().contains("Max-Age=3600"))
+        assertEquals(PRINCIPAL, currentAuthentication()?.principal)
+    }
+
+    @Test
+    fun `non-renewed authentication sets the principal and adds no cookie`() {
+        val filter = TestFilter(authenticator = { SessionAuthentication(PRINCIPAL) })
+        val response = MockHttpServletResponse()
+
+        filter.doFilter(requestWithCookie(VALID_TOKEN), response, MockFilterChain())
+
+        assertTrue(response.getHeaders(SET_COOKIE).isEmpty())
         assertEquals(PRINCIPAL, currentAuthentication()?.principal)
     }
 
@@ -111,6 +138,7 @@ class SessionAuthenticationFilterTest {
     private companion object {
         const val VALID_TOKEN = "valid-token"
         const val AUTHORITY = "ROLE_TEST"
+        const val SET_COOKIE = "Set-Cookie"
         val PRINCIPAL = Principal("alice")
     }
 }

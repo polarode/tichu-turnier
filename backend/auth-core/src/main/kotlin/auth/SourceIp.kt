@@ -1,4 +1,4 @@
-package turnier.infra.rest.web
+package auth
 
 import jakarta.servlet.http.HttpServletRequest
 
@@ -9,6 +9,6 @@ import jakarta.servlet.http.HttpServletRequest
  * would let an attacker rotate spoofed IPs to dodge the limiter. Without the
  * header, fall back to the direct remote address.
  */
-internal fun sourceIpOf(request: HttpServletRequest): String? =
+fun sourceIpOf(request: HttpServletRequest): String? =
     request.getHeader("X-Forwarded-For")?.substringAfterLast(',')?.trim()?.takeIf { it.isNotEmpty() }
         ?: request.remoteAddr?.takeIf { it.isNotEmpty() }

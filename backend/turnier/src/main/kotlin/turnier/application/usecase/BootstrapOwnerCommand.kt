@@ -1,5 +1,6 @@
 package turnier.application.usecase
 
+import auth.isBcryptHash
 import turnier.application.api.BootstrapOwner
 import turnier.domain.AdminRole
 import turnier.domain.AdminStatus
@@ -7,7 +8,6 @@ import turnier.domain.AdminUser
 import turnier.domain.AdminUserId
 import turnier.domain.AdminUserRepository
 import turnier.domain.IdGenerator
-import turnier.domain.isBcryptHash
 import turnier.domain.normalizeEmail
 import org.slf4j.LoggerFactory
 import java.time.Clock

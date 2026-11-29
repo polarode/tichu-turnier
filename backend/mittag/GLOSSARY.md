@@ -22,13 +22,16 @@ leaves their other Circles untouched.
 _Avoid_: member, roster entry
 
 **Player**:
-A person who plays, with a name unique across all Circles. Takes part in any number of
-Circles through Circle Memberships; renaming keeps their history.
+A person who plays, with a name unique across all Circles; names that differ only in
+case or spacing count as the same. Takes part in any number of Circles through Circle
+Memberships; renaming keeps their history.
 _Avoid_: user, member, account
 
 **Guest**:
 A name typed into a seat for one Play, standing for someone who is not a Player. Has no
 identity beyond that Play and never appears in any statistic, whatever the Game Type.
+Within a Play, no two Guests share a name and no Guest is named like a Player of the
+Circle.
 _Avoid_: guest player, placeholder player, anonymous
 
 **Account**:

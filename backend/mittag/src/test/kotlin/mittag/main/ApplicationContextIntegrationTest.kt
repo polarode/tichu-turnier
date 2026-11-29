@@ -9,7 +9,7 @@ import org.springframework.test.web.servlet.client.RestTestClient
 
 /**
  * Boots the mittag application against Testcontainers PostgreSQL and checks that
- * the context starts and the readiness endpoint reports UP.
+ * the context starts and the readiness endpoint reports UP under /api.
  */
 @SpringBootTest(
     classes = [Application::class],
@@ -23,10 +23,17 @@ class ApplicationContextIntegrationTest : PostgresBackedIntegrationTest() {
 
     @Test
     fun `health answers 200 with status UP`() {
-        restTestClient.get().uri("/health")
+        restTestClient.get().uri("/api/health")
             .exchange()
             .expectStatus().isOk
             .expectBody()
             .jsonPath("$.status").isEqualTo("UP")
+    }
+
+    @Test
+    fun `health is not served outside the api namespace`() {
+        restTestClient.get().uri("/health")
+            .exchange()
+            .expectStatus().isNotFound
     }
 }

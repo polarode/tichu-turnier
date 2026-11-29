@@ -14,7 +14,7 @@ ext["testcontainers.version"] = libs.versions.testcontainers.get()
 
 dependencies {
     implementation(libs.spring.boot.starter.web)
-    // GET /health readiness check, same as turnier.
+    // GET /api/health readiness check.
     implementation(libs.spring.boot.starter.actuator)
     implementation(libs.spring.boot.starter.data.jpa)
     implementation(libs.spring.boot.starter.flyway)

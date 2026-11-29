@@ -22,8 +22,8 @@ server:
 management:
   endpoints:
     web:
-      # Health endpoint at GET /health, outside the API namespace (same as turnier).
-      base-path: /
+      # Health endpoint at GET /api/health, inside the /api namespace so the /api route reaches it (ADR 0002).
+      base-path: /api
   endpoint:
     health:
       # DataSource check included: unreachable DB yields 503; internals stay hidden.

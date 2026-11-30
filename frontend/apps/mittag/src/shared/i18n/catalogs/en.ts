@@ -48,6 +48,7 @@ export const en = {
     'validation.password.required': 'Password is required.',
 
     'common.loading': 'Loading…',
+    'common.retry': 'Try again',
     'common.notifications': 'Notifications',
 
     'circles.title': 'Circles',
@@ -90,6 +91,13 @@ export const en = {
     'tichu.newGame.back': 'Back to line-up',
     'tichu.newGame.emptySeat': 'Pick a player',
     'tichu.newGame.rematch': 'Rematch',
+    'plays.today': 'Today',
+    'plays.yesterday': 'Yesterday',
+    'plays.separator': ' · ',
+    'tichu.play.teamScore': '{names} {score}',
+    'circles.home.newMatch': 'New Match',
+    'circles.home.comingSoon': 'Coming soon',
+    'circles.home.recent': 'Recent',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Save game',
     'games.tichu.name': 'Tichu',

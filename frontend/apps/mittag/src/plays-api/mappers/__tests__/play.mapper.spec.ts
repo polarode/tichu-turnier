@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { latestPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
+import { latestPlayFromDto, recentPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
 
 describe('latestPlayFromDto', () => {
     it('maps a Player seat to a Player participant and a Guest seat to a Guest participant, in seat order', () => {
@@ -31,5 +31,46 @@ describe('latestPlayFromDto', () => {
         });
 
         expect(play.startedAt.toISOString()).toBe('2026-11-29T19:30:00.000Z');
+    });
+});
+
+describe('recentPlayFromDto', () => {
+    it('maps each seat of a recent Play and keeps its Game Type and start time', () => {
+        expect(
+            recentPlayFromDto({
+                playId: 'play-7',
+                gameType: 'TICHU',
+                startedAt: '2026-11-29T19:30:00Z',
+                participants: [
+                    { seat: 0, playerId: 'player-1', name: 'Anna', guestName: null },
+                    { seat: 1, playerId: null, name: null, guestName: 'Gerd' },
+                ],
+                details: null,
+            }),
+        ).toEqual({
+            playId: 'play-7',
+            gameType: 'TICHU',
+            startedAt: new Date('2026-11-29T19:30:00Z'),
+            participants: [
+                { seat: 0, participant: { kind: 'player', playerId: 'player-1', name: 'Anna' } },
+                { seat: 1, participant: { kind: 'guest', name: 'Gerd' } },
+            ],
+            details: null,
+        });
+    });
+
+    it('keeps a Game Type this frontend does not know and passes its details through untouched', () => {
+        const details = { scores: [3, 1] };
+
+        const play = recentPlayFromDto({
+            playId: 'play-8',
+            gameType: 'MAHJONG',
+            startedAt: '2026-11-29T19:30:00Z',
+            participants: [],
+            details,
+        });
+
+        expect(play.gameType).toBe('MAHJONG');
+        expect(play.details).toBe(details);
     });
 });

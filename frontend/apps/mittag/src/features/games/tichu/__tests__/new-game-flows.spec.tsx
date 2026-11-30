@@ -46,6 +46,7 @@ vi.mock('@/players-api/players.repository.ts', () => ({
 vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
+        recent: vi.fn(),
     },
 }));
 
@@ -78,6 +79,7 @@ describe('mittag new game flows', () => {
         auth.session.mockRejectedValue(noSession());
         players.list.mockResolvedValue([]);
         plays.latest.mockResolvedValue(null);
+        plays.recent.mockResolvedValue([]);
     });
 
     describe('Circle home and New Game screen', () => {

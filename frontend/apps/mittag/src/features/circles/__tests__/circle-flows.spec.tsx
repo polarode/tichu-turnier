@@ -4,6 +4,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
 import { CirclesRepository } from '@/circles-api/circles.repository.ts';
+import { PlaysRepository } from '@/plays-api/plays.repository.ts';
 import { ApiError } from '@/shared/api/api-error.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
 
@@ -27,8 +28,16 @@ vi.mock('@/circles-api/circles.repository.ts', () => ({
     },
 }));
 
+vi.mock('@/plays-api/plays.repository.ts', () => ({
+    PlaysRepository: {
+        latest: vi.fn(),
+        recent: vi.fn(),
+    },
+}));
+
 const auth = vi.mocked(AuthRepository);
 const circles = vi.mocked(CirclesRepository);
+const plays = vi.mocked(PlaysRepository);
 const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as const };
 
 const noSession = () =>
@@ -40,6 +49,8 @@ describe('mittag circle flows', () => {
     beforeEach(() => {
         vi.resetAllMocks();
         auth.session.mockResolvedValue(owner);
+        plays.recent.mockResolvedValue([]);
+        plays.latest.mockResolvedValue(null);
     });
 
     describe('Circle list on the home page', () => {
@@ -190,7 +201,7 @@ describe('mittag circle flows', () => {
             expect(
                 await screen.findByRole('heading', { name: 'Freitagsrunde' }),
             ).toBeInTheDocument();
-            expect(screen.getByText('Noch nichts eingetragen.')).toBeInTheDocument();
+            expect(await screen.findByText('Noch nichts eingetragen.')).toBeInTheDocument();
             expect(screen.getByRole('link', { name: 'Einstellungen' })).toHaveAttribute(
                 'href',
                 '/c/freitagsrunde/settings',
@@ -261,7 +272,7 @@ describe('mittag circle flows', () => {
             expect(
                 await screen.findByRole('heading', { name: 'Freitagsrunde' }),
             ).toBeInTheDocument();
-            expect(screen.getByText('Noch nichts eingetragen.')).toBeInTheDocument();
+            expect(await screen.findByText('Noch nichts eingetragen.')).toBeInTheDocument();
             expect(screen.queryByRole('link', { name: 'Einstellungen' })).not.toBeInTheDocument();
             expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
             expect(circles.login).toHaveBeenCalledWith('freitagsrunde', 'geheim-123');

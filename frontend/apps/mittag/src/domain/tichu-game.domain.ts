@@ -17,6 +17,11 @@ export interface TichuTeamInput {
     seats: readonly [TichuSeatInput, TichuSeatInput];
 }
 
+/** What a recent Tichu Play's details tell the list: each team's final score, in team order. */
+export interface TichuPlayDetails {
+    teamScores: [number, number];
+}
+
 export interface TichuGameInput {
     beschiss: boolean;
     teams: readonly [TichuTeamInput, TichuTeamInput];

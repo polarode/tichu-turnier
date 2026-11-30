@@ -1,6 +1,6 @@
-import type { GameType, LatestPlay } from '@/domain/play.domain.ts';
-import { latestPlayDtoSchema } from '@/plays-api/dtos/play.dto.ts';
-import { latestPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
+import type { GameType, LatestPlay, RecentPlay } from '@/domain/play.domain.ts';
+import { latestPlayDtoSchema, recentPlayDtoSchema } from '@/plays-api/dtos/play.dto.ts';
+import { latestPlayFromDto, recentPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
 import { apiClient } from '@/shared/api/api-client.ts';
 
 /**
@@ -21,6 +21,13 @@ async function latest(slug: string, gameType: GameType): Promise<LatestPlay | nu
     return latestPlayFromDto(latestPlayDtoSchema.parse(response.data));
 }
 
+/** The Circle's most recent Plays of any Game Type, newest first, as the server orders them. */
+async function recent(slug: string): Promise<RecentPlay[]> {
+    const { data } = await apiClient.get<unknown>(`${playsUrl(slug)}/recent`);
+    return recentPlayDtoSchema.array().parse(data).map(recentPlayFromDto);
+}
+
 export const PlaysRepository = {
     latest,
+    recent,
 };

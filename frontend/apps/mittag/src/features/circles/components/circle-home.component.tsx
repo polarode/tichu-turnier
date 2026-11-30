@@ -1,7 +1,11 @@
 import { Link } from '@tanstack/react-router';
+import { Button } from '@tichu/ui/button.tsx';
+import { useId } from 'react';
 
-import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
 import { canManageCircle } from '@/domain/circle.domain.ts';
+import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
+import { PinnedMatches } from '@/features/circles/components/pinned-matches.component.tsx';
+import { RecentPlaysList } from '@/features/plays/components/recent-plays.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
@@ -28,16 +32,42 @@ export function CircleHome({ slug }: { slug: string }) {
                             </Link>
                         ) : null}
                     </div>
-                    <Link
-                        to="/c/$slug/tichu/new"
-                        params={{ slug: view.slug }}
-                        className="inline-flex h-14 items-center justify-center rounded-md bg-primary px-6 text-lg font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
-                    >
-                        {t('circles.home.newGame')}
-                    </Link>
-                    <p className="text-sm text-muted-foreground">{t('circles.home.empty')}</p>
+                    <PinnedMatches />
+                    <div className="flex flex-col gap-3 sm:flex-row">
+                        <Link
+                            to="/c/$slug/tichu/new"
+                            params={{ slug: view.slug }}
+                            className="inline-flex h-14 flex-1 items-center justify-center rounded-md bg-primary px-6 text-lg font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
+                        >
+                            {t('circles.home.newGame')}
+                        </Link>
+                        <ComingSoonNewMatch />
+                    </div>
+                    <RecentPlaysList slug={view.slug} />
                 </section>
             )}
         </CircleGate>
+    );
+}
+
+/** The disabled New Match button; its caption is linked to it for screen readers. */
+function ComingSoonNewMatch() {
+    const { t } = useI18n();
+    const captionId = useId();
+    return (
+        <div className="flex flex-1 flex-col gap-1">
+            <Button
+                type="button"
+                size="touch"
+                disabled
+                aria-describedby={captionId}
+                className="h-14 text-lg font-semibold"
+            >
+                {t('circles.home.newMatch')}
+            </Button>
+            <p id={captionId} className="text-center text-sm text-muted-foreground">
+                {t('circles.home.comingSoon')}
+            </p>
+        </div>
     );
 }

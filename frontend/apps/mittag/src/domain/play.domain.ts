@@ -12,17 +12,6 @@ export type Participant =
     | { kind: 'player'; playerId: string; name: string }
     | { kind: 'guest'; name: string };
 
-/**
- * One recorded game of any Game Type, with who took part and when it started. Minimal on
- * purpose: M5 refines it against the real API.
- */
-export interface Play {
-    id: string;
-    gameType: GameType;
-    startedAt: Date;
-    participants: Participant[];
-}
-
 /** One seat of a Play: the seat number (0-based, in table order) and who sat in it. */
 export interface PlaySeat {
     seat: number;
@@ -34,4 +23,17 @@ export interface LatestPlay {
     playId: string;
     startedAt: Date;
     participants: PlaySeat[];
+}
+
+/**
+ * One of the most recent Plays of a Circle, of any Game Type. `details` is the Game Type's payload
+ * as the server sent it; the Game Type's mapper reads the fields it needs (for Tichu,
+ * `tichuPlayDetailsFrom`).
+ */
+export interface RecentPlay {
+    playId: string;
+    gameType: GameType;
+    startedAt: Date;
+    participants: PlaySeat[];
+    details: unknown;
 }

@@ -1,6 +1,6 @@
 import type { ComponentType } from 'react';
 
-import type { Play, GameType } from '@/domain/play.domain.ts';
+import type { GameType, RecentPlay } from '@/domain/play.domain.ts';
 import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
 
 /**
@@ -13,5 +13,5 @@ export interface GameDescriptor {
     icon: ComponentType<{ className?: string }>;
     /** Path of the route that starts a new Play of this Game Type. */
     newPlayRoute: string;
-    PlaySummary: ComponentType<{ play: Play }>;
+    PlaySummary: ComponentType<{ play: RecentPlay }>;
 }

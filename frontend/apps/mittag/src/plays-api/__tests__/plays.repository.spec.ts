@@ -67,4 +67,52 @@ describe('PlaysRepository', () => {
 
         await expect(PlaysRepository.latest('mittag-runde', 'TICHU')).rejects.toThrow();
     });
+
+    it('reads the recent Plays of a Circle by the encoded slug and maps each, keeping an unknown Game Type', async () => {
+        mock.onGet('/api/circles/my%20circle/plays/recent').reply(200, [
+            {
+                playId: 'play-7',
+                gameType: 'TICHU',
+                startedAt: '2026-11-29T19:30:00Z',
+                participants: [{ seat: 0, playerId: 'player-1', name: 'Anna', guestName: null }],
+                details: { beschiss: false, teams: [] },
+            },
+            {
+                playId: 'play-8',
+                gameType: 'MAHJONG',
+                startedAt: '2026-11-29T20:00:00Z',
+                participants: [{ seat: 0, playerId: null, name: null, guestName: 'Gerd' }],
+                details: null,
+            },
+        ]);
+
+        await expect(PlaysRepository.recent('my circle')).resolves.toEqual([
+            {
+                playId: 'play-7',
+                gameType: 'TICHU',
+                startedAt: new Date('2026-11-29T19:30:00Z'),
+                participants: [
+                    {
+                        seat: 0,
+                        participant: { kind: 'player', playerId: 'player-1', name: 'Anna' },
+                    },
+                ],
+                details: { beschiss: false, teams: [] },
+            },
+            {
+                playId: 'play-8',
+                gameType: 'MAHJONG',
+                startedAt: new Date('2026-11-29T20:00:00Z'),
+                participants: [{ seat: 0, participant: { kind: 'guest', name: 'Gerd' } }],
+                details: null,
+            },
+        ]);
+        expect(mock.history.get[0]!.url).toBe('/api/circles/my%20circle/plays/recent');
+    });
+
+    it('answers an empty list when the Circle has no recent Plays', async () => {
+        mock.onGet('/api/circles/mittag-runde/plays/recent').reply(200, []);
+
+        await expect(PlaysRepository.recent('mittag-runde')).resolves.toEqual([]);
+    });
 });

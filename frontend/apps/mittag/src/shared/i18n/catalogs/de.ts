@@ -46,6 +46,7 @@ export const de: Catalog = {
     'validation.password.required': 'Passwort ist erforderlich.',
 
     'common.loading': 'Lädt…',
+    'common.retry': 'Erneut versuchen',
     'common.notifications': 'Benachrichtigungen',
 
     'circles.title': 'Gruppen',
@@ -88,6 +89,13 @@ export const de: Catalog = {
     'tichu.newGame.back': 'Zurück zur Aufstellung',
     'tichu.newGame.emptySeat': 'Spieler wählen',
     'tichu.newGame.rematch': 'Revanche',
+    'plays.today': 'Heute',
+    'plays.yesterday': 'Gestern',
+    'plays.separator': ' · ',
+    'tichu.play.teamScore': '{names} {score}',
+    'circles.home.newMatch': 'Neues Match',
+    'circles.home.comingSoon': 'Kommt bald',
+    'circles.home.recent': 'Zuletzt',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Spiel speichern',
     'games.tichu.name': 'Tichu',

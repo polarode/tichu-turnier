@@ -1,5 +1,5 @@
-import type { LatestPlay, Participant, PlaySeat } from '@/domain/play.domain.ts';
-import type { LatestPlayDto } from '@/plays-api/dtos/play.dto.ts';
+import type { LatestPlay, Participant, PlaySeat, RecentPlay } from '@/domain/play.domain.ts';
+import type { LatestPlayDto, RecentPlayDto, SeatDto } from '@/plays-api/dtos/play.dto.ts';
 
 /** Wire response → domain model: the latest Play with its participants in seat order. */
 export function latestPlayFromDto(dto: LatestPlayDto): LatestPlay {
@@ -10,7 +10,18 @@ export function latestPlayFromDto(dto: LatestPlayDto): LatestPlay {
     };
 }
 
-function seatFromDto(seat: LatestPlayDto['participants'][number]): PlaySeat {
+/** Wire response → domain model: one of the recent Plays, its Game Type and details kept as they came. */
+export function recentPlayFromDto(dto: RecentPlayDto): RecentPlay {
+    return {
+        playId: dto.playId,
+        gameType: dto.gameType,
+        startedAt: new Date(dto.startedAt),
+        participants: dto.participants.map(seatFromDto),
+        details: dto.details,
+    };
+}
+
+function seatFromDto(seat: SeatDto): PlaySeat {
     const participant: Participant =
         seat.playerId !== null
             ? { kind: 'player', playerId: seat.playerId, name: seat.name }

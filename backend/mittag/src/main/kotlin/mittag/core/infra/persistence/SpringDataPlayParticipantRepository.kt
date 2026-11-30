@@ -10,4 +10,7 @@ interface SpringDataPlayParticipantRepository : JpaRepository<PlayParticipantEnt
 
     /** The seats of one Play, in seat order. */
     fun findByPlayIdOrderBySeatAsc(playId: String): List<PlayParticipantEntity>
+
+    /** The seats of several Plays in one query; the caller groups them by play and orders them by seat. */
+    fun findByPlayIdIn(playIds: Collection<String>): List<PlayParticipantEntity>
 }

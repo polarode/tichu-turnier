@@ -4,6 +4,7 @@ import mittag.core.domain.CircleId
 import mittag.core.domain.GameType
 import mittag.core.domain.Play
 import mittag.core.domain.PlayRepository
+import org.springframework.data.domain.PageRequest
 
 /**
  * Driven adapter implementing [PlayRepository] on Spring Data JPA and PostgreSQL. The Play row is flushed before
@@ -24,5 +25,15 @@ class JpaPlayRepository(
         val row = springData.findFirstByCircleIdAndGameTypeOrderByStartedAtDesc(circleId.value, gameType.key) ?: return null
         val seats = participants.findByPlayIdOrderBySeatAsc(row.id).map { it.toDomain() }
         return row.toDomain(seats)
+    }
+
+    override fun findRecent(circleId: CircleId, limit: Int): List<Play> {
+        val rows = springData.findByCircleIdOrderByStartedAtDescIdDesc(circleId.value, PageRequest.of(0, limit))
+        if (rows.isEmpty()) return emptyList()
+        val seatsByPlay = participants.findByPlayIdIn(rows.map { it.id }).groupBy { it.playId }
+        return rows.map { row ->
+            val seats = (seatsByPlay[row.id] ?: emptyList()).sortedBy { it.seat }.map { it.toDomain() }
+            row.toDomain(seats)
+        }
     }
 }

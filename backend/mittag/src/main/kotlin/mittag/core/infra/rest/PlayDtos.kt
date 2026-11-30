@@ -1,9 +1,11 @@
 package mittag.core.infra.rest
 
-import mittag.core.application.api.LatestGuest
+import mittag.core.application.api.GuestSeat
 import mittag.core.application.api.LatestPlay
-import mittag.core.application.api.LatestPlayParticipant
-import mittag.core.application.api.LatestPlayer
+import mittag.core.application.api.PlayerSeat
+import mittag.core.application.api.PlaySeat
+import mittag.core.application.api.RecentPlay
+import mittag.core.domain.PlayDetails
 import java.time.Instant
 
 /**
@@ -13,11 +15,23 @@ import java.time.Instant
 data class LatestPlayDto(
     val playId: String,
     val startedAt: Instant,
-    val participants: List<LatestPlayParticipantDto>,
+    val participants: List<PlaySeatDto>,
+)
+
+/**
+ * One Play of the Circle's recent list: its game type key, start, seats and the Game Type's [details] object, serialized
+ * as the Game Type wrote it (null when no Game Type contributes any).
+ */
+data class RecentPlayDto(
+    val playId: String,
+    val gameType: String,
+    val startedAt: Instant,
+    val participants: List<PlaySeatDto>,
+    val details: PlayDetails?,
 )
 
 /** One seat: [playerId] and [name] for a Player, [guestName] for a Guest; the other members are null. */
-data class LatestPlayParticipantDto(
+data class PlaySeatDto(
     val seat: Int,
     val playerId: String?,
     val name: String?,
@@ -30,8 +44,16 @@ internal fun LatestPlay.toDto() = LatestPlayDto(
     participants = participants.map { it.toDto() },
 )
 
-/** The wire shape is flat: a Player seat fills [LatestPlayParticipantDto.playerId] and name, a Guest seat its guest name. */
-private fun LatestPlayParticipant.toDto(): LatestPlayParticipantDto = when (this) {
-    is LatestPlayer -> LatestPlayParticipantDto(seat = seat, playerId = playerId.value, name = name, guestName = null)
-    is LatestGuest -> LatestPlayParticipantDto(seat = seat, playerId = null, name = null, guestName = guestName)
+internal fun RecentPlay.toDto() = RecentPlayDto(
+    playId = playId.value,
+    gameType = gameType,
+    startedAt = startedAt,
+    participants = participants.map { it.toDto() },
+    details = details,
+)
+
+/** The wire shape is flat: a Player seat fills [PlaySeatDto.playerId] and name, a Guest seat its guest name. */
+private fun PlaySeat.toDto(): PlaySeatDto = when (this) {
+    is PlayerSeat -> PlaySeatDto(seat = seat, playerId = playerId.value, name = name, guestName = null)
+    is GuestSeat -> PlaySeatDto(seat = seat, playerId = null, name = null, guestName = guestName)
 }

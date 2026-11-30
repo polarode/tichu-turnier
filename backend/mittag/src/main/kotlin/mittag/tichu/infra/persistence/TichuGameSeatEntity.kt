@@ -2,6 +2,7 @@ package mittag.tichu.infra.persistence
 
 import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuSeat
+import mittag.tichu.domain.seatNumber
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
@@ -34,13 +35,14 @@ class TichuGameSeatEntity(
     val call: TichuCall,
     val bombs: Int,
 ) {
-    companion object {
-        /** The seats of a Game in seat order, 0 to 3, as one row each. */
-        fun allFrom(game: TichuGame): List<TichuGameSeatEntity> = game.teams
-            .flatMap { it.seats }
-            .map { it.toEntity(game) }
+    fun toDomain(): TichuSeat = TichuSeat(seat, position, call, bombs)
 
-        private fun TichuSeat.toEntity(game: TichuGame): TichuGameSeatEntity =
-            TichuGameSeatEntity(game.playId.value, seat, position, call, bombs)
+    companion object {
+        /** The seats of a Game as one row each; a seat's number comes from its team and its place in the team. */
+        fun allFrom(game: TichuGame): List<TichuGameSeatEntity> = game.teams.flatMapIndexed { teamIndex, team ->
+            team.seats.mapIndexed { seatIndex, seat ->
+                TichuGameSeatEntity(game.playId.value, seatNumber(teamIndex, seatIndex), seat.position, seat.call, seat.bombs)
+            }
+        }
     }
 }

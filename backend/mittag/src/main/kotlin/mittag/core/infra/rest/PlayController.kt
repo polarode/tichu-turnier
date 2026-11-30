@@ -1,6 +1,7 @@
 package mittag.core.infra.rest
 
 import mittag.core.application.api.GetLatestPlay
+import mittag.core.application.api.GetRecentPlays
 import mittag.core.domain.Actor
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -18,7 +19,15 @@ import org.springframework.web.bind.annotation.RestController
 @RequestMapping("/api/circles/{slug}/plays")
 class PlayController(
     private val getLatestPlay: GetLatestPlay,
+    private val getRecentPlays: GetRecentPlays,
 ) {
+
+    /** The Circle's last five Plays of any Game Type, newest first; an empty list when it has none. */
+    @GetMapping("/recent")
+    fun recent(
+        @AuthenticationPrincipal actor: Actor,
+        @PathVariable("slug") slug: String,
+    ): List<RecentPlayDto> = getRecentPlays.recent(actor, slug).map { it.toDto() }
 
     /** 200 with the latest Play of [gameType], or 204 with no body when the Circle has none of that type. */
     @GetMapping("/latest")

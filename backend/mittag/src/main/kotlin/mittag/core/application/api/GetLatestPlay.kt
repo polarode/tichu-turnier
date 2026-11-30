@@ -2,7 +2,6 @@ package mittag.core.application.api
 
 import mittag.core.domain.Actor
 import mittag.core.domain.PlayId
-import mittag.core.domain.PlayerId
 import java.time.Instant
 
 /**
@@ -19,27 +18,5 @@ interface GetLatestPlay {
 data class LatestPlay(
     val playId: PlayId,
     val startedAt: Instant,
-    val participants: List<LatestPlayParticipant>,
+    val participants: List<PlaySeat>,
 )
-
-/**
- * One seat of a [LatestPlay]: a [LatestPlayer] with that Player's current name, or a [LatestGuest] with its name.
- * The seat's Player row always exists: play_participants.player_id is ON DELETE RESTRICT, so a seated Player that
- * cannot be read is an invariant breach, and the use case fails rather than answering a null name.
- */
-sealed interface LatestPlayParticipant {
-    val seat: Int
-}
-
-/** A seat held by a Player of the Circle, under the Player's current [name]. */
-data class LatestPlayer(
-    override val seat: Int,
-    val playerId: PlayerId,
-    val name: String,
-) : LatestPlayParticipant
-
-/** A seat held by a Guest, under its normalized [guestName]. */
-data class LatestGuest(
-    override val seat: Int,
-    val guestName: String,
-) : LatestPlayParticipant

@@ -17,7 +17,6 @@ import mittag.core.domain.normalizePlayerName
 import mittag.core.domain.playerNameKey
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.InvalidLineUpException
-import mittag.core.vocabulary.NotFoundException
 import mittag.tichu.application.api.RecordTichuGame
 import mittag.tichu.application.api.RecordedSeat
 import mittag.tichu.application.api.RecordedTeam
@@ -27,13 +26,12 @@ import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuGameRepository
 import mittag.tichu.domain.TichuSeat
 import mittag.tichu.domain.TichuTeam
+import mittag.tichu.domain.gameFacts
+import mittag.tichu.domain.seatNumber
 import mittag.tichu.vocabulary.GameInvalidException
 import org.springframework.transaction.annotation.Transactional
-import tichu.rules.GameFacts
 import tichu.rules.GameScore
-import tichu.rules.PlayerFacts
 import tichu.rules.RuleViolation
-import tichu.rules.TeamFacts
 import tichu.rules.TichuCall
 import tichu.rules.TichuRuleViolation
 import tichu.rules.score
@@ -56,17 +54,14 @@ class RecordTichuGameCommand(
 ) : RecordTichuGame {
 
     override fun record(command: RecordTichuGame.Command): RecordedTichuGame {
-        val circle = circles.findBySlug(command.slug)
-            ?: throw NotFoundException("No Circle with slug '${command.slug}'")
-        policy.require(command.actor, circle)
+        val circle = policy.circleFor(circles, command.actor, command.slug)
         requireShape(command.teams)
 
         val circlePlayers = players.findByCircle(circle.id).associateBy { it.id.value }
         val seats = command.teams.flatMap { it.seats }
         val participants = lineUp(seats, circlePlayers)
-        val score = scoreGame(command)
 
-        // Each seat's number, position and call are built once and feed both the stored Game and the response.
+        // Each seat's number, position and call are built once and feed both the scoring and the stored Game.
         val tichuTeams = command.teams.mapIndexed { teamIndex, team ->
             TichuTeam(
                 baseScore = team.baseScore,
@@ -75,6 +70,7 @@ class RecordTichuGameCommand(
                 },
             )
         }
+        val score = scoreGame(command.beschiss, tichuTeams)
         val gameScores = listOf(score.first, score.second).map { it.gameScore }
 
         // Postgres stores microseconds; truncating here keeps the answer's startedAt equal to the stored one.
@@ -105,9 +101,6 @@ class RecordTichuGameCommand(
             },
         )
     }
-
-    /** Seats 0 and 1 are the first team, 2 and 3 the second. */
-    private fun seatNumber(teamIndex: Int, seatIndex: Int): Int = 2 * teamIndex + seatIndex
 
     /** Two teams of two seats, each seat naming exactly one Player id or one Guest name. */
     private fun requireShape(teams: List<RecordTichuGame.Team>) {
@@ -162,18 +155,11 @@ class RecordTichuGameCommand(
     }
 
     /** Scores the two teams with tichu-core; a broken rule becomes a [GameInvalidException] on its field. */
-    private fun scoreGame(command: RecordTichuGame.Command): GameScore {
-        val (first, second) = command.teams.map { team ->
-            TeamFacts(team.baseScore, team.seats[0].facts(), team.seats[1].facts())
-        }
-        return try {
-            score(GameFacts(first = first, second = second, beschiss = command.beschiss))
-        } catch (violation: TichuRuleViolation) {
-            throw violation.toGameInvalid()
-        }
+    private fun scoreGame(beschiss: Boolean, teams: List<TichuTeam>): GameScore = try {
+        score(gameFacts(beschiss, teams))
+    } catch (violation: TichuRuleViolation) {
+        throw violation.toGameInvalid()
     }
-
-    private fun RecordTichuGame.Seat.facts(): PlayerFacts = PlayerFacts(position, call, bombs)
 
     /** Maps a tichu-core rule violation to the field the frontend highlights, as turnier does. */
     private fun TichuRuleViolation.toGameInvalid(): GameInvalidException {

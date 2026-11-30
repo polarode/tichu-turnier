@@ -1,8 +1,8 @@
 package mittag.core.application.usecase
 
+import mittag.core.application.api.GuestSeat
 import mittag.core.application.api.LatestPlay
-import mittag.core.application.api.LatestGuest
-import mittag.core.application.api.LatestPlayer
+import mittag.core.application.api.PlayerSeat
 import mittag.core.domain.CircleId
 import mittag.core.domain.GameType
 import mittag.core.domain.GuestParticipant
@@ -60,8 +60,8 @@ class GetLatestPlayTest {
                 playId = PlayId("play-1"),
                 startedAt = Instant.parse("2026-02-01T18:00:00Z"),
                 participants = listOf(
-                    LatestPlayer(seat = 0, playerId = PlayerId("player-1"), name = "Anna"),
-                    LatestPlayer(seat = 1, playerId = PlayerId("player-2"), name = "Ben"),
+                    PlayerSeat(seat = 0, playerId = PlayerId("player-1"), name = "Anna"),
+                    PlayerSeat(seat = 1, playerId = PlayerId("player-2"), name = "Ben"),
                 ),
             ),
             latest,
@@ -82,8 +82,8 @@ class GetLatestPlayTest {
 
         assertEquals(
             listOf(
-                LatestPlayer(seat = 0, playerId = PlayerId("player-1"), name = "Anna"),
-                LatestGuest(seat = 1, guestName = "Dora"),
+                PlayerSeat(seat = 0, playerId = PlayerId("player-1"), name = "Anna"),
+                GuestSeat(seat = 1, guestName = "Dora"),
             ),
             latest?.participants,
         )

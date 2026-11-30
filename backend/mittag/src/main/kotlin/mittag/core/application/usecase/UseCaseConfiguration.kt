@@ -7,6 +7,7 @@ import mittag.core.application.api.AuthenticateSession
 import mittag.core.application.api.BootstrapOwner
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.GetLatestPlay
+import mittag.core.application.api.GetRecentPlays
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
@@ -25,9 +26,11 @@ import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.GameType
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
+import mittag.core.domain.PlayDetailsSource
 import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.SessionTokens
+import org.springframework.beans.factory.ObjectProvider
 import org.springframework.beans.factory.annotation.Value
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -175,6 +178,19 @@ class UseCaseConfiguration(
         plays: PlayRepository,
         players: PlayerRepository,
     ): GetLatestPlay = GetLatestPlayCommand(circles, circleAccessPolicy, gameTypes, plays, players)
+
+    /**
+     * Takes the sources through an [ObjectProvider], so an app with no Game Type contributing details still starts:
+     * a plain List parameter would fail when there are no beans of its type.
+     */
+    @Bean
+    fun getRecentPlays(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        plays: PlayRepository,
+        players: PlayerRepository,
+        detailSources: ObjectProvider<PlayDetailsSource>,
+    ): GetRecentPlays = GetRecentPlaysCommand(circles, circleAccessPolicy, plays, players, detailSources.orderedStream().toList())
 
     @Bean
     fun addPlayer(

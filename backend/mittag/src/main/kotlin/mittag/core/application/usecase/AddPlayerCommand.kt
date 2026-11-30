@@ -10,7 +10,6 @@ import mittag.core.domain.Player
 import mittag.core.domain.PlayerId
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.playerNameKey
-import mittag.core.vocabulary.NotFoundException
 import mittag.core.vocabulary.PlayerNameTakenException
 import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
@@ -30,9 +29,7 @@ class AddPlayerCommand(
 ) : AddPlayer {
 
     override fun add(actor: Actor, slug: String, name: String?): Player {
-        val circle = circles.findBySlug(slug)
-            ?: throw NotFoundException("No Circle with slug '$slug'")
-        policy.require(actor, circle)
+        val circle = policy.circleFor(circles, actor, slug)
         val normalized = PlayerNameValidator.name(name)
         if (players.existsByNameKey(playerNameKey(normalized))) {
             throw PlayerNameTakenException("A Player named '$normalized' already exists")

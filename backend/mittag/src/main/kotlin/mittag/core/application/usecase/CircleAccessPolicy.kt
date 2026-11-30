@@ -7,8 +7,10 @@ import mittag.core.domain.Actor
 import mittag.core.domain.Circle
 import mittag.core.domain.CircleAccess
 import mittag.core.domain.CircleAdminRepository
+import mittag.core.domain.CircleRepository
 import mittag.core.domain.SharedLoginActor
 import mittag.core.vocabulary.ForbiddenException
+import mittag.core.vocabulary.NotFoundException
 
 /**
  * The rule that decides what an Account may do in a Circle. The Owner reaches every Circle, and
@@ -40,5 +42,15 @@ class CircleAccessPolicy(
         } else {
             throw ForbiddenException("No access to Circle '${circle.slug}'")
         }
+    }
+
+    /**
+     * The Circle with [slug], once [actor] is checked against it: NotFound when no Circle has the slug, and then the
+     * same refusal as [require] when the actor may not reach that Circle.
+     */
+    fun circleFor(circles: CircleRepository, actor: Actor, slug: String): Circle {
+        val circle = circles.findBySlug(slug) ?: throw NotFoundException("No Circle with slug '$slug'")
+        require(actor, circle)
+        return circle
     }
 }

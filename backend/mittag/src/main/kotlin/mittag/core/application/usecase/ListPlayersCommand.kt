@@ -6,7 +6,6 @@ import mittag.core.domain.CircleRepository
 import mittag.core.domain.Player
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.playerNameKey
-import mittag.core.vocabulary.NotFoundException
 
 /** The Players of one Circle, sorted by [playerNameKey] then name. Access is checked by [CircleAccessPolicy]. */
 class ListPlayersCommand(
@@ -16,9 +15,7 @@ class ListPlayersCommand(
 ) : ListPlayers {
 
     override fun list(actor: Actor, slug: String): List<Player> {
-        val circle = circles.findBySlug(slug)
-            ?: throw NotFoundException("No Circle with slug '$slug'")
-        policy.require(actor, circle)
+        val circle = policy.circleFor(circles, actor, slug)
         return players.findByCircle(circle.id).sortedWith(compareBy({ playerNameKey(it.name) }, { it.name }))
     }
 }

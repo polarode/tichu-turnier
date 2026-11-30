@@ -4,6 +4,7 @@ import auth.SessionCookieFactory
 import mittag.core.application.api.AddPlayer
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.GetLatestPlay
+import mittag.core.application.api.GetRecentPlays
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
@@ -56,7 +57,8 @@ class RestConfiguration {
     ): PlayerController = PlayerController(listPlayers, addPlayer)
 
     @Bean
-    fun playController(getLatestPlay: GetLatestPlay): PlayController = PlayController(getLatestPlay)
+    fun playController(getLatestPlay: GetLatestPlay, getRecentPlays: GetRecentPlays): PlayController =
+        PlayController(getLatestPlay, getRecentPlays)
 
     @Bean
     fun webControllerAdvice(): WebControllerAdvice = WebControllerAdvice()

@@ -286,4 +286,10 @@ internal class InMemoryPlayRepository : PlayRepository {
         plays.values
             .filter { it.circleId == circleId && it.gameType == gameType.key }
             .maxByOrNull { it.startedAt }
+
+    override fun findRecent(circleId: CircleId, limit: Int): List<Play> =
+        plays.values
+            .filter { it.circleId == circleId }
+            .sortedWith(compareByDescending<Play> { it.startedAt }.thenByDescending { it.id.value })
+            .take(limit)
 }

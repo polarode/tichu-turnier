@@ -1,5 +1,6 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.domain.PlayId
 import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuGameRepository
 
@@ -15,4 +16,7 @@ internal class InMemoryTichuGameRepository : TichuGameRepository {
         games += game
         return game
     }
+
+    override fun findByPlayIds(playIds: Collection<PlayId>): List<TichuGame> =
+        games.filter { it.playId in playIds }
 }

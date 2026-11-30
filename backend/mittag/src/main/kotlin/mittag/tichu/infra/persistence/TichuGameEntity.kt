@@ -1,6 +1,10 @@
 package mittag.tichu.infra.persistence
 
+import mittag.core.domain.PlayId
 import mittag.tichu.domain.TichuGame
+import mittag.tichu.domain.TichuSeat
+import mittag.tichu.domain.TichuTeam
+import mittag.tichu.domain.teamOfSeat
 import jakarta.persistence.Column
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
@@ -21,6 +25,17 @@ class TichuGameEntity(
     val baseScore1: Int,
     val beschiss: Boolean,
 ) {
+    /** The Game as the domain holds it: each team's seats in seat order, split by [teamOfSeat]. */
+    fun toDomain(seats: List<TichuGameSeatEntity>): TichuGame {
+        val bySeat = seats.sortedBy { it.seat }.map { it.toDomain() }
+        fun seatsOf(team: Int): List<TichuSeat> = bySeat.filter { teamOfSeat(it.seat) == team }
+        return TichuGame(
+            playId = PlayId(playId),
+            beschiss = beschiss,
+            teams = listOf(TichuTeam(baseScore0, seatsOf(0)), TichuTeam(baseScore1, seatsOf(1))),
+        )
+    }
+
     companion object {
         fun from(game: TichuGame): TichuGameEntity = TichuGameEntity(
             playId = game.playId.value,

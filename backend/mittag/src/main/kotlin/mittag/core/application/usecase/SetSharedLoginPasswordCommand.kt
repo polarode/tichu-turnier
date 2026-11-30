@@ -5,7 +5,6 @@ import mittag.core.domain.Account
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.PasswordHasher
-import mittag.core.vocabulary.NotFoundException
 import org.springframework.transaction.annotation.Transactional
 
 /**
@@ -24,9 +23,7 @@ class SetSharedLoginPasswordCommand(
 ) : SetSharedLoginPassword {
 
     override fun set(actor: Account, slug: String, password: String) {
-        val circle = circles.findBySlug(slug)
-            ?: throw NotFoundException("No Circle with slug '$slug'")
-        policy.require(actor, circle)
+        val circle = policy.circleFor(circles, actor, slug)
         CircleInputValidator.password(password)
         circles.save(circle.copy(sharedLoginPasswordHash = passwordHasher.hash(password)))
         circleSessions.deleteByCircle(circle.id)

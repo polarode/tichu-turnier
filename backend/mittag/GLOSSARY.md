@@ -85,6 +85,11 @@ A change to a recorded Play by any Account that reaches the Play's Circle, made 
 and stamped with who changed it and when.
 _Avoid_: edit, override
 
+**Rematch**:
+Starting a new Play of the same Game Type with the line-up of the Circle's latest one,
+offered only while that Play started within the last two hours.
+_Avoid_: replay, revenge, same teams
+
 ### Tichu
 
 **Game**:

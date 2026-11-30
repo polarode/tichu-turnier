@@ -82,9 +82,15 @@ class RecentPlaysIntegrationTest(
     }
 
     /** One seat: a Player by id, or a Guest by name; a null [position] leaves the seat out of the finish. */
-    private fun seat(position: Int?, call: String = "NONE", playerId: String? = null, guestName: String? = null): String {
+    private fun seat(
+        position: Int?,
+        call: String = "NONE",
+        playerId: String? = null,
+        guestName: String? = null,
+        bombs: Int = 0,
+    ): String {
         val who = if (playerId != null) """"playerId":"$playerId"""" else """"guestName":"$guestName""""
-        return """{$who,"position":${position ?: "null"},"call":"$call","bombs":0}"""
+        return """{$who,"position":${position ?: "null"},"call":"$call","bombs":$bombs}"""
     }
 
     private fun game(beschiss: Boolean, base0: Int, base1: Int, team0: List<String>, team1: List<String>): String =
@@ -116,7 +122,7 @@ class RecentPlaysIntegrationTest(
                 listOf(seat(null, playerId = ben), seat(null, guestName = "Dora"))),
             // 3: successful small Tichu on base 60/40, scores 160 and 40.
             game(false, 60, 40,
-                listOf(seat(1, "SMALL", playerId = anna), seat(4, guestName = "Sam")),
+                listOf(seat(1, "SMALL", playerId = anna), seat(4, guestName = "Sam", bombs = 2)),
                 listOf(seat(2, playerId = ben), seat(3, guestName = "Dora"))),
             // 4: plain game, base 50/50, scores 50 and 50.
             game(false, 50, 50,
@@ -157,7 +163,25 @@ class RecentPlaysIntegrationTest(
             .andExpect(jsonPath("$[0].details.beschiss").value(false))
             .andExpect(jsonPath("$[0].details.teams[0].baseScore").value(60))
             .andExpect(jsonPath("$[0].details.teams[1].score").value(-160))
+            .andExpect(jsonPath("$[0].details.doubleWin").value(false))
+            .andExpect(jsonPath("$[0].details.seats.length()").value(4))
+            .andExpect(jsonPath("$[0].details.seats[0].seat").value(0))
+            .andExpect(jsonPath("$[0].details.seats[0].position").value(1))
+            .andExpect(jsonPath("$[0].details.seats[0].call").value("NONE"))
+            .andExpect(jsonPath("$[0].details.seats[0].bombs").value(0))
+            .andExpect(jsonPath("$[0].details.seats[2].position").value(2))
+            .andExpect(jsonPath("$[0].details.seats[2].call").value("GRAND"))
             .andExpect(jsonPath("$[1].details.beschiss").value(true))
+            .andExpect(jsonPath("$[1].details.doubleWin").value(true))
+            .andExpect(jsonPath("$[1].details.seats[0].position").value(2))
+            .andExpect(jsonPath("$[1].details.seats[1].position").value(1))
+            .andExpect(jsonPath("$[1].details.seats[2].position").isEmpty)
+            .andExpect(jsonPath("$[1].details.seats[3].position").isEmpty)
+            .andExpect(jsonPath("$[3].details.doubleWin").value(false))
+            .andExpect(jsonPath("$[3].details.seats[0].call").value("SMALL"))
+            .andExpect(jsonPath("$[3].details.seats[1].seat").value(1))
+            .andExpect(jsonPath("$[3].details.seats[1].position").value(4))
+            .andExpect(jsonPath("$[3].details.seats[1].bombs").value(2))
             .andExpect(jsonPath("$[1].details.teams[0].score").value(200))
             .andExpect(jsonPath("$[3].details.teams[0].score").value(160))
             .andExpect(jsonPath("$[3].details.teams[1].score").value(40))

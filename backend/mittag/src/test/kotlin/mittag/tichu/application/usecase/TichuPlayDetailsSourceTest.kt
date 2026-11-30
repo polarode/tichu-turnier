@@ -5,6 +5,7 @@ import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuGameRepository
 import mittag.tichu.domain.TichuPlayDetails
 import mittag.tichu.domain.TichuSeat
+import mittag.tichu.domain.TichuSeatDetails
 import mittag.tichu.domain.TichuTeam
 import mittag.tichu.domain.TichuTeamDetails
 import org.junit.jupiter.api.Test
@@ -17,7 +18,8 @@ import kotlin.test.assertTrue
 
 /**
  * Pure unit tests for the Tichu details of recent Plays over in-memory fakes: no Spring, no database. The expected
- * Game Scores are the outcomes tichu-core's ScoringTest states for the same facts, not recomputed here (issue #216).
+ * Game Scores and the double win are the outcomes tichu-core's ScoringTest states for the same facts, not recomputed
+ * here (issue #216, #218).
  */
 class TichuPlayDetailsSourceTest {
 
@@ -33,7 +35,17 @@ class TichuPlayDetailsSourceTest {
         val details = source.detailsOf(listOf(PlayId("play-1")))
 
         assertEquals(
-            TichuPlayDetails(beschiss = false, teams = listOf(TichuTeamDetails(60, 160), TichuTeamDetails(40, 40))),
+            TichuPlayDetails(
+                beschiss = false,
+                doubleWin = false,
+                teams = listOf(TichuTeamDetails(60, 160), TichuTeamDetails(40, 40)),
+                seats = listOf(
+                    TichuSeatDetails(0, 1, TichuCall.SMALL, 0),
+                    TichuSeatDetails(1, 4, TichuCall.NONE, 0),
+                    TichuSeatDetails(2, 2, TichuCall.NONE, 0),
+                    TichuSeatDetails(3, 3, TichuCall.NONE, 0),
+                ),
+            ),
             details[PlayId("play-1")],
         )
     }
@@ -47,7 +59,17 @@ class TichuPlayDetailsSourceTest {
         val details = source.detailsOf(listOf(PlayId("play-1")))
 
         assertEquals(
-            TichuPlayDetails(beschiss = false, teams = listOf(TichuTeamDetails(0, 200), TichuTeamDetails(0, 0))),
+            TichuPlayDetails(
+                beschiss = false,
+                doubleWin = true,
+                teams = listOf(TichuTeamDetails(0, 200), TichuTeamDetails(0, 0)),
+                seats = listOf(
+                    TichuSeatDetails(0, 1, TichuCall.NONE, 0),
+                    TichuSeatDetails(1, 2, TichuCall.NONE, 0),
+                    TichuSeatDetails(2, null, TichuCall.NONE, 0),
+                    TichuSeatDetails(3, null, TichuCall.NONE, 0),
+                ),
+            ),
             details[PlayId("play-1")],
         )
     }
@@ -61,8 +83,37 @@ class TichuPlayDetailsSourceTest {
         val details = source.detailsOf(listOf(PlayId("play-1")))
 
         assertEquals(
-            TichuPlayDetails(beschiss = false, teams = listOf(TichuTeamDetails(60, 60), TichuTeamDetails(40, -160))),
+            TichuPlayDetails(
+                beschiss = false,
+                doubleWin = false,
+                teams = listOf(TichuTeamDetails(60, 60), TichuTeamDetails(40, -160)),
+                seats = listOf(
+                    TichuSeatDetails(0, 1, TichuCall.NONE, 0),
+                    TichuSeatDetails(1, 3, TichuCall.NONE, 0),
+                    TichuSeatDetails(2, 4, TichuCall.GRAND, 0),
+                    TichuSeatDetails(3, 2, TichuCall.NONE, 0),
+                ),
+            ),
             details[PlayId("play-1")],
+        )
+    }
+
+    @Test
+    fun `the seats carry the position, call and bombs stored for each seat`() {
+        games.save(game("play-1", beschiss = false, base0 = 60, base1 = 40, seats = listOf(
+            seatOf(0, 3, TichuCall.NONE, 1), seatOf(1, 1, TichuCall.SMALL, 2), seatOf(2, 2, TichuCall.NONE, 0), seatOf(3, 4, TichuCall.NONE, 3),
+        )))
+
+        val seats = (source.detailsOf(listOf(PlayId("play-1")))[PlayId("play-1")] as TichuPlayDetails).seats
+
+        assertEquals(
+            listOf(
+                TichuSeatDetails(0, 3, TichuCall.NONE, 1),
+                TichuSeatDetails(1, 1, TichuCall.SMALL, 2),
+                TichuSeatDetails(2, 2, TichuCall.NONE, 0),
+                TichuSeatDetails(3, 4, TichuCall.NONE, 3),
+            ),
+            seats,
         )
     }
 
@@ -91,11 +142,31 @@ class TichuPlayDetailsSourceTest {
 
         assertEquals(1, counting.batchReads)
         assertEquals(
-            TichuPlayDetails(beschiss = false, teams = listOf(TichuTeamDetails(60, 160), TichuTeamDetails(40, 40))),
+            TichuPlayDetails(
+                beschiss = false,
+                doubleWin = false,
+                teams = listOf(TichuTeamDetails(60, 160), TichuTeamDetails(40, 40)),
+                seats = listOf(
+                    TichuSeatDetails(0, 1, TichuCall.SMALL, 0),
+                    TichuSeatDetails(1, 4, TichuCall.NONE, 0),
+                    TichuSeatDetails(2, 2, TichuCall.NONE, 0),
+                    TichuSeatDetails(3, 3, TichuCall.NONE, 0),
+                ),
+            ),
             details[PlayId("play-1")],
         )
         assertEquals(
-            TichuPlayDetails(beschiss = false, teams = listOf(TichuTeamDetails(0, 200), TichuTeamDetails(0, 0))),
+            TichuPlayDetails(
+                beschiss = false,
+                doubleWin = true,
+                teams = listOf(TichuTeamDetails(0, 200), TichuTeamDetails(0, 0)),
+                seats = listOf(
+                    TichuSeatDetails(0, 1, TichuCall.NONE, 0),
+                    TichuSeatDetails(1, 2, TichuCall.NONE, 0),
+                    TichuSeatDetails(2, null, TichuCall.NONE, 0),
+                    TichuSeatDetails(3, null, TichuCall.NONE, 0),
+                ),
+            ),
             details[PlayId("play-2")],
         )
     }

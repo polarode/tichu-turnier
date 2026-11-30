@@ -3,10 +3,9 @@ import { useState } from 'react';
 
 import type { RecentPlay } from '@/domain/play.domain.ts';
 import { GAMES } from '@/features/games/games.ts';
-import { PlayFallbackSummary } from '@/features/plays/components/play-fallback-summary.component.tsx';
+import { GenericPlayCard } from '@/features/plays/components/generic-play-card.component.tsx';
 import { dayLabel, groupByDay } from '@/features/plays/day-groups.ts';
 import { useRecentPlaysQuery } from '@/features/plays/hooks/play-queries.hook.ts';
-import { timeOfDay } from '@/features/plays/time-of-day.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
@@ -52,7 +51,7 @@ export function RecentPlaysList({ slug }: { slug: string }) {
                     <h3 className="text-sm font-medium text-muted-foreground">
                         {dayLabel(group.day, now, locale, t)}
                     </h3>
-                    <ul className="flex flex-col gap-2">
+                    <ul className="flex flex-col gap-1.5">
                         {group.plays.map((play) => (
                             <RecentPlayRow key={play.playId} play={play} />
                         ))}
@@ -63,20 +62,17 @@ export function RecentPlaysList({ slug }: { slug: string }) {
     );
 }
 
-/** One Play: its time of day and its Game Type's summary, or the names when the Game Type is unknown. */
+/** One Play: its Game Type's own card, or the generic card for a Game Type without one. */
 function RecentPlayRow({ play }: { play: RecentPlay }) {
-    const { locale } = useI18n();
-    const Summary =
-        GAMES.find((game) => game.type === play.gameType)?.PlaySummary ?? PlayFallbackSummary;
+    const { t } = useI18n();
+    const game = GAMES.find((item) => item.type === play.gameType);
     return (
-        <li className="flex items-baseline gap-3">
-            <time
-                dateTime={play.startedAt.toISOString()}
-                className="w-12 shrink-0 text-sm tabular-nums text-muted-foreground"
-            >
-                {timeOfDay(play.startedAt, locale)}
-            </time>
-            <Summary play={play} />
+        <li>
+            {game ? (
+                <game.PlayCard play={play} />
+            ) : (
+                <GenericPlayCard play={play} gameName={t('plays.otherGame')} />
+            )}
         </li>
     );
 }

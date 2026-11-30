@@ -17,9 +17,25 @@ export interface TichuTeamInput {
     seats: readonly [TichuSeatInput, TichuSeatInput];
 }
 
-/** What a recent Tichu Play's details tell the list: each team's final score, in team order. */
+/** One seat of a recent Tichu Play: its finish position (1 = first, null when the seat has none), its call and bombs. */
+export interface TichuPlaySeatDetails {
+    seat: number;
+    position: number | null;
+    call: TichuCall;
+    bombs: number;
+}
+
+/**
+ * What the compact Tichu card reads from a recent Play's details. `seats` is null when the Play was
+ * recorded before the seat details existed, or when they cannot be read; the card then shows the
+ * scores alone.
+ */
 export interface TichuPlayDetails {
+    /** Each team's final score, in team order. */
     teamScores: [number, number];
+    beschiss: boolean;
+    doubleWin: boolean;
+    seats: TichuPlaySeatDetails[] | null;
 }
 
 export interface TichuGameInput {

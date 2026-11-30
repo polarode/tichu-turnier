@@ -8,7 +8,9 @@ import mittag.tichu.domain.TICHU
 import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuGameRepository
 import mittag.tichu.domain.TichuPlayDetails
+import mittag.tichu.domain.TichuSeatDetails
 import mittag.tichu.domain.TichuTeamDetails
+import mittag.tichu.domain.seatNumber
 import mittag.tichu.domain.toFacts
 import tichu.rules.TichuRuleViolation
 import tichu.rules.score
@@ -44,10 +46,16 @@ class TichuPlayDetailsSource(
         }
         return TichuPlayDetails(
             beschiss = beschiss,
+            doubleWin = result.doubleWin != null,
             teams = listOf(
                 TichuTeamDetails(baseScore = teams[0].baseScore, score = result.first.gameScore),
                 TichuTeamDetails(baseScore = teams[1].baseScore, score = result.second.gameScore),
             ),
+            seats = teams.flatMapIndexed { teamIndex, team ->
+                team.seats.mapIndexed { seatInTeam, seat ->
+                    TichuSeatDetails(seatNumber(teamIndex, seatInTeam), seat.position, seat.call, seat.bombs)
+                }
+            }.sortedBy { it.seat },
         )
     }
 }

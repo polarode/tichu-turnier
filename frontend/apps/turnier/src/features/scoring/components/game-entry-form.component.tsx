@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { clearGameDraft, readGameDraft, storeGameDraft } from '@tichu/rules/game-draft.ts';
+import {
+    clearDraft,
+    type GameDraft,
+    gameDraftSchema,
+    readDraft,
+    storeDraft,
+} from '@tichu/rules/game-draft.ts';
 import { type GameFormState, emptyFormState, teamPoints } from '@tichu/rules/game-form.model.ts';
 import { GameGrid, type GridTeam } from '@tichu/rules/game-grid.tsx';
 import type { GameFormValues } from '@tichu/rules/game-schemas.ts';
@@ -132,7 +138,7 @@ export function GameEntryForm({
     // Read once at mount; a draft restores only when it started from the version now stored.
     const [draft] = useState(() => {
         if (!draftable) return null;
-        const stored = readGameDraft(draftKey);
+        const stored = readDraft(draftKey, gameDraftSchema);
         return stored?.baseVersion === (existingGame?.version ?? null) ? stored : null;
     });
     const [restored, setRestored] = useState(draft !== null);
@@ -163,7 +169,7 @@ export function GameEntryForm({
         if (newer) load(newer);
         else form.reset(valuesOf(loaded));
         setRestored(false);
-        clearGameDraft(draftKey);
+        clearDraft(draftKey);
     }
 
     async function reload() {
@@ -190,8 +196,11 @@ export function GameEntryForm({
     useEffect(() => {
         if (!draftable || readOnly) return;
         if (dirty)
-            storeGameDraft(draftKey, { baseVersion: loadedVersion, values: form.getValues() });
-        else clearGameDraft(draftKey);
+            storeDraft<GameDraft>(draftKey, {
+                baseVersion: loadedVersion,
+                values: form.getValues(),
+            });
+        else clearDraft(draftKey);
         // `serializedState` stands in for the values: the effect writes on each change, not each render.
     }, [draftable, readOnly, dirty, draftKey, serializedState, form, loadedVersion]);
 
@@ -199,7 +208,7 @@ export function GameEntryForm({
         const input = toWriteInput(values, matchup, gameNumber, loaded?.version ?? null);
         try {
             const recorded = await save(input);
-            clearGameDraft(draftKey);
+            clearDraft(draftKey);
             // The saved game is the new baseline, so its own refetch is no change from elsewhere.
             load(recorded);
             onSaved?.();

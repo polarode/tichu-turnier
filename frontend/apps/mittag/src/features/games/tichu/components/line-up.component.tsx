@@ -5,19 +5,12 @@ import { teamTone } from '@tichu/ui/team-tone.ts';
 import { useState } from 'react';
 
 import type { Participant } from '@/domain/play.domain.ts';
+import type { Seats } from '@/features/games/tichu/seats.ts';
 import { SeatSheet } from '@/features/players/components/seat-sheet.component.tsx';
 import { usePlayersQuery } from '@/features/players/hooks/player-queries.hook.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
-
-/** Four seats: 0–1 are Team 1, 2–3 are Team 2. Held by the screen that shows the line-up. */
-export type Seats = [
-    Participant | null,
-    Participant | null,
-    Participant | null,
-    Participant | null,
-];
 
 /** Seat `index` of the table as its team number and its place in that team, both 1-based. */
 function seatLabel(index: number): { team: number; seat: number } {

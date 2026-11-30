@@ -46,6 +46,7 @@ export const de: Catalog = {
     'validation.password.required': 'Passwort ist erforderlich.',
 
     'common.loading': 'Lädt…',
+    'common.notifications': 'Benachrichtigungen',
 
     'circles.title': 'Gruppen',
     'circles.empty': 'Noch keine Gruppen.',
@@ -82,9 +83,10 @@ export const de: Catalog = {
     'tichu.newGame.title': 'Neues Spiel',
     'tichu.newGame.team': 'Team {n}',
     'tichu.newGame.teamNames': '{first} & {second}',
-    'tichu.newGame.saved': 'Spiel gespeichert: {team1} {score1} · {team2} {score2}',
+    'tichu.newGame.saved': 'Spiel gespeichert',
+    'tichu.newGame.continue': 'Weiter',
+    'tichu.newGame.back': 'Zurück zur Aufstellung',
     'tichu.newGame.emptySeat': 'Spieler wählen',
-    'tichu.newGame.gridEmptySeat': 'Leerer Platz',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Spiel speichern',
     'games.tichu.name': 'Tichu',

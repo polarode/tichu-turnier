@@ -19,22 +19,22 @@ export const gameDraftSchema = z.object({
 
 /**
  * Best-effort localStorage access, like the stored preferences: reads validate the stored
- * draft and every direction swallows storage errors, so blocked or full storage never
- * breaks the entry form.
+ * draft against the caller's schema and every direction swallows storage errors, so blocked
+ * or full storage never breaks the entry form.
  */
-export function readGameDraft(key: string): GameDraft | null {
+export function readDraft<S extends z.ZodType>(key: string, schema: S): z.infer<S> | null {
     if (typeof window === 'undefined') return null;
     try {
         const stored = window.localStorage.getItem(key);
         if (stored === null) return null;
-        const parsed = gameDraftSchema.safeParse(JSON.parse(stored));
+        const parsed = schema.safeParse(JSON.parse(stored));
         return parsed.success ? parsed.data : null;
     } catch {
         return null;
     }
 }
 
-export function storeGameDraft(key: string, draft: GameDraft): void {
+export function storeDraft<T>(key: string, draft: T): void {
     if (typeof window === 'undefined') return;
     try {
         window.localStorage.setItem(key, JSON.stringify(draft));
@@ -43,7 +43,7 @@ export function storeGameDraft(key: string, draft: GameDraft): void {
     }
 }
 
-export function clearGameDraft(key: string): void {
+export function clearDraft(key: string): void {
     if (typeof window === 'undefined') return;
     try {
         window.localStorage.removeItem(key);

@@ -7,7 +7,9 @@ import { CirclesRepository } from '@/circles-api/circles.repository.ts';
 import { PlayersRepository } from '@/players-api/players.repository.ts';
 import { TichuGamesRepository } from '@/tichu-games-api/tichu-games.repository.ts';
 import type { TichuGame } from '@/domain/tichu-game.domain.ts';
+import { toast } from '@tichu/ui/sonner.tsx';
 import { ApiError } from '@/shared/api/api-error.ts';
+import { tichuDraftKey } from '@/features/games/tichu/tichu-draft.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
 
 vi.mock('@/auth-api/auth.repository.ts', () => ({
@@ -60,6 +62,7 @@ const shared = {
 
 describe('mittag new game flows', () => {
     beforeEach(() => {
+        window.localStorage.clear();
         vi.resetAllMocks();
         auth.session.mockRejectedValue(noSession());
         players.list.mockResolvedValue([]);
@@ -399,12 +402,17 @@ describe('mittag new game flows', () => {
         });
     });
 
-    describe('Tichu Game entry', () => {
+    describe('Tichu Game in two steps', () => {
         const anna = { id: 'p-1', name: 'Anna Berg' };
         const bernd = { id: 'p-2', name: 'Bernd Koch' };
         const carla = { id: 'p-3', name: 'Carla Ruiz' };
 
+        /** The team names the score step's header shows for the line-up seated by the helpers below. */
+        const HEADER = 'Anna Berg & Tom · Bernd Koch & Gerd';
+
         beforeEach(() => {
+            // The toast store is module-level: a toast from an earlier test would show again.
+            toast.dismiss();
             circles.get.mockResolvedValue(shared);
             players.list.mockResolvedValue([anna, bernd, carla]);
         });
@@ -428,6 +436,14 @@ describe('mittag new game flows', () => {
             await userEvent.type(within(dialog).getByRole('searchbox', { name: 'Suchen' }), name);
             await userEvent.click(within(dialog).getByRole('button', { name: `Gast „${name}“` }));
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        }
+
+        /** Seats Anna Berg, Tom (Guest), Bernd Koch and Gerd (Guest) in seat order. */
+        async function seatFullLineUp() {
+            await seatPlayer('Anna Berg');
+            await seatGuest('Tom');
+            await seatPlayer('Bernd Koch');
+            await seatGuest('Gerd');
         }
 
         /** The Game the Circle answers for the line-up below, scored by the server. */
@@ -475,12 +491,11 @@ describe('mittag new game flows', () => {
             ],
         };
 
-        /** Seats two Players and two Guests and finishes them 1–4, so Save sends a full Game. */
+        /** Seats the full line-up, continues to the score step and finishes the four 1–4. */
         async function enterFullGame() {
-            await seatPlayer('Anna Berg');
-            await seatGuest('Tom');
-            await seatPlayer('Bernd Koch');
-            await seatGuest('Gerd');
+            await seatFullLineUp();
+            await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
             for (const name of ['Anna Berg', 'Bernd Koch', 'Tom', 'Gerd']) {
                 await userEvent.click(
                     screen.getByRole('button', {
@@ -490,42 +505,90 @@ describe('mittag new game flows', () => {
             }
         }
 
-        it('keeps Save disabled until all four seats are filled', async () => {
+        it('keeps Continue disabled until all four seats are filled, then opens the score step with the team names', async () => {
             renderApp('/c/freitagsrunde/tichu/new');
-            const save = await screen.findByRole('button', { name: 'Spiel speichern' });
-            expect(save).toBeDisabled();
+            const cont = await screen.findByRole('button', { name: 'Weiter' });
+            expect(cont).toBeDisabled();
 
             await seatPlayer('Anna Berg');
             await seatPlayer('Bernd Koch');
             await seatPlayer('Carla Ruiz');
-            expect(save).toBeDisabled();
+            expect(cont).toBeDisabled();
 
             await seatGuest('Tom');
-            expect(save).toBeEnabled();
-        });
+            expect(cont).toBeEnabled();
 
-        it('names a team by its two seated Players and keeps "Team n" while one of its seats is empty', async () => {
-            renderApp('/c/freitagsrunde/tichu/new');
-            await seatPlayer('Anna Berg');
-            await seatPlayer('Bernd Koch');
-            await seatPlayer('Carla Ruiz');
+            await userEvent.click(cont);
 
             expect(
-                screen.getByRole('group', { name: 'Anna Berg & Bernd Koch' }),
+                await screen.findByText('Anna Berg & Bernd Koch · Carla Ruiz & Tom'),
             ).toBeInTheDocument();
-            const openTeam = screen.getByRole('group', { name: 'Team 2' });
-            expect(within(openTeam).getByText('Carla Ruiz')).toBeInTheDocument();
-            expect(within(openTeam).getByText('Leerer Platz')).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Spiel speichern' })).toBeInTheDocument();
         });
 
-        it('saves the line-up and the grid values to the Circle', async () => {
-            games.record.mockResolvedValue(savedGame);
+        it('goes Back to the line-up with the seats still seated', async () => {
             renderApp('/c/freitagsrunde/tichu/new');
+            await seatFullLineUp();
+            await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
+
+            await userEvent.click(screen.getByRole('link', { name: 'Zurück zur Aufstellung' }));
+
+            expect(await screen.findByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Tom/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Bernd Koch' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Gerd/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Weiter' })).toBeEnabled();
+        });
+
+        it('lands on the line-up when the score step is opened with no draft', async () => {
+            const { router } = renderApp('/c/freitagsrunde/tichu/new/score');
+
+            expect(await screen.findAllByRole('button', { name: 'Spieler wählen' })).toHaveLength(
+                4,
+            );
+            await waitFor(() =>
+                expect(router.state.location.pathname).toBe('/c/freitagsrunde/tichu/new'),
+            );
+        });
+
+        it('lands on the line-up when the draft holds fewer than four seats', async () => {
+            const first = renderApp('/c/freitagsrunde/tichu/new');
+            await seatPlayer('Anna Berg');
+            await seatPlayer('Bernd Koch');
+            first.unmount();
+
+            const { router } = renderApp('/c/freitagsrunde/tichu/new/score');
+
+            await waitFor(() =>
+                expect(router.state.location.pathname).toBe('/c/freitagsrunde/tichu/new'),
+            );
+            expect(await screen.findByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.getAllByRole('button', { name: 'Spieler wählen' })).toHaveLength(2);
+        });
+
+        it('keeps the seats when the score step is reopened after a reload', async () => {
+            const first = renderApp('/c/freitagsrunde/tichu/new');
+            await seatFullLineUp();
+            await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
+            first.unmount();
+
+            const { router } = renderApp('/c/freitagsrunde/tichu/new/score');
+
+            expect(await screen.findByText(HEADER)).toBeInTheDocument();
+            expect(router.state.location.pathname).toBe('/c/freitagsrunde/tichu/new/score');
+        });
+
+        it('saves the seated line-up and the grid values, goes Home and shows the saved toast', async () => {
+            games.record.mockResolvedValue(savedGame);
+            const { router } = renderApp('/c/freitagsrunde/tichu/new');
             await enterFullGame();
 
             await userEvent.click(screen.getByRole('button', { name: 'Spiel speichern' }));
 
-            await waitFor(() => expect(games.record).toHaveBeenCalledTimes(1));
+            expect(await screen.findByText('Spiel gespeichert')).toBeInTheDocument();
+            expect(games.record).toHaveBeenCalledTimes(1);
             expect(games.record).toHaveBeenCalledWith('freitagsrunde', {
                 beschiss: false,
                 teams: [
@@ -569,50 +632,25 @@ describe('mittag new game flows', () => {
                     },
                 ],
             });
+            expect(router.state.location.pathname).toBe('/c/freitagsrunde');
+            expect(await screen.findByRole('link', { name: 'Neues Spiel' })).toBeInTheDocument();
         });
 
-        it('shows a saved notice with both team scores from the response', async () => {
+        it('opens a New Game with empty seats after a save', async () => {
             games.record.mockResolvedValue(savedGame);
             renderApp('/c/freitagsrunde/tichu/new');
             await enterFullGame();
-
             await userEvent.click(screen.getByRole('button', { name: 'Spiel speichern' }));
+            await screen.findByText('Spiel gespeichert');
 
-            expect(await screen.findByRole('status')).toHaveTextContent(
-                'Spiel gespeichert: Anna Berg & Tom 150 · Bernd Koch & Gerd −50',
+            await userEvent.click(await screen.findByRole('link', { name: 'Neues Spiel' }));
+
+            expect(await screen.findAllByRole('button', { name: 'Spieler wählen' })).toHaveLength(
+                4,
             );
         });
 
-        it('takes the saved notice away once the grid of the next entry changes', async () => {
-            games.record.mockResolvedValue(savedGame);
-            renderApp('/c/freitagsrunde/tichu/new');
-            await enterFullGame();
-            await userEvent.click(screen.getByRole('button', { name: 'Spiel speichern' }));
-            await screen.findByRole('status');
-
-            await userEvent.click(
-                screen.getByRole('button', { name: 'Nächste Platzierung setzen – Anna Berg' }),
-            );
-
-            expect(screen.queryByRole('status')).not.toBeInTheDocument();
-        });
-
-        it('takes the saved notice away once a seat of the next entry changes', async () => {
-            games.record.mockResolvedValue(savedGame);
-            renderApp('/c/freitagsrunde/tichu/new');
-            await enterFullGame();
-            await userEvent.click(screen.getByRole('button', { name: 'Spiel speichern' }));
-            await screen.findByRole('status');
-
-            await userEvent.click(screen.getByRole('button', { name: 'Anna Berg' }));
-            const dialog = await screen.findByRole('dialog');
-            await userEvent.click(within(dialog).getByRole('button', { name: 'Carla Ruiz' }));
-            await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-
-            expect(screen.queryByRole('status')).not.toBeInTheDocument();
-        });
-
-        it('shows a refused line-up in the alert above Save', async () => {
+        it('shows a refused line-up in the alert on the score step', async () => {
             games.record.mockRejectedValue(
                 new ApiError({
                     code: 'INVALID_LINE_UP',
@@ -629,6 +667,7 @@ describe('mittag new game flows', () => {
             expect(await screen.findByRole('alert')).toHaveTextContent(
                 'Diese Aufstellung geht nicht: Sitzt jemand doppelt oder heißt ein Gast wie ein Spieler?',
             );
+            expect(screen.getByRole('button', { name: 'Spiel speichern' })).toBeInTheDocument();
         });
 
         it('shows a rejected finish position at the grid, not in the alert above Save', async () => {
@@ -654,19 +693,78 @@ describe('mittag new game flows', () => {
             ).toBeTruthy();
         });
 
-        it('keeps the seats and clears the grid after a save', async () => {
-            games.record.mockResolvedValue(savedGame);
-            renderApp('/c/freitagsrunde/tichu/new');
-            await enterFullGame();
+        it('keeps the grid values of a half-filled Game through a reload', async () => {
+            const first = renderApp('/c/freitagsrunde/tichu/new');
+            await seatFullLineUp();
+            await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
+            await userEvent.click(
+                screen.getByRole('button', { name: 'Nächste Platzierung setzen – Anna Berg' }),
+            );
+            await userEvent.click(
+                screen.getByRole('button', { name: 'Tichu-Ansage – Tom: keine' }),
+            );
+            first.unmount();
 
-            await userEvent.click(screen.getByRole('button', { name: 'Spiel speichern' }));
-            await screen.findByRole('status');
+            renderApp('/c/freitagsrunde/tichu/new/score');
 
-            expect(screen.getByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
-            expect(screen.getByRole('button', { name: 'Bernd Koch' })).toBeInTheDocument();
             expect(
-                screen.getAllByRole('button', { name: /^Nächste Platzierung setzen – / }),
-            ).toHaveLength(4);
+                await screen.findByRole('button', {
+                    name: 'Platzierung zurücksetzen – Anna Berg: 1.',
+                }),
+            ).toBeInTheDocument();
+            expect(
+                screen.getByRole('button', { name: 'Tichu-Ansage – Tom: Tichu' }),
+            ).toBeInTheDocument();
+        });
+
+        it('keeps the grid values when Back and Continue return to the score step', async () => {
+            renderApp('/c/freitagsrunde/tichu/new');
+            await seatFullLineUp();
+            await userEvent.click(screen.getByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
+            await userEvent.click(
+                screen.getByRole('button', { name: 'Nächste Platzierung setzen – Anna Berg' }),
+            );
+
+            await userEvent.click(screen.getByRole('link', { name: 'Zurück zur Aufstellung' }));
+            await userEvent.click(await screen.findByRole('button', { name: 'Weiter' }));
+            await screen.findByText(HEADER);
+
+            expect(
+                screen.getByRole('button', {
+                    name: 'Platzierung zurücksetzen – Anna Berg: 1.',
+                }),
+            ).toBeInTheDocument();
+        });
+
+        it('leaves the seat of a Player no longer in the Circle empty and keeps the other seats', async () => {
+            window.localStorage.setItem(
+                tichuDraftKey('freitagsrunde'),
+                JSON.stringify({
+                    seats: [
+                        { kind: 'player', playerId: 'p-gone' },
+                        { kind: 'player', playerId: 'p-2' },
+                        { kind: 'guest', name: 'Tom' },
+                        { kind: 'player', playerId: 'p-3' },
+                    ],
+                    values: {
+                        positions: [null, null, null, null],
+                        calls: ['NONE', 'NONE', 'NONE', 'NONE'],
+                        bombs: [0, 0, 0, 0],
+                        baseScoreTeam0: 50,
+                        beschiss: false,
+                    },
+                }),
+            );
+
+            renderApp('/c/freitagsrunde/tichu/new');
+
+            expect(await screen.findByRole('button', { name: 'Bernd Koch' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Tom/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Carla Ruiz' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Spieler wählen' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Weiter' })).toBeDisabled();
         });
     });
 });

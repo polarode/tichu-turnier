@@ -1,4 +1,5 @@
 import { Link } from '@tanstack/react-router';
+import { Toaster } from '@tichu/ui/sonner.tsx';
 import type { ReactNode } from 'react';
 
 import { AccountMenu } from '@/features/auth/components/account-menu.component.tsx';
@@ -6,10 +7,12 @@ import { CircleMenu } from '@/features/circles/components/circle-menu.component.
 import { LanguageSwitcher } from '@/shared/i18n/language-switcher.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { ThemeSwitcher } from '@/shared/theme/theme-switcher.component.tsx';
+import { useTheme } from '@/shared/theme/theme.context.tsx';
 
 /** The persistent frame every screen renders into: title, theme and language switch. */
 export function AppShell({ children }: { children: ReactNode }) {
     const { t } = useI18n();
+    const { resolved } = useTheme();
 
     return (
         <div className="flex min-h-screen flex-col">
@@ -34,6 +37,8 @@ export function AppShell({ children }: { children: ReactNode }) {
             <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-6 sm:px-6 sm:py-8">
                 {children}
             </main>
+
+            <Toaster theme={resolved} containerAriaLabel={t('common.notifications')} />
         </div>
     );
 }

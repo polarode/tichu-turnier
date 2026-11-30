@@ -48,6 +48,7 @@ export const en = {
     'validation.password.required': 'Password is required.',
 
     'common.loading': 'Loading…',
+    'common.notifications': 'Notifications',
 
     'circles.title': 'Circles',
     'circles.empty': 'No Circles yet.',
@@ -84,9 +85,10 @@ export const en = {
     'tichu.newGame.title': 'New Game',
     'tichu.newGame.team': 'Team {n}',
     'tichu.newGame.teamNames': '{first} & {second}',
-    'tichu.newGame.saved': 'Game saved: {team1} {score1} · {team2} {score2}',
+    'tichu.newGame.saved': 'Game saved',
+    'tichu.newGame.continue': 'Continue',
+    'tichu.newGame.back': 'Back to line-up',
     'tichu.newGame.emptySeat': 'Pick a player',
-    'tichu.newGame.gridEmptySeat': 'Empty seat',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Save game',
     'games.tichu.name': 'Tichu',

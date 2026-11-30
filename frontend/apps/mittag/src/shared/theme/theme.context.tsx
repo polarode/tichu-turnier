@@ -14,12 +14,15 @@ import {
     DEFAULT_THEME_PREFERENCE,
     readStoredTheme,
     resolveTheme,
+    type ResolvedTheme,
     storeTheme,
     type ThemePreference,
 } from '@/shared/theme/theme.ts';
 
 export interface Theme {
     preference: ThemePreference;
+    /** The theme applied to the page: the preference, with `system` resolved against the OS. */
+    resolved: ResolvedTheme;
     setPreference: (preference: ThemePreference) => void;
 }
 
@@ -60,8 +63,8 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     }, []);
 
     const value = useMemo<Theme>(
-        () => ({ preference, setPreference }),
-        [preference, setPreference],
+        () => ({ preference, resolved, setPreference }),
+        [preference, resolved, setPreference],
     );
 
     return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>;

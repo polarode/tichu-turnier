@@ -15,6 +15,7 @@ import { Route as CirclesNewRouteImport } from './routes/circles.new'
 import { Route as CSlugIndexRouteImport } from './routes/c.$slug.index'
 import { Route as CSlugSettingsRouteImport } from './routes/c.$slug.settings'
 import { Route as CSlugTichuNewRouteImport } from './routes/c.$slug.tichu.new'
+import { Route as CSlugTichuNewScoreRouteImport } from './routes/c.$slug.tichu_.new.score'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -46,6 +47,11 @@ const CSlugTichuNewRoute = CSlugTichuNewRouteImport.update({
   path: '/c/$slug/tichu/new',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CSlugTichuNewScoreRoute = CSlugTichuNewScoreRouteImport.update({
+  id: '/c/$slug/tichu_/new/score',
+  path: '/c/$slug/tichu/new/score',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -54,6 +60,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug/': typeof CSlugIndexRoute
   '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
+  '/c/$slug/tichu/new/score': typeof CSlugTichuNewScoreRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -62,6 +69,7 @@ export interface FileRoutesByTo {
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug': typeof CSlugIndexRoute
   '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
+  '/c/$slug/tichu/new/score': typeof CSlugTichuNewScoreRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -71,6 +79,7 @@ export interface FileRoutesById {
   '/c/$slug/settings': typeof CSlugSettingsRoute
   '/c/$slug/': typeof CSlugIndexRoute
   '/c/$slug/tichu/new': typeof CSlugTichuNewRoute
+  '/c/$slug/tichu_/new/score': typeof CSlugTichuNewScoreRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/c/$slug/settings'
     | '/c/$slug/'
     | '/c/$slug/tichu/new'
+    | '/c/$slug/tichu/new/score'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -89,6 +99,7 @@ export interface FileRouteTypes {
     | '/c/$slug/settings'
     | '/c/$slug'
     | '/c/$slug/tichu/new'
+    | '/c/$slug/tichu/new/score'
   id:
     | '__root__'
     | '/'
@@ -97,6 +108,7 @@ export interface FileRouteTypes {
     | '/c/$slug/settings'
     | '/c/$slug/'
     | '/c/$slug/tichu/new'
+    | '/c/$slug/tichu_/new/score'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -106,6 +118,7 @@ export interface RootRouteChildren {
   CSlugSettingsRoute: typeof CSlugSettingsRoute
   CSlugIndexRoute: typeof CSlugIndexRoute
   CSlugTichuNewRoute: typeof CSlugTichuNewRoute
+  CSlugTichuNewScoreRoute: typeof CSlugTichuNewScoreRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -152,6 +165,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CSlugTichuNewRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/c/$slug/tichu_/new/score': {
+      id: '/c/$slug/tichu_/new/score'
+      path: '/c/$slug/tichu/new/score'
+      fullPath: '/c/$slug/tichu/new/score'
+      preLoaderRoute: typeof CSlugTichuNewScoreRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -162,6 +182,7 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugSettingsRoute: CSlugSettingsRoute,
   CSlugIndexRoute: CSlugIndexRoute,
   CSlugTichuNewRoute: CSlugTichuNewRoute,
+  CSlugTichuNewScoreRoute: CSlugTichuNewScoreRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

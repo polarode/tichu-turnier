@@ -4,13 +4,17 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
 import { CirclesRepository } from '@/circles-api/circles.repository.ts';
+import { PlaysRepository } from '@/plays-api/plays.repository.ts';
 import { PlayersRepository } from '@/players-api/players.repository.ts';
 import { TichuGamesRepository } from '@/tichu-games-api/tichu-games.repository.ts';
 import type { TichuGame } from '@/domain/tichu-game.domain.ts';
+import type { LatestPlay } from '@/domain/play.domain.ts';
 import { toast } from '@tichu/ui/sonner.tsx';
 import { ApiError } from '@/shared/api/api-error.ts';
-import { tichuDraftKey } from '@/features/games/tichu/tichu-draft.ts';
+import { tichuDraftKey, writeTichuSeats } from '@/features/games/tichu/tichu-draft.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
+import { latestPlayQueryKey } from '@/shared/constants/query-keys.ts';
+import type { QueryClient } from '@tanstack/react-query';
 
 vi.mock('@/auth-api/auth.repository.ts', () => ({
     AuthRepository: {
@@ -39,6 +43,12 @@ vi.mock('@/players-api/players.repository.ts', () => ({
     },
 }));
 
+vi.mock('@/plays-api/plays.repository.ts', () => ({
+    PlaysRepository: {
+        latest: vi.fn(),
+    },
+}));
+
 vi.mock('@/tichu-games-api/tichu-games.repository.ts', () => ({
     TichuGamesRepository: {
         record: vi.fn(),
@@ -49,6 +59,7 @@ const auth = vi.mocked(AuthRepository);
 const circles = vi.mocked(CirclesRepository);
 const players = vi.mocked(PlayersRepository);
 const games = vi.mocked(TichuGamesRepository);
+const plays = vi.mocked(PlaysRepository);
 
 const noSession = () =>
     new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
@@ -66,6 +77,7 @@ describe('mittag new game flows', () => {
         vi.resetAllMocks();
         auth.session.mockRejectedValue(noSession());
         players.list.mockResolvedValue([]);
+        plays.latest.mockResolvedValue(null);
     });
 
     describe('Circle home and New Game screen', () => {
@@ -765,6 +777,159 @@ describe('mittag new game flows', () => {
             expect(screen.getByRole('button', { name: 'Carla Ruiz' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Spieler wählen' })).toBeInTheDocument();
             expect(screen.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+        });
+    });
+
+    describe('Rematch', () => {
+        const anna = { id: 'p-1', name: 'Anna Berg' };
+        const bernd = { id: 'p-2', name: 'Bernd Koch' };
+        const carla = { id: 'p-3', name: 'Carla Ruiz' };
+
+        /** The fixed clock of the tests: the latest Play started 30 minutes before it. */
+        const NOW = new Date('2026-11-30T20:00:00Z');
+
+        /** The latest Tichu Play of the Circle: Anna, Tom (Guest), Bernd, Gerd (Guest) in seat order. */
+        const latestPlay: LatestPlay = {
+            playId: 'play-9',
+            startedAt: new Date('2026-11-30T19:30:00Z'),
+            participants: [
+                { seat: 0, participant: { kind: 'player', playerId: 'p-1', name: 'Anna Berg' } },
+                { seat: 1, participant: { kind: 'guest', name: 'Tom' } },
+                { seat: 2, participant: { kind: 'player', playerId: 'p-2', name: 'Bernd Koch' } },
+                { seat: 3, participant: { kind: 'guest', name: 'Gerd' } },
+            ],
+        };
+
+        beforeEach(() => {
+            vi.useFakeTimers({ toFake: ['Date'] });
+            vi.setSystemTime(NOW);
+            toast.dismiss();
+            circles.get.mockResolvedValue(shared);
+            players.list.mockResolvedValue([anna, bernd, carla]);
+        });
+
+        afterEach(() => {
+            vi.useRealTimers();
+        });
+
+        /** Waits until the latest-Play query has answered, so a missing button is not just a slow one. */
+        async function latestPlayAnswered(queryClient: QueryClient) {
+            await waitFor(() =>
+                expect(
+                    queryClient.getQueryState(latestPlayQueryKey('freitagsrunde', 'TICHU'))?.status,
+                ).toBe('success'),
+            );
+        }
+
+        it('seats the latest Play line-up in one tap, and the button then disappears with Continue enabled', async () => {
+            plays.latest.mockResolvedValue(latestPlay);
+            renderApp('/c/freitagsrunde/tichu/new');
+
+            await userEvent.click(await screen.findByRole('button', { name: 'Revanche' }));
+
+            expect(plays.latest).toHaveBeenCalledWith('freitagsrunde', 'TICHU');
+            expect(screen.getByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Tom/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Bernd Koch' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Gerd/ })).toBeInTheDocument();
+            expect(
+                screen.queryByRole('button', { name: 'Spieler wählen' }),
+            ).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Revanche' })).not.toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Weiter' })).toBeEnabled();
+        });
+
+        it('offers no Rematch for a latest Play started 2 hours 1 minute ago', async () => {
+            plays.latest.mockResolvedValue({
+                ...latestPlay,
+                startedAt: new Date('2026-11-30T17:59:00Z'),
+            });
+            const { queryClient } = renderApp('/c/freitagsrunde/tichu/new');
+
+            await screen.findAllByRole('button', { name: 'Spieler wählen' });
+            await latestPlayAnswered(queryClient);
+            expect(screen.queryByRole('button', { name: 'Revanche' })).not.toBeInTheDocument();
+        });
+
+        it('offers no Rematch when the Circle has no Tichu Play yet', async () => {
+            const { queryClient } = renderApp('/c/freitagsrunde/tichu/new');
+
+            await screen.findAllByRole('button', { name: 'Spieler wählen' });
+            await latestPlayAnswered(queryClient);
+            expect(screen.queryByRole('button', { name: 'Revanche' })).not.toBeInTheDocument();
+        });
+
+        it('shows a restored draft as it is and overwrites it only on the tap', async () => {
+            writeTichuSeats('freitagsrunde', [
+                { kind: 'player', playerId: 'p-3' },
+                null,
+                null,
+                null,
+            ]);
+            plays.latest.mockResolvedValue(latestPlay);
+            const { queryClient } = renderApp('/c/freitagsrunde/tichu/new');
+
+            expect(await screen.findByRole('button', { name: 'Carla Ruiz' })).toBeInTheDocument();
+            await latestPlayAnswered(queryClient);
+            expect(screen.getByRole('button', { name: 'Revanche' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Anna Berg' })).not.toBeInTheDocument();
+
+            await userEvent.click(screen.getByRole('button', { name: 'Revanche' }));
+
+            expect(screen.getByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Carla Ruiz' })).not.toBeInTheDocument();
+        });
+
+        it('offers no Rematch when the seats already hold the latest Play line-up', async () => {
+            writeTichuSeats('freitagsrunde', [
+                { kind: 'player', playerId: 'p-1' },
+                { kind: 'guest', name: 'Tom' },
+                { kind: 'player', playerId: 'p-2' },
+                { kind: 'guest', name: 'Gerd' },
+            ]);
+            plays.latest.mockResolvedValue(latestPlay);
+            const { queryClient } = renderApp('/c/freitagsrunde/tichu/new');
+
+            expect(await screen.findByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            await latestPlayAnswered(queryClient);
+            expect(screen.queryByRole('button', { name: 'Revanche' })).not.toBeInTheDocument();
+        });
+
+        it('leaves the seat of a Player no longer in the Circle empty, so Continue stays disabled', async () => {
+            plays.latest.mockResolvedValue({
+                ...latestPlay,
+                participants: [
+                    latestPlay.participants[0]!,
+                    latestPlay.participants[1]!,
+                    {
+                        seat: 2,
+                        participant: { kind: 'player', playerId: 'p-9', name: 'Dora Alt' },
+                    },
+                    latestPlay.participants[3]!,
+                ],
+            });
+            renderApp('/c/freitagsrunde/tichu/new');
+
+            await userEvent.click(await screen.findByRole('button', { name: 'Revanche' }));
+
+            expect(screen.getByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.getAllByRole('button', { name: 'Spieler wählen' })).toHaveLength(1);
+            expect(screen.getByRole('button', { name: 'Weiter' })).toBeDisabled();
+        });
+
+        it('keeps the Rematch seats after a reload', async () => {
+            plays.latest.mockResolvedValue(latestPlay);
+            const first = renderApp('/c/freitagsrunde/tichu/new');
+            await userEvent.click(await screen.findByRole('button', { name: 'Revanche' }));
+            first.unmount();
+
+            renderApp('/c/freitagsrunde/tichu/new');
+
+            expect(await screen.findByRole('button', { name: 'Anna Berg' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Tom/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Bernd Koch' })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: /^Gerd/ })).toBeInTheDocument();
+            expect(screen.getByRole('button', { name: 'Weiter' })).toBeEnabled();
         });
     });
 });

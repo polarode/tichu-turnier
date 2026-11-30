@@ -2,6 +2,7 @@ package mittag.core.infra.persistence
 
 import mittag.core.domain.CircleId
 import mittag.core.domain.Player
+import mittag.core.domain.PlayerId
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.playerNameKey
 import mittag.core.vocabulary.PlayerNameTakenException
@@ -30,6 +31,9 @@ class JpaPlayerRepository(
 
     override fun findByCircle(circleId: CircleId): List<Player> =
         springData.findByCircleId(circleId.value).map { it.toDomain() }
+
+    override fun findByIds(ids: Collection<PlayerId>): List<Player> =
+        springData.findAllById(ids.map { it.value }).map { it.toDomain() }
 
     /**
      * Hibernate reads the violated constraint's name out of the driver's server error (its PostgreSQL dialect parses

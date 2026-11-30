@@ -89,6 +89,7 @@ export const en = {
     'tichu.newGame.continue': 'Continue',
     'tichu.newGame.back': 'Back to line-up',
     'tichu.newGame.emptySeat': 'Pick a player',
+    'tichu.newGame.rematch': 'Rematch',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Save game',
     'games.tichu.name': 'Tichu',

@@ -2,10 +2,12 @@ package mittag.tichu.application.usecase
 
 import mittag.core.application.usecase.CircleAccessPolicy
 import mittag.core.domain.CircleRepository
+import mittag.core.domain.GameType
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 import mittag.tichu.application.api.RecordTichuGame
+import mittag.tichu.domain.TICHU_GAME_TYPE
 import mittag.tichu.domain.TichuGameRepository
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -17,6 +19,10 @@ import java.time.Clock
  */
 @Configuration
 class TichuUseCaseConfiguration {
+
+    /** Registers Tichu's Game Type with core, which resolves a request's `gameType` against the registered ones. */
+    @Bean
+    fun tichuGameType(): GameType = GameType(TICHU_GAME_TYPE)
 
     @Bean
     fun recordTichuGame(

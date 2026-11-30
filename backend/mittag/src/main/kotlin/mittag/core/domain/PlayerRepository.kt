@@ -10,4 +10,7 @@ interface PlayerRepository {
 
     /** The Players with a Circle Membership in [circleId], in no particular order; the use case sorts. */
     fun findByCircle(circleId: CircleId): List<Player>
+
+    /** The Players with these ids, in no particular order; an id with no Player is simply absent. */
+    fun findByIds(ids: Collection<PlayerId>): List<Player>
 }

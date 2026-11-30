@@ -6,6 +6,7 @@ import mittag.core.application.api.AuthenticateCircleSession
 import mittag.core.application.api.AuthenticateSession
 import mittag.core.application.api.BootstrapOwner
 import mittag.core.application.api.CreateCircle
+import mittag.core.application.api.GetLatestPlay
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
@@ -21,8 +22,10 @@ import mittag.core.domain.CircleAdminRepository
 import mittag.core.domain.CircleMembershipRepository
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSessionRepository
+import mittag.core.domain.GameType
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
+import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.SessionTokens
 import org.springframework.beans.factory.annotation.Value
@@ -159,6 +162,19 @@ class UseCaseConfiguration(
         circleAccessPolicy: CircleAccessPolicy,
         players: PlayerRepository,
     ): ListPlayers = ListPlayersCommand(circles, circleAccessPolicy, players)
+
+    /** The registry of the Game Types the games contribute as beans; an app with no game registers none. */
+    @Bean
+    fun gameTypes(registered: List<GameType>): GameTypes = GameTypes(registered)
+
+    @Bean
+    fun getLatestPlay(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        gameTypes: GameTypes,
+        plays: PlayRepository,
+        players: PlayerRepository,
+    ): GetLatestPlay = GetLatestPlayCommand(circles, circleAccessPolicy, gameTypes, plays, players)
 
     @Bean
     fun addPlayer(

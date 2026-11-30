@@ -1,6 +1,9 @@
 package mittag.core.infra.persistence
 
+import mittag.core.domain.CircleId
 import mittag.core.domain.Play
+import mittag.core.domain.PlayId
+import mittag.core.domain.PlayParticipant
 import jakarta.persistence.Entity
 import jakarta.persistence.Id
 import jakarta.persistence.Table
@@ -19,6 +22,14 @@ class PlayEntity(
     val gameType: String,
     val startedAt: Instant,
 ) {
+    fun toDomain(participants: List<PlayParticipant>): Play = Play(
+        id = PlayId(id),
+        circleId = CircleId(circleId),
+        gameType = gameType,
+        startedAt = startedAt,
+        participants = participants,
+    )
+
     companion object {
         fun from(play: Play): PlayEntity = PlayEntity(
             id = play.id.value,

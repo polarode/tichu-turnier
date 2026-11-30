@@ -38,6 +38,7 @@ import tichu.rules.TichuCall
 import tichu.rules.TichuRuleViolation
 import tichu.rules.score
 import java.time.Clock
+import java.time.temporal.ChronoUnit
 
 /**
  * Records a Standalone Tichu Game: checks the Circle and the actor's access, then the shape of the input, then
@@ -76,7 +77,8 @@ class RecordTichuGameCommand(
         }
         val gameScores = listOf(score.first, score.second).map { it.gameScore }
 
-        val startedAt = clock.instant()
+        // Postgres stores microseconds; truncating here keeps the answer's startedAt equal to the stored one.
+        val startedAt = clock.instant().truncatedTo(ChronoUnit.MICROS)
         val play = plays.save(Play(PlayId(idGenerator.newId()), circle.id, TICHU_GAME_TYPE, startedAt, participants))
         games.save(TichuGame(playId = play.id, beschiss = command.beschiss, teams = tichuTeams))
 

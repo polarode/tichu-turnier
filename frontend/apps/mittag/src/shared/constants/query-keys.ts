@@ -3,6 +3,7 @@ export const QueryKeys = {
     SESSION: 'session',
     CIRCLES: 'circles',
     PLAYERS: 'players',
+    PLAYS: 'plays',
 } as const;
 
 /** Key for the current account session. */
@@ -16,3 +17,10 @@ export const circleQueryKey = (slug: string) => [QueryKeys.CIRCLES, slug] as con
 
 /** Key for one Circle's Players, by slug. Adding a Player updates this key in place. */
 export const playersQueryKey = (slug: string) => [QueryKeys.PLAYERS, slug] as const;
+
+/** Key prefix for one Circle's Plays, by slug. Every Play key starts with it, so invalidating it covers all Game Types. */
+export const playsQueryKey = (slug: string) => [QueryKeys.PLAYS, slug] as const;
+
+/** Key for the latest Play of one Game Type in a Circle. */
+export const latestPlayQueryKey = (slug: string, gameType: string) =>
+    [...playsQueryKey(slug), 'latest', gameType] as const;

@@ -4,4 +4,7 @@ package mittag.core.domain
 interface PlayRepository {
 
     fun save(play: Play): Play
+
+    /** The latest Play of [gameType] in [circleId] by [Play.startedAt], participants included; null when there is none. */
+    fun findLatest(circleId: CircleId, gameType: GameType): Play?
 }

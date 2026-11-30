@@ -2,6 +2,7 @@ package mittag.core.infra.persistence
 
 import mittag.core.domain.GuestParticipant
 import mittag.core.domain.PlayId
+import mittag.core.domain.PlayerId
 import mittag.core.domain.PlayParticipant
 import mittag.core.domain.PlayerParticipant
 import jakarta.persistence.Entity
@@ -32,6 +33,13 @@ class PlayParticipantEntity(
     val playerId: String?,
     val guestName: String?,
 ) {
+    /** The seat as the domain sees it; the database check guarantees exactly one of the two is set. */
+    fun toDomain(): PlayParticipant {
+        val player = playerId
+        if (player != null) return PlayerParticipant(seat, PlayerId(player))
+        return GuestParticipant(seat, checkNotNull(guestName) { "Seat $seat of play $playId has neither a Player nor a Guest" })
+    }
+
     companion object {
         fun from(playId: PlayId, participant: PlayParticipant): PlayParticipantEntity = when (participant) {
             is PlayerParticipant -> PlayParticipantEntity(playId.value, participant.seat, participant.playerId.value, null)

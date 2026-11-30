@@ -87,6 +87,7 @@ export const de: Catalog = {
     'tichu.newGame.continue': 'Weiter',
     'tichu.newGame.back': 'Zurück zur Aufstellung',
     'tichu.newGame.emptySeat': 'Spieler wählen',
+    'tichu.newGame.rematch': 'Revanche',
     'tichu.play.teamsVersus': '{team1} · {team2}',
     'tichu.newGame.save': 'Spiel speichern',
     'games.tichu.name': 'Tichu',

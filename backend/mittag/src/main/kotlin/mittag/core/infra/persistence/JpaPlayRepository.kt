@@ -1,5 +1,7 @@
 package mittag.core.infra.persistence
 
+import mittag.core.domain.CircleId
+import mittag.core.domain.GameType
 import mittag.core.domain.Play
 import mittag.core.domain.PlayRepository
 
@@ -16,5 +18,11 @@ class JpaPlayRepository(
         springData.saveAndFlush(PlayEntity.from(play))
         participants.saveAll(play.participants.map { PlayParticipantEntity.from(play.id, it) })
         return play
+    }
+
+    override fun findLatest(circleId: CircleId, gameType: GameType): Play? {
+        val row = springData.findFirstByCircleIdAndGameTypeOrderByStartedAtDesc(circleId.value, gameType.key) ?: return null
+        val seats = participants.findByPlayIdOrderBySeatAsc(row.id).map { it.toDomain() }
+        return row.toDomain(seats)
     }
 }

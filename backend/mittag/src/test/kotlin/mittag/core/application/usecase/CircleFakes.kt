@@ -17,11 +17,13 @@ import mittag.core.domain.CircleMembership
 import mittag.core.domain.CircleMembershipRepository
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.CircleSession
+import mittag.core.domain.GameType
 import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
 import mittag.core.domain.Play
 import mittag.core.domain.PlayRepository
+import mittag.core.domain.PlayerId
 import mittag.core.domain.Player
 import mittag.core.domain.PlayerRepository
 import mittag.core.domain.playerNameKey
@@ -262,6 +264,9 @@ internal class InMemoryPlayerRepository(
         val ids = memberships.playerIdsIn(circleId)
         return players.values.filter { it.id.value in ids }
     }
+
+    override fun findByIds(ids: Collection<PlayerId>): List<Player> =
+        ids.mapNotNull { players[it.value] }
 }
 
 /** Keeps Plays by id, in insertion order, so a test can see exactly what a refused use case left behind. */
@@ -276,4 +281,9 @@ internal class InMemoryPlayRepository : PlayRepository {
         plays[play.id.value] = play
         return play
     }
+
+    override fun findLatest(circleId: CircleId, gameType: GameType): Play? =
+        plays.values
+            .filter { it.circleId == circleId && it.gameType == gameType.key }
+            .maxByOrNull { it.startedAt }
 }

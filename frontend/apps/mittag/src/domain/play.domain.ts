@@ -22,3 +22,16 @@ export interface Play {
     startedAt: Date;
     participants: Participant[];
 }
+
+/** One seat of a Play: the seat number (0-based, in table order) and who sat in it. */
+export interface PlaySeat {
+    seat: number;
+    participant: Participant;
+}
+
+/** The latest Play of one Game Type in a Circle, with its participants in seat order. */
+export interface LatestPlay {
+    playId: string;
+    startedAt: Date;
+    participants: PlaySeat[];
+}

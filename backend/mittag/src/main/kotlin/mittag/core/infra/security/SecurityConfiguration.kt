@@ -88,6 +88,9 @@ class SecurityConfiguration(
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/players")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // The latest Play of a Game Type in a Circle: the same two session kinds as its Players; the use case decides.
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/plays/latest")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // The Tichu Games of a Circle: the same two session kinds as its Players; the use case decides the Circle.
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/games")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)

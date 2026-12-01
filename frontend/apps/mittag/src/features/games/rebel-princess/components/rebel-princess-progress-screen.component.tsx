@@ -1,4 +1,7 @@
 import { Badge, type BadgeProps } from '@tichu/ui/badge.tsx';
+import { buttonVariants } from '@tichu/ui/button.tsx';
+import { cn } from '@tichu/ui/lib/utils.ts';
+import { Link } from '@tanstack/react-router';
 
 import type {
     RebelPrincessPlay,
@@ -41,7 +44,7 @@ function RebelPrincessProgressStep({ slug, playId }: { slug: string; playId: str
         );
     }
 
-    return <PlayView play={play.data} />;
+    return <PlayView slug={slug} play={play.data} />;
 }
 
 /** The standings' rows: ranked participants first, lowest average first; unranked ones follow in seat order. */
@@ -59,7 +62,7 @@ function standingRows(play: RebelPrincessPlay) {
     });
 }
 
-function PlayView({ play }: { play: RebelPrincessPlay }) {
+function PlayView({ slug, play }: { slug: string; play: RebelPrincessPlay }) {
     const { t, locale } = useI18n();
     const nameOfSeat = (seat: number) =>
         play.participants.find((entry) => entry.seat === seat)?.participant.name ?? '';
@@ -79,6 +82,15 @@ function PlayView({ play }: { play: RebelPrincessPlay }) {
                 <Badge variant={STATUS_BADGE[play.status]}>
                     {t(`rebelPrincess.progress.status.${play.status}`)}
                 </Badge>
+                {play.status === 'RUNNING' ? (
+                    <Link
+                        to="/c/$slug/rebel-princess/$playId/round"
+                        params={{ slug, playId: play.playId }}
+                        className={cn(buttonVariants({ size: 'touch' }), 'w-fit')}
+                    >
+                        {t('rebelPrincess.progress.nextRound')}
+                    </Link>
+                ) : null}
             </header>
 
             <ol aria-label={t('rebelPrincess.progress.standings')} className="flex flex-col gap-2">

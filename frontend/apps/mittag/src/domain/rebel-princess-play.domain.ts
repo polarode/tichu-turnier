@@ -1,9 +1,10 @@
 import type { Participant, PlaySeat } from '@/domain/play.domain.ts';
 import type { Princess } from '@/vocabulary/princess.enum.ts';
+import { REBEL_PRINCESS_PLAY_STATUSES } from '@/vocabulary/rebel-princess-play-status.enum.ts';
 import type { RoundCard } from '@/vocabulary/round-card.enum.ts';
 
 /** A Rebel Princess Play's status: still running, finished, or abandoned. */
-export type RebelPrincessPlayStatus = 'RUNNING' | 'FINISHED' | 'ABANDONED';
+export type RebelPrincessPlayStatus = (typeof REBEL_PRINCESS_PLAY_STATUSES)[number];
 
 /** One seat's entry in a Round: its seat number, the Proposals it made and the Princess it played, if any. */
 export interface RebelPrincessRoundSeat {
@@ -31,14 +32,20 @@ export interface RebelPrincessStanding {
     average: number;
 }
 
+/** A seat's Proposal total in a listed Play; a card reads no average, so the lists carry none. */
+export interface RebelPrincessSeatTotal {
+    seat: number;
+    total: number;
+}
+
 /**
- * What a Rebel Princess Play shows in the Circle's lists: its status, its number of Rounds, the standings of
- * the seats that sat in a Round and the winner seats once it is finished (empty otherwise).
+ * What a Rebel Princess Play shows in the Circle's lists: its status, its number of Rounds, the total of
+ * every seat that sat in a Round and the winner seats once it is finished (empty otherwise).
  */
 export interface RebelPrincessPlayDetails {
     status: RebelPrincessPlayStatus;
     roundCount: number;
-    standings: RebelPrincessStanding[];
+    standings: RebelPrincessSeatTotal[];
     winnerSeats: number[];
 }
 

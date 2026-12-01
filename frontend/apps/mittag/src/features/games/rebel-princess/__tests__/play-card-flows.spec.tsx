@@ -93,6 +93,18 @@ const ABANDONED: ListedPlay = {
     details: { status: 'ABANDONED', roundCount: 1, standings: STANDINGS, winnerSeats: [] },
 };
 
+/** The details of a Play whose fourth seat has sat in no Round, so its total reads 0. */
+const RUNNING_DETAILS = {
+    status: 'RUNNING',
+    roundCount: 2,
+    standings: [
+        { seat: 0, total: 8, roundsPlayed: 2, average: 4 },
+        { seat: 1, total: 5, roundsPlayed: 2, average: 2.5 },
+        { seat: 2, total: 3, roundsPlayed: 2, average: 1.5 },
+    ],
+    winnerSeats: [],
+};
+
 /** A running Play whose fourth seat has sat in no Round, so its total reads 0. */
 const RUNNING: ListedPlay = {
     playId: 'play-rp-4',
@@ -100,16 +112,7 @@ const RUNNING: ListedPlay = {
     startedAt: new Date(2026, 10, 30, 20, 0),
     lastActivityAt: new Date(2026, 10, 30, 21, 40),
     participants: seated(['Dora', 'Emil', 'Fine', 'Gustav']),
-    details: {
-        status: 'RUNNING',
-        roundCount: 2,
-        standings: [
-            { seat: 0, total: 8, roundsPlayed: 2, average: 4 },
-            { seat: 1, total: 5, roundsPlayed: 2, average: 2.5 },
-            { seat: 2, total: 3, roundsPlayed: 2, average: 1.5 },
-        ],
-        winnerSeats: [],
-    },
+    details: RUNNING_DETAILS,
 };
 
 describe('Rebel Princess Play card on the Circle home', () => {
@@ -180,6 +183,19 @@ describe('Rebel Princess Play card on the Circle home', () => {
         expect(within(card).getByText('Abgebrochen')).toBeInTheDocument();
         expect(within(card).getByText('1 Runde')).toBeInTheDocument();
         for (const name of ['Anna', 'Bernd', 'Carl', 'Tom']) {
+            expect(within(card).getByText(name).closest('[data-winner]')).toBeNull();
+        }
+    });
+
+    it('keeps a running Play plain even when it carries winner seats', async () => {
+        playsApi.running.mockResolvedValue([
+            { ...RUNNING, details: { ...RUNNING_DETAILS, winnerSeats: [1] } },
+        ]);
+        playsApi.recent.mockResolvedValue([]);
+        renderApp('/c/freitagsrunde');
+
+        const card = await screen.findByRole('link', { name: /Rebel Princess/ });
+        for (const name of ['Dora', 'Emil', 'Fine', 'Gustav']) {
             expect(within(card).getByText(name).closest('[data-winner]')).toBeNull();
         }
     });

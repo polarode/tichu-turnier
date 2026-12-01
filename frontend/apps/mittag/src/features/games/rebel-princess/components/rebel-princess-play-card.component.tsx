@@ -78,9 +78,9 @@ export function RebelPrincessPlayCard({ play, slug }: { play: ListedPlay; slug: 
     );
 }
 
-/** A seat won only once the Play is finished: the backend sends no winner seats before that. */
+/** A seat wins only in a finished Play, whatever winner seats a Play carries otherwise. */
 function isWinner(details: RebelPrincessPlayDetails, seat: number): boolean {
-    return details.winnerSeats.includes(seat);
+    return details.status === 'FINISHED' && details.winnerSeats.includes(seat);
 }
 
 /** What the seat's Proposals add up to; a seat that sat in no Round counts as 0, so the line-up stays whole. */

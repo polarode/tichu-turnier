@@ -2,10 +2,8 @@ import { z } from 'zod';
 
 import { seatDtoSchema } from '@/plays-api/dtos/play.dto.ts';
 import { PRINCESSES, type Princess } from '@/vocabulary/princess.enum.ts';
+import { REBEL_PRINCESS_PLAY_STATUSES } from '@/vocabulary/rebel-princess-play-status.enum.ts';
 import { ROUND_CARDS, type RoundCard } from '@/vocabulary/round-card.enum.ts';
-
-/** The Play states the wire carries, as the progress and the Play lists name them. */
-export const REBEL_PRINCESS_PLAY_STATUSES = ['RUNNING', 'FINISHED', 'ABANDONED'] as const;
 
 /**
  * zod schemas describing the Rebel Princess Play wire format (`/api/circles/<slug>/rebel-princess/plays`).
@@ -24,7 +22,7 @@ const roundDtoSchema = z.object({
     seats: roundSeatDtoSchema.array(),
 });
 
-export const standingDtoSchema = z.object({
+const standingDtoSchema = z.object({
     seat: z.number().int(),
     total: z.number().int(),
     roundsPlayed: z.number().int(),

@@ -1,9 +1,9 @@
 import { Link } from '@tanstack/react-router';
 import { buttonVariants } from '@tichu/ui/button.tsx';
-import { cn } from '@tichu/ui/lib/utils.ts';
 
 import { canManageCircle } from '@/domain/circle.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
+import { CircleStartTiles } from '@/features/circles/components/circle-start-tiles.component.tsx';
 import { PinnedMatches } from '@/features/circles/components/pinned-matches.component.tsx';
 import { RecentPlaysList } from '@/features/plays/components/recent-plays.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
@@ -12,6 +12,9 @@ import { useI18n } from '@/shared/i18n/i18n.context.tsx';
  * A Circle's home. The Circle's own answer decides what the page shows: its home when the
  * caller has access (an Account or the Shared Login), its password form when it does not.
  * An unknown slug shows "Circle not found".
+ *
+ * Acting comes first: the start tiles name every Game Type, then come the Plays still running
+ * and lastly the Circle's history.
  */
 export function CircleHome({ slug }: { slug: string }) {
     const { t } = useI18n();
@@ -26,32 +29,14 @@ export function CircleHome({ slug }: { slug: string }) {
                             <Link
                                 to="/c/$slug/settings"
                                 params={{ slug: view.slug }}
-                                className="inline-flex h-11 items-center rounded-md border border-input bg-card px-4 text-sm font-medium outline-none hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring"
+                                className={buttonVariants({ variant: 'outline', size: 'touch' })}
                             >
                                 {t('circles.settings.link')}
                             </Link>
                         ) : null}
                     </div>
+                    <CircleStartTiles slug={view.slug} />
                     <PinnedMatches slug={view.slug} />
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                        <Link
-                            to="/c/$slug/tichu/new"
-                            params={{ slug: view.slug }}
-                            className="inline-flex h-14 flex-1 items-center justify-center rounded-md bg-primary px-6 text-lg font-semibold text-primary-foreground outline-none hover:bg-primary/90 focus-visible:ring-2 focus-visible:ring-ring"
-                        >
-                            {t('circles.home.newGame')}
-                        </Link>
-                        <Link
-                            to="/c/$slug/tichu/match/new"
-                            params={{ slug: view.slug }}
-                            className={cn(
-                                buttonVariants({ variant: 'outline' }),
-                                'h-14 flex-1 px-6 text-lg font-semibold',
-                            )}
-                        >
-                            {t('circles.home.newMatch')}
-                        </Link>
-                    </div>
                     <RecentPlaysList slug={view.slug} />
                 </section>
             )}

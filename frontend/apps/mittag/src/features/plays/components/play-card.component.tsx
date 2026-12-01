@@ -9,6 +9,9 @@ import { useI18n } from '@/shared/i18n/i18n.context.tsx';
  * on the left, an optional title and the time of day and, on the right, the status chips followed
  * by the Game Type's name as the rightmost chip (omitted when no `gameName` is given); then the
  * card's own rows. `at` is the time shown: a Play's last activity, or a Game's recording.
+ *
+ * Every card keeps one height, so a list mixing Game Types stays even: the floor fits the common
+ * three-row shape (a Tichu Game's scores and names), and a card carrying less grows to it.
  */
 export function PlayCardFrame({
     at,
@@ -26,7 +29,7 @@ export function PlayCardFrame({
 }) {
     const { locale } = useI18n();
     return (
-        <article className="rounded-md border border-border bg-card px-3 py-2 text-xs tabular-nums text-card-foreground sm:text-sm">
+        <article className="flex min-h-26 flex-col rounded-md border border-border bg-card px-3 py-2 text-xs tabular-nums text-card-foreground sm:text-sm">
             <header className="flex items-center justify-between gap-2 text-muted-foreground">
                 <span className="flex min-w-0 items-center gap-2">
                     {title !== undefined ? (

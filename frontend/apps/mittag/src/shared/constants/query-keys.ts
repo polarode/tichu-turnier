@@ -31,6 +31,10 @@ export const runningPlaysQueryKey = (slug: string) => [...playsQueryKey(slug), '
 export const tichuMatchQueryKey = (slug: string, playId: string) =>
     [...playsQueryKey(slug), 'tichu-match', playId] as const;
 
+/** Key for one Rebel Princess Play of a Circle. Under the Circle's Plays, so invalidating the Plays refreshes it too. */
+export const rebelPrincessPlayQueryKey = (slug: string, playId: string) =>
+    [...playsQueryKey(slug), 'rebel-princess', playId] as const;
+
 /** Key for the latest Play of one Game Type in a Circle. */
 export const latestPlayQueryKey = (slug: string, gameType: string) =>
     [...playsQueryKey(slug), 'latest', gameType] as const;

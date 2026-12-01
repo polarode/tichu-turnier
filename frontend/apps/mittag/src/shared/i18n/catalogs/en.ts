@@ -32,6 +32,8 @@ export const en = {
     'error.gameInvalid': 'These scores break a Tichu rule.',
     'error.matchState':
         'This Match can no longer be changed this way. Reload to see its current state.',
+    'error.playState': 'This Play has already ended or is in a different state. Reload to see it.',
+    'error.roundInvalid': "These Proposals don't add up for this Round Card.",
 
     'login.title': 'Sign in',
     'login.submit': 'Sign in',

@@ -19,6 +19,7 @@ export const ERROR_MESSAGE_KEYS: Record<ApiErrorCode, TranslationKey> = {
     INVALID_LINE_UP: 'error.invalidLineUp',
     GAME_INVALID: 'error.gameInvalid',
     MATCH_STATE: 'error.matchState',
+    PLAY_STATE: 'error.playState',
 };
 
 /** The catalog key for a backend error code; never returns a missing key. */

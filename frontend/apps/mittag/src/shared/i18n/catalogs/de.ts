@@ -30,6 +30,9 @@ export const de: Catalog = {
     'error.gameInvalid': 'Diese Punkte verstoßen gegen eine Tichu-Regel.',
     'error.matchState':
         'Dieses Match lässt sich so nicht mehr ändern. Lade neu, um den aktuellen Stand zu sehen.',
+    'error.playState':
+        'Diese Partie ist bereits beendet oder in einem anderen Zustand. Lade neu, um sie zu sehen.',
+    'error.roundInvalid': 'Diese Anträge passen nicht zu dieser Rundenkarte.',
 
     'login.title': 'Anmelden',
     'login.submit': 'Anmelden',

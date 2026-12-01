@@ -333,15 +333,16 @@ describe('Circle home recent Plays', () => {
         expect(screen.queryByRole('alert')).not.toBeInTheDocument();
     });
 
-    it('shows New Match disabled, with a Coming soon caption under it', async () => {
+    it('links New Match to its screen, beside New Game', async () => {
         plays.recent.mockResolvedValue([]);
         renderApp('/c/freitagsrunde');
 
-        expect(await screen.findByRole('button', { name: 'Neues Match' })).toBeDisabled();
-        expect(screen.getByText('Kommt bald')).toBeInTheDocument();
-        expect(screen.getByRole('button', { name: 'Neues Match' })).toHaveAccessibleDescription(
-            'Kommt bald',
+        expect(await screen.findByRole('link', { name: 'Neues Match' })).toHaveAttribute(
+            'href',
+            '/c/freitagsrunde/tichu/match/new',
         );
+        expect(screen.getByRole('link', { name: 'Neues Spiel' })).toBeInTheDocument();
+        expect(screen.queryByText('Kommt bald')).not.toBeInTheDocument();
     });
 
     describe('refresh', () => {

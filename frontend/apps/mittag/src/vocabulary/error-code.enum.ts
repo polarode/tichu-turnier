@@ -15,6 +15,7 @@ export const ERROR_CODES = [
     'PLAYER_NAME_TAKEN',
     'INVALID_LINE_UP',
     'GAME_INVALID',
+    'MATCH_STATE',
 ] as const;
 
 export type ErrorCode = (typeof ERROR_CODES)[number];

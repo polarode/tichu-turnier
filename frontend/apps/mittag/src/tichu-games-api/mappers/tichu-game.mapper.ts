@@ -48,7 +48,8 @@ export function tichuGameFromDto(dto: TichuGameDto): TichuGame {
     };
 }
 
-function teamFromDto(team: TichuGameDto['teams'][0]): TichuGameTeam {
+/** Wire team → domain team, shared with a Match's Games. */
+export function teamFromDto(team: TichuGameDto['teams'][0]): TichuGameTeam {
     return {
         baseScore: team.baseScore,
         score: team.score,

@@ -29,7 +29,8 @@ const guestSeatDtoSchema = z.object({
 
 const seatDtoSchema = z.union([playerSeatDtoSchema, guestSeatDtoSchema]);
 
-const teamDtoSchema = z.object({
+/** One team of a stored Game: its base score, the scored total and the two seats. Shared with a Match's Games. */
+export const teamDtoSchema = z.object({
     baseScore: z.number().int(),
     score: z.number().int(),
     seats: z.tuple([seatDtoSchema, seatDtoSchema]),

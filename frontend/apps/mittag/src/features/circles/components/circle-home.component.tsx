@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router';
-import { Button } from '@tichu/ui/button.tsx';
-import { useId } from 'react';
+import { buttonVariants } from '@tichu/ui/button.tsx';
+import { cn } from '@tichu/ui/lib/utils.ts';
 
 import { canManageCircle } from '@/domain/circle.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
@@ -41,33 +41,20 @@ export function CircleHome({ slug }: { slug: string }) {
                         >
                             {t('circles.home.newGame')}
                         </Link>
-                        <ComingSoonNewMatch />
+                        <Link
+                            to="/c/$slug/tichu/match/new"
+                            params={{ slug: view.slug }}
+                            className={cn(
+                                buttonVariants({ variant: 'outline' }),
+                                'h-14 flex-1 px-6 text-lg font-semibold',
+                            )}
+                        >
+                            {t('circles.home.newMatch')}
+                        </Link>
                     </div>
                     <RecentPlaysList slug={view.slug} />
                 </section>
             )}
         </CircleGate>
-    );
-}
-
-/** The disabled New Match button; its caption is linked to it for screen readers. */
-function ComingSoonNewMatch() {
-    const { t } = useI18n();
-    const captionId = useId();
-    return (
-        <div className="flex flex-1 flex-col gap-1">
-            <Button
-                type="button"
-                size="touch"
-                disabled
-                aria-describedby={captionId}
-                className="h-14 text-lg font-semibold"
-            >
-                {t('circles.home.newMatch')}
-            </Button>
-            <p id={captionId} className="text-center text-sm text-muted-foreground">
-                {t('circles.home.comingSoon')}
-            </p>
-        </div>
     );
 }

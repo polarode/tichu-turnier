@@ -42,31 +42,42 @@ export function tichuDraftKey(slug: string): string {
     return `mittag.tichu.draft.${slug}`;
 }
 
-export function readTichuDraft(slug: string): TichuDraft | null {
-    return readDraft(tichuDraftKey(slug), tichuDraftSchema);
+/** localStorage key of the line-up of a New Match, kept apart from the Standalone Game draft. */
+export function tichuNewMatchDraftKey(slug: string): string {
+    return `mittag.tichu.newMatch.${slug}`;
+}
+
+/** localStorage key of the draft of one Tichu Match, so a Match keeps its own unsaved Game. */
+export function tichuMatchDraftKey(slug: string, playId: string): string {
+    return `mittag.tichu.match.${slug}.${playId}`;
+}
+
+/** Reads the draft stored under `key` (a Circle or a Match draft key). */
+export function readTichuDraft(key: string): TichuDraft | null {
+    return readDraft(key, tichuDraftSchema);
 }
 
 /**
- * Stores the seats of the line-up, keeping the grid values already in the draft (or the
+ * Stores the seats of the line-up under `key`, keeping the grid values already in the draft (or the
  * pristine grid when there is no draft yet).
  */
-export function writeTichuSeats(slug: string, seats: DraftSeats): void {
-    const values = readTichuDraft(slug)?.values ?? emptyFormState();
-    storeDraft<TichuDraft>(tichuDraftKey(slug), { seats, values });
+export function writeTichuSeats(key: string, seats: DraftSeats): void {
+    const values = readTichuDraft(key)?.values ?? emptyFormState();
+    storeDraft<TichuDraft>(key, { seats, values });
 }
 
 /**
- * Stores the grid values, keeping the seats of the draft. Without a draft there is no line-up
- * to keep beside them, so nothing is stored.
+ * Stores the grid values under `key`, keeping the seats of the draft. Without a draft there is no
+ * line-up to keep beside them, so nothing is stored.
  */
-export function writeTichuValues(slug: string, values: GameFormValues): void {
-    const draft = readTichuDraft(slug);
+export function writeTichuValues(key: string, values: GameFormValues): void {
+    const draft = readTichuDraft(key);
     if (draft === null) return;
-    storeDraft<TichuDraft>(tichuDraftKey(slug), { seats: draft.seats, values });
+    storeDraft<TichuDraft>(key, { seats: draft.seats, values });
 }
 
-export function clearTichuDraft(slug: string): void {
-    clearDraft(tichuDraftKey(slug));
+export function clearTichuDraft(key: string): void {
+    clearDraft(key);
 }
 
 /** The draft's seats as the line-up holds them, or four empty seats without a draft. */

@@ -2,6 +2,8 @@ package mittag.tichu.infra.rest
 
 import mittag.core.domain.Actor
 import mittag.core.domain.PlayId
+import mittag.core.infra.rest.PlaySeatDto
+import mittag.core.infra.rest.toDto
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.tichu.application.api.CreateTichuMatch
 import mittag.tichu.application.api.MatchGame
@@ -27,7 +29,8 @@ data class TichuMatchSeatBody(
 
 /**
  * The progress of a Match as the Circle receives it: its target, status, winning side, per-Side totals (side 0 and
- * side 1), the tie flag, the Play's times and each Game with its teams as a Standalone Game shows them.
+ * side 1), the tie flag, the Play's times, the start [lineUp] (seats 0 to 3, in seat order, the wire shape of
+ * `/plays/latest` participants) and each Game with its teams as a Standalone Game shows them.
  */
 data class TichuMatchDto(
     val playId: String,
@@ -39,6 +42,7 @@ data class TichuMatchDto(
     val startedAt: Instant,
     val lastActivityAt: Instant,
     val finishedAt: Instant?,
+    val lineUp: List<PlaySeatDto>,
     val games: List<TichuMatchGameDto>,
 )
 
@@ -46,6 +50,7 @@ data class TichuMatchGameDto(
     val number: Int,
     val recordedAt: Instant,
     val beschiss: Boolean,
+    val doubleWin: Boolean,
     val teams: List<TichuTeamDto>,
 )
 
@@ -83,6 +88,7 @@ internal fun TichuMatchProgress.toDto() = TichuMatchDto(
     startedAt = startedAt,
     lastActivityAt = lastActivityAt,
     finishedAt = finishedAt,
+    lineUp = lineUp.map { it.toDto() },
     games = games.map { it.toDto() },
 )
 
@@ -90,6 +96,7 @@ private fun MatchGame.toDto() = TichuMatchGameDto(
     number = number,
     recordedAt = recordedAt,
     beschiss = beschiss,
+    doubleWin = doubleWin,
     teams = teams.map { it.toDto() },
 )
 

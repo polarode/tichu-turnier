@@ -862,7 +862,7 @@ describe('mittag new game flows', () => {
         });
 
         it('shows a restored draft as it is and overwrites it only on the tap', async () => {
-            writeTichuSeats('freitagsrunde', [
+            writeTichuSeats(tichuDraftKey('freitagsrunde'), [
                 { kind: 'player', playerId: 'p-3' },
                 null,
                 null,
@@ -883,7 +883,7 @@ describe('mittag new game flows', () => {
         });
 
         it('offers no Rematch when the seats already hold the latest Play line-up', async () => {
-            writeTichuSeats('freitagsrunde', [
+            writeTichuSeats(tichuDraftKey('freitagsrunde'), [
                 { kind: 'player', playerId: 'p-1' },
                 { kind: 'guest', name: 'Tom' },
                 { kind: 'player', playerId: 'p-2' },

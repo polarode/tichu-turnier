@@ -21,7 +21,8 @@ export function recentPlayFromDto(dto: RecentPlayDto): RecentPlay {
     };
 }
 
-function seatFromDto(seat: SeatDto): PlaySeat {
+/** One wire seat → domain seat: a Player by id and name, a Guest by name. */
+export function seatFromDto(seat: SeatDto): PlaySeat {
     const participant: Participant =
         seat.playerId !== null
             ? { kind: 'player', playerId: seat.playerId, name: seat.name }

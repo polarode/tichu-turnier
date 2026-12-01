@@ -57,7 +57,7 @@ internal fun PlayListItem.toDto() = PlayListItemDto(
 )
 
 /** The wire shape is flat: a Player seat fills [PlaySeatDto.playerId] and name, a Guest seat its guest name. */
-private fun PlaySeat.toDto(): PlaySeatDto = when (this) {
+internal fun PlaySeat.toDto(): PlaySeatDto = when (this) {
     is PlayerSeat -> PlaySeatDto(seat = seat, playerId = playerId.value, name = name, guestName = null)
     is GuestSeat -> PlaySeatDto(seat = seat, playerId = null, name = null, guestName = guestName)
 }

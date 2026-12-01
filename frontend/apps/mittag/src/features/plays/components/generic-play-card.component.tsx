@@ -10,7 +10,7 @@ import { PlayCardFrame } from '@/features/plays/components/play-card.component.t
 export function GenericPlayCard({ play, gameName }: { play: RecentPlay; gameName: string }) {
     const seated = [...play.participants].sort((a, b) => a.seat - b.seat);
     return (
-        <PlayCardFrame play={play} gameName={gameName}>
+        <PlayCardFrame startedAt={play.startedAt} gameName={gameName}>
             <p className="mt-1 leading-snug">
                 <ParticipantNames seats={seated} />
             </p>

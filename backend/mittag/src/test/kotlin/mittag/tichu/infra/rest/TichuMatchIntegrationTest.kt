@@ -469,4 +469,70 @@ class TichuMatchIntegrationTest(
             .andExpect(jsonPath("$.games[1].number").value(2))
             .expectTotals(120, 80)
     }
+
+    @Test
+    fun `the progress of a new match names its line-up in seat order, a Guest seat without a Player id`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val guestName = uniqueName("Sam")
+        val body = """{"target":500,"seats":[{"playerId":"${t.anna.id}"},{"playerId":"${t.ben.id}"},{"playerId":"${t.cara.id}"},{"guestName":"$guestName"}]}"""
+
+        createMatch(slug, cookie, body)
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.lineUp.length()").value(4))
+            .andExpect(jsonPath("$.lineUp[0].seat").value(0))
+            .andExpect(jsonPath("$.lineUp[0].playerId").value(t.anna.id))
+            .andExpect(jsonPath("$.lineUp[0].name").value(t.anna.name))
+            .andExpect(jsonPath("$.lineUp[0].guestName").isEmpty)
+            .andExpect(jsonPath("$.lineUp[2].playerId").value(t.cara.id))
+            .andExpect(jsonPath("$.lineUp[3].seat").value(3))
+            .andExpect(jsonPath("$.lineUp[3].playerId").isEmpty)
+            .andExpect(jsonPath("$.lineUp[3].name").isEmpty)
+            .andExpect(jsonPath("$.lineUp[3].guestName").value(guestName))
+    }
+
+    @Test
+    fun `the line-up of a match stays its first four seats after a substitute plays a later game`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+        recordMatchGame(slug, cookie, matchId, matchGame(0, t.anna, t.ben, t.cara, t.eva))
+            .andExpect(status().isCreated)
+
+        getMatch(slug, cookie, matchId)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.lineUp.length()").value(4))
+            .andExpect(jsonPath("$.lineUp[0].playerId").value(t.anna.id))
+            .andExpect(jsonPath("$.lineUp[1].playerId").value(t.ben.id))
+            .andExpect(jsonPath("$.lineUp[2].playerId").value(t.cara.id))
+            .andExpect(jsonPath("$.lineUp[3].playerId").value(t.dan.id))
+            .andExpect(jsonPath("$.lineUp[3].name").value(t.dan.name))
+    }
+
+    @Test
+    fun `a game with a double win shows doubleWin true in the match progress, a normal game false`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+        recordMatchGame(slug, cookie, matchId, matchGame(60, t.anna, t.ben, t.cara, t.dan))
+            .andExpect(status().isCreated)
+        val doubleWin = """
+            {"beschiss":false,"teams":[
+              {"baseScore":0,"seats":[
+                {"playerId":"${t.anna.id}","position":1,"call":"NONE","bombs":0},
+                {"playerId":"${t.ben.id}","position":2,"call":"NONE","bombs":0}]},
+              {"baseScore":0,"seats":[
+                {"playerId":"${t.cara.id}","call":"NONE","bombs":0},
+                {"playerId":"${t.dan.id}","call":"NONE","bombs":0}]}]}
+        """.trimIndent()
+        recordMatchGame(slug, cookie, matchId, doubleWin).andExpect(status().isCreated)
+
+        getMatch(slug, cookie, matchId)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.games[0].doubleWin").value(false))
+            .andExpect(jsonPath("$.games[1].doubleWin").value(true))
+    }
 }

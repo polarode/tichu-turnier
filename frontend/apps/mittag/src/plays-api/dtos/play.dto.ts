@@ -18,7 +18,7 @@ const guestSeatDtoSchema = z.object({
     guestName: z.string(),
 });
 
-const seatDtoSchema = z.union([playerSeatDtoSchema, guestSeatDtoSchema]);
+export const seatDtoSchema = z.union([playerSeatDtoSchema, guestSeatDtoSchema]);
 
 /** One seat on the wire: a Player seat carries the id and name, a Guest seat the name only. */
 export type SeatDto = z.infer<typeof seatDtoSchema>;

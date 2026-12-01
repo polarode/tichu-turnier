@@ -1,23 +1,26 @@
 import { Badge } from '@tichu/ui/badge.tsx';
 import type { ReactNode } from 'react';
 
-import type { RecentPlay } from '@/domain/play.domain.ts';
 import { timeOfDay } from '@/features/plays/time-of-day.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
- * The frame of every recent Play: a small card whose header holds the time of day on the left and,
- * on the right, the status chips followed by the Game Type's name as the rightmost chip; then the
- * card's own rows.
+ * The frame of every recent Play and of a Tichu Match's Game: a small card whose header holds,
+ * on the left, an optional title and the time of day and, on the right, the status chips followed
+ * by the Game Type's name as the rightmost chip (omitted when no `gameName` is given); then the
+ * card's own rows. `startedAt` is the time shown: a Play's start, or a Game's recording.
  */
 export function PlayCardFrame({
-    play,
+    startedAt,
     gameName,
+    title,
     chips,
     children,
 }: {
-    play: RecentPlay;
-    gameName: string;
+    startedAt: Date;
+    gameName?: string;
+    /** Shown before the time, such as "Game 2". */
+    title?: ReactNode;
     chips?: ReactNode;
     children: ReactNode;
 }) {
@@ -25,14 +28,19 @@ export function PlayCardFrame({
     return (
         <article className="rounded-md border border-border bg-card px-3 py-2 text-xs tabular-nums text-card-foreground sm:text-sm">
             <header className="flex items-center justify-between gap-2 text-muted-foreground">
-                <time dateTime={play.startedAt.toISOString()}>
-                    {timeOfDay(play.startedAt, locale)}
-                </time>
+                <span className="flex min-w-0 items-center gap-2">
+                    {title !== undefined ? (
+                        <span className="font-semibold text-card-foreground">{title}</span>
+                    ) : null}
+                    <time dateTime={startedAt.toISOString()}>{timeOfDay(startedAt, locale)}</time>
+                </span>
                 <span className="flex flex-wrap items-center justify-end gap-1">
                     {chips}
-                    <Badge variant="secondary" size="sm">
-                        {gameName}
-                    </Badge>
+                    {gameName !== undefined ? (
+                        <Badge variant="secondary" size="sm">
+                            {gameName}
+                        </Badge>
+                    ) : null}
                 </span>
             </header>
             {children}

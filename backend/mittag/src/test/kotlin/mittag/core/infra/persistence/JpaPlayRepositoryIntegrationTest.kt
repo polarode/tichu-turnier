@@ -14,6 +14,8 @@ import mittag.testsupport.PostgresBackedIntegrationTest
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
+import org.springframework.transaction.PlatformTransactionManager
+import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
 import java.util.UUID
 import kotlin.test.assertEquals
@@ -31,7 +33,11 @@ class JpaPlayRepositoryIntegrationTest(
     @Autowired private val participants: SpringDataPlayParticipantRepository,
     @Autowired private val springDataCircles: SpringDataCircleRepository,
     @Autowired private val springDataPlayers: SpringDataPlayerRepository,
+    @Autowired transactionManager: PlatformTransactionManager,
 ) : PostgresBackedIntegrationTest() {
+
+    /** A delete runs inside its caller's transaction in the app, as a use case's; the test gives it one. */
+    private val transaction = TransactionTemplate(transactionManager)
 
     private val plays = JpaPlayRepository(springData, participants)
     private val circles = JpaCircleRepository(springDataCircles)
@@ -57,7 +63,7 @@ class JpaPlayRepositoryIntegrationTest(
             GuestParticipant(1, "Max"),
         )
 
-        plays.delete(deleted.id)
+        transaction.executeWithoutResult { plays.delete(deleted.id) }
 
         assertNull(plays.find(deleted.id))
         assertEquals(emptyList(), participants.findByPlayIdOrderBySeatAsc(deleted.id.value))
@@ -76,7 +82,7 @@ class JpaPlayRepositoryIntegrationTest(
             GuestParticipant(0, "Zoe"),
         )
 
-        plays.delete(PlayId(UUID.randomUUID().toString()))
+        transaction.executeWithoutResult { plays.delete(PlayId(UUID.randomUUID().toString())) }
 
         assertEquals(kept, plays.find(kept.id))
     }

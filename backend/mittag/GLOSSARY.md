@@ -75,10 +75,9 @@ _Avoid_: game (a Tichu Game is one deal), mode
 
 **Play**:
 One recorded game of any Game Type in a Circle, with who took part and when. A Tichu
-Standalone Game is a Play, and so is a whole Tichu Match; a Rebel Princess Game will be
-one too. A Play exists from the moment
-it starts and may stay in progress while more is added to it (a Rebel Princess Game
-gains Rounds); each Game Type decides when its Play is finished.
+Standalone Game is a Play, and so is a whole Tichu Match and a Rebel Princess Play. A Play
+exists from the moment it starts and may stay in progress while more is added to it (a Rebel
+Princess Play gains Rounds); each Game Type decides when its Play is finished.
 _Avoid_: session, record, entry
 
 **Correction**:
@@ -129,3 +128,34 @@ _Avoid_: goal, limit, target points
 Two Players who played together in a Game, regardless of when or in which Match. Not
 created or named; it exists through the Games the pair played.
 _Avoid_: pair, partnership, side
+
+### Rebel Princess
+
+**Rebel Princess Play**:
+A Play of Game Type Rebel Princess: Rounds, usually five, until the table finishes it.
+The fewest Proposals per Round played wins; a tie goes to whoever had the most Rounds
+with zero or fewer Proposals, and is otherwise a shared win. Ends Finished, or
+Abandoned once it has Rounds.
+_Avoid_: Rebel Princess Game, game (a Tichu Game is one deal), match
+
+**Round**:
+One deal of Rebel Princess within a Rebel Princess Play, played under one Round Card and
+recording each seated player's Proposals. Who sits in may change from one Round to the
+next, and so may the number of players.
+_Avoid_: game, hand, deal
+
+**Round Card**:
+The card that gives a Round its special rule, and with it which Proposal totals the
+Round can have. Known by its name, because editions print different letters on the
+same card.
+_Avoid_: round modifier, fairy-tale card
+
+**Proposal**:
+The unit Rebel Princess counts: each Prince taken is one, the Frog five, unless the
+Round Card says otherwise. Fewer is better, and a Round can bring a negative number.
+_Avoid_: points, score, Antrag
+
+**Princess**:
+The character a player plays, with a power usable once per Round. Recording it is
+optional; once recorded it stays for the player's next Rounds until changed.
+_Avoid_: character, role

@@ -21,12 +21,16 @@ class PlayEntity(
     val circleId: String,
     val gameType: String,
     val startedAt: Instant,
+    val lastActivityAt: Instant,
+    val finishedAt: Instant?,
 ) {
     fun toDomain(participants: List<PlayParticipant>): Play = Play(
         id = PlayId(id),
         circleId = CircleId(circleId),
         gameType = gameType,
         startedAt = startedAt,
+        lastActivityAt = lastActivityAt,
+        finishedAt = finishedAt,
         participants = participants,
     )
 
@@ -36,6 +40,8 @@ class PlayEntity(
             circleId = play.circleId.value,
             gameType = play.gameType,
             startedAt = play.startedAt,
+            lastActivityAt = play.lastActivityAt,
+            finishedAt = play.finishedAt,
         )
     }
 }

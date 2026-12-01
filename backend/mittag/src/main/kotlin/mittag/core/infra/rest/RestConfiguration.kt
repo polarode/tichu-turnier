@@ -5,6 +5,7 @@ import mittag.core.application.api.AddPlayer
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.GetLatestPlay
 import mittag.core.application.api.GetRecentPlays
+import mittag.core.application.api.GetRunningPlays
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
@@ -57,8 +58,11 @@ class RestConfiguration {
     ): PlayerController = PlayerController(listPlayers, addPlayer)
 
     @Bean
-    fun playController(getLatestPlay: GetLatestPlay, getRecentPlays: GetRecentPlays): PlayController =
-        PlayController(getLatestPlay, getRecentPlays)
+    fun playController(
+        getLatestPlay: GetLatestPlay,
+        getRecentPlays: GetRecentPlays,
+        getRunningPlays: GetRunningPlays,
+    ): PlayController = PlayController(getLatestPlay, getRecentPlays, getRunningPlays)
 
     @Bean
     fun webControllerAdvice(): WebControllerAdvice = WebControllerAdvice()

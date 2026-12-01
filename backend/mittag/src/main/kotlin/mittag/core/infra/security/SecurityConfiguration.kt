@@ -94,9 +94,26 @@ class SecurityConfiguration(
                 // The recent Plays of a Circle: the same two session kinds as its latest Play; the use case decides.
                 authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/plays/recent")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // The running Plays of a Circle: the same two session kinds as its recent Plays; the use case decides.
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/plays/running")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // The Tichu Games of a Circle: the same two session kinds as its Players; the use case decides the Circle.
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/games")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // The Tichu Matches of a Circle: the same two session kinds as its Tichu Games; the use cases decide the Circle.
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/matches")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/tichu/matches/*")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(
+                    HttpMethod.POST,
+                    "/api/circles/*/tichu/matches/*/games",
+                    "/api/circles/*/tichu/matches/*/abandon",
+                    "/api/circles/*/tichu/matches/*/draw",
+                ).hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // Reopen is Owner-only: the use case checks the Owner, so the chain admits only an account session.
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/matches/*/reopen")
+                    .hasAuthority(ACCOUNT_SESSION_AUTHORITY)
                 // Deny by default: every other API route needs an account session.
                 authorize.requestMatchers("/api/**").hasAuthority(ACCOUNT_SESSION_AUTHORITY)
                 // Outside the API namespace the container serves what it has; unknown paths stay 404.

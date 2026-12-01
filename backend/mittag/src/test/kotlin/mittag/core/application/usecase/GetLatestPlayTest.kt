@@ -59,6 +59,7 @@ class GetLatestPlayTest {
             LatestPlay(
                 playId = PlayId("play-1"),
                 startedAt = Instant.parse("2026-02-01T18:00:00Z"),
+                lastActivityAt = Instant.parse("2026-02-01T18:00:00Z"),
                 participants = listOf(
                     PlayerSeat(seat = 0, playerId = PlayerId("player-1"), name = "Anna"),
                     PlayerSeat(seat = 1, playerId = PlayerId("player-2"), name = "Ben"),
@@ -144,6 +145,45 @@ class GetLatestPlayTest {
     }
 
     @Test
+    fun `a newer play still in progress is skipped`() {
+        plays.save(
+            play(
+                "play-1", circle.id, "TICHU", "2026-02-01T18:00:00Z",
+                PlayerParticipant(0, PlayerId("player-1")),
+            ),
+        )
+        plays.save(
+            play(
+                "play-2", circle.id, "TICHU", "2026-02-05T18:00:00Z",
+                PlayerParticipant(0, PlayerId("player-2")),
+                finished = false,
+            ),
+        )
+
+        assertEquals(PlayId("play-1"), useCase.latest(fixture.owner, "lunch-crew", "TICHU")?.playId)
+    }
+
+    @Test
+    fun `the latest play is the one with the latest activity, not the latest start`() {
+        plays.save(
+            play(
+                "started-first", circle.id, "TICHU", "2026-02-01T18:00:00Z",
+                PlayerParticipant(0, PlayerId("player-1")),
+                lastActivityAt = "2026-02-09T18:00:00Z",
+            ),
+        )
+        plays.save(
+            play(
+                "started-later", circle.id, "TICHU", "2026-02-05T18:00:00Z",
+                PlayerParticipant(0, PlayerId("player-2")),
+                lastActivityAt = "2026-02-06T18:00:00Z",
+            ),
+        )
+
+        assertEquals(PlayId("started-first"), useCase.latest(fixture.owner, "lunch-crew", "TICHU")?.playId)
+    }
+
+    @Test
     fun `a shared login of another circle is refused as forbidden`() {
         plays.save(
             play(
@@ -183,11 +223,15 @@ class GetLatestPlayTest {
         gameType: String,
         startedAt: String,
         vararg participants: PlayParticipant,
+        lastActivityAt: String = startedAt,
+        finished: Boolean = true,
     ): Play = Play(
         id = PlayId(id),
         circleId = circleId,
         gameType = gameType,
         startedAt = Instant.parse(startedAt),
+        lastActivityAt = Instant.parse(lastActivityAt),
+        finishedAt = if (finished) Instant.parse(lastActivityAt) else null,
         participants = participants.toList(),
     )
 }

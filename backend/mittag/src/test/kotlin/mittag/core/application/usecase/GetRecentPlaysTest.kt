@@ -2,7 +2,7 @@ package mittag.core.application.usecase
 
 import mittag.core.application.api.GuestSeat
 import mittag.core.application.api.PlayerSeat
-import mittag.core.application.api.RecentPlay
+import mittag.core.application.api.PlayListItem
 import mittag.core.domain.CircleId
 import mittag.core.domain.GameType
 import mittag.core.domain.PlayDetails
@@ -84,6 +84,40 @@ class GetRecentPlaysTest {
     }
 
     @Test
+    fun `a play still in progress is left out of the recent plays`() {
+        plays.save(play("play-1", circle.id, "TICHU", "2026-02-01T18:00:00Z", PlayerParticipant(0, PlayerId("player-1"))))
+        plays.save(
+            play(
+                "play-2", circle.id, "TICHU", "2026-02-02T18:00:00Z", PlayerParticipant(0, PlayerId("player-1")),
+                finished = false,
+            ),
+        )
+
+        assertEquals(listOf("play-1"), useCase().recent(fixture.owner, "lunch-crew").map { it.playId.value })
+    }
+
+    @Test
+    fun `plays are ordered by their last activity, not by their start`() {
+        plays.save(
+            play(
+                "started-first", circle.id, "TICHU", "2026-02-01T18:00:00Z", PlayerParticipant(0, PlayerId("player-1")),
+                lastActivityAt = "2026-02-10T18:00:00Z",
+            ),
+        )
+        plays.save(
+            play(
+                "started-later", circle.id, "TICHU", "2026-02-05T18:00:00Z", PlayerParticipant(0, PlayerId("player-1")),
+                lastActivityAt = "2026-02-06T18:00:00Z",
+            ),
+        )
+
+        assertEquals(
+            listOf("started-first", "started-later"),
+            useCase().recent(fixture.owner, "lunch-crew").map { it.playId.value },
+        )
+    }
+
+    @Test
     fun `plays of another circle are not listed`() {
         plays.save(play("play-1", circle.id, "TICHU", "2026-02-01T18:00:00Z", PlayerParticipant(0, PlayerId("player-1"))))
         val other = fixture.create(name = "Other Crew", slug = "other-crew")
@@ -156,7 +190,7 @@ class GetRecentPlaysTest {
 
     @Test
     fun `an empty circle lists no plays`() {
-        assertEquals(emptyList<RecentPlay>(), useCase().recent(fixture.owner, "lunch-crew"))
+        assertEquals(emptyList<PlayListItem>(), useCase().recent(fixture.owner, "lunch-crew"))
     }
 
     @Test
@@ -174,11 +208,15 @@ class GetRecentPlaysTest {
         gameType: String,
         startedAt: String,
         vararg participants: PlayParticipant,
+        lastActivityAt: String = startedAt,
+        finished: Boolean = true,
     ): Play = Play(
         id = PlayId(id),
         circleId = circleId,
         gameType = gameType,
         startedAt = Instant.parse(startedAt),
+        lastActivityAt = Instant.parse(lastActivityAt),
+        finishedAt = if (finished) Instant.parse(lastActivityAt) else null,
         participants = participants.toList(),
     )
 }

@@ -8,8 +8,8 @@ import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 
 /**
- * The latest Play of a registered Game Type in one Circle, with each seat's current Player name. Access is checked by
- * [CircleAccessPolicy] before the game type is resolved, as in ListPlayers.
+ * The latest finished Play of a registered Game Type in one Circle, by last activity, with each seat's current Player
+ * name. Access is checked by [CircleAccessPolicy] before the game type is resolved, as in ListPlayers.
  */
 class GetLatestPlayCommand(
     private val circles: CircleRepository,
@@ -24,6 +24,11 @@ class GetLatestPlayCommand(
         val type = gameTypes.resolve(gameType)
         val play = plays.findLatest(circle.id, type) ?: return null
         val seats = seatsOf(listOf(play), players).getValue(play.id)
-        return LatestPlay(playId = play.id, startedAt = play.startedAt, participants = seats)
+        return LatestPlay(
+            playId = play.id,
+            startedAt = play.startedAt,
+            lastActivityAt = play.lastActivityAt,
+            participants = seats,
+        )
     }
 }

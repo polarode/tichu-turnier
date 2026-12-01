@@ -3,6 +3,7 @@ package mittag.core.infra.persistence
 import mittag.core.domain.CircleId
 import mittag.core.domain.GameType
 import mittag.core.domain.Play
+import mittag.core.domain.PlayId
 import mittag.core.domain.PlayRepository
 import org.springframework.data.domain.PageRequest
 
@@ -21,14 +22,32 @@ class JpaPlayRepository(
         return play
     }
 
-    override fun findLatest(circleId: CircleId, gameType: GameType): Play? {
-        val row = springData.findFirstByCircleIdAndGameTypeOrderByStartedAtDesc(circleId.value, gameType.key) ?: return null
+    override fun find(id: PlayId): Play? {
+        val row = springData.findById(id.value).orElse(null) ?: return null
         val seats = participants.findByPlayIdOrderBySeatAsc(row.id).map { it.toDomain() }
         return row.toDomain(seats)
     }
 
-    override fun findRecent(circleId: CircleId, limit: Int): List<Play> {
-        val rows = springData.findByCircleIdOrderByStartedAtDescIdDesc(circleId.value, PageRequest.of(0, limit))
+    override fun findLatest(circleId: CircleId, gameType: GameType): Play? {
+        val row = springData.findFirstByCircleIdAndGameTypeAndFinishedAtIsNotNullOrderByLastActivityAtDescIdDesc(
+            circleId.value,
+            gameType.key,
+        ) ?: return null
+        val seats = participants.findByPlayIdOrderBySeatAsc(row.id).map { it.toDomain() }
+        return row.toDomain(seats)
+    }
+
+    override fun findRecent(circleId: CircleId, limit: Int): List<Play> =
+        withSeats(springData.findByCircleIdAndFinishedAtIsNotNullOrderByLastActivityAtDescIdDesc(
+            circleId.value,
+            PageRequest.of(0, limit),
+        ))
+
+    override fun findRunning(circleId: CircleId): List<Play> =
+        withSeats(springData.findByCircleIdAndFinishedAtIsNullOrderByLastActivityAtDescIdDesc(circleId.value))
+
+    /** The Plays of [rows] in their order, each with its seats in seat order, read in one query for all of them. */
+    private fun withSeats(rows: List<PlayEntity>): List<Play> {
         if (rows.isEmpty()) return emptyList()
         val seatsByPlay = participants.findByPlayIdIn(rows.map { it.id }).groupBy { it.playId }
         return rows.map { row ->

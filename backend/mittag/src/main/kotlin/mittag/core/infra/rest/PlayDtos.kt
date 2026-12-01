@@ -4,7 +4,7 @@ import mittag.core.application.api.GuestSeat
 import mittag.core.application.api.LatestPlay
 import mittag.core.application.api.PlayerSeat
 import mittag.core.application.api.PlaySeat
-import mittag.core.application.api.RecentPlay
+import mittag.core.application.api.PlayListItem
 import mittag.core.domain.PlayDetails
 import java.time.Instant
 
@@ -15,17 +15,19 @@ import java.time.Instant
 data class LatestPlayDto(
     val playId: String,
     val startedAt: Instant,
+    val lastActivityAt: Instant,
     val participants: List<PlaySeatDto>,
 )
 
 /**
- * One Play of the Circle's recent list: its game type key, start, seats and the Game Type's [details] object, serialized
- * as the Game Type wrote it (null when no Game Type contributes any).
+ * One Play of the Circle's recent or running list: its game type key, start, last activity, seats and the Game Type's
+ * [details] object, serialized as the Game Type wrote it (null when no Game Type contributes any).
  */
-data class RecentPlayDto(
+data class PlayListItemDto(
     val playId: String,
     val gameType: String,
     val startedAt: Instant,
+    val lastActivityAt: Instant,
     val participants: List<PlaySeatDto>,
     val details: PlayDetails?,
 )
@@ -41,13 +43,15 @@ data class PlaySeatDto(
 internal fun LatestPlay.toDto() = LatestPlayDto(
     playId = playId.value,
     startedAt = startedAt,
+    lastActivityAt = lastActivityAt,
     participants = participants.map { it.toDto() },
 )
 
-internal fun RecentPlay.toDto() = RecentPlayDto(
+internal fun PlayListItem.toDto() = PlayListItemDto(
     playId = playId.value,
     gameType = gameType,
     startedAt = startedAt,
+    lastActivityAt = lastActivityAt,
     participants = participants.map { it.toDto() },
     details = details,
 )

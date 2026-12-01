@@ -5,6 +5,7 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.tichu.application.api.RecordTichuGame
 import mittag.tichu.application.api.RecordedTeam
 import mittag.tichu.application.api.RecordedTichuGame
+import mittag.tichu.application.api.SeatHolder
 import tichu.rules.TichuCall
 import java.time.Instant
 
@@ -70,8 +71,7 @@ internal fun TichuGameBody.toCommand(actor: Actor, slug: String): RecordTichuGam
                 seats = required(teamBody.seats, "seats").map { seat ->
                     val seatBody = required(seat, "a seat")
                     RecordTichuGame.Seat(
-                        playerId = seatBody.playerId,
-                        guestName = seatBody.guestName,
+                        holder = SeatHolder(playerId = seatBody.playerId, guestName = seatBody.guestName),
                         position = seatBody.position,
                         call = required(seatBody.call, "call"),
                         bombs = required(seatBody.bombs, "bombs"),
@@ -91,7 +91,7 @@ internal fun RecordedTichuGame.toDto() = TichuGameDto(
     teams = teams.map { it.toDto() },
 )
 
-private fun RecordedTeam.toDto() = TichuTeamDto(
+internal fun RecordedTeam.toDto() = TichuTeamDto(
     baseScore = baseScore,
     score = score,
     seats = seats.map { seat ->

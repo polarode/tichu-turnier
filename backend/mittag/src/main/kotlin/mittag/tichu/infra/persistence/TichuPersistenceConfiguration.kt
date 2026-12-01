@@ -1,6 +1,7 @@
 package mittag.tichu.infra.persistence
 
 import mittag.tichu.domain.TichuGameRepository
+import mittag.tichu.domain.TichuMatchRepository
 import org.springframework.boot.persistence.autoconfigure.EntityScan
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
@@ -16,9 +17,13 @@ import org.springframework.data.jpa.repository.config.EnableJpaRepositories
 class TichuPersistenceConfiguration(
     private val springDataTichuGameRepository: SpringDataTichuGameRepository,
     private val springDataTichuGameSeatRepository: SpringDataTichuGameSeatRepository,
+    private val springDataTichuMatchRepository: SpringDataTichuMatchRepository,
 ) {
 
     @Bean
     fun tichuGameRepository(): TichuGameRepository =
         JpaTichuGameRepository(springDataTichuGameRepository, springDataTichuGameSeatRepository)
+
+    @Bean
+    fun tichuMatchRepository(): TichuMatchRepository = JpaTichuMatchRepository(springDataTichuMatchRepository)
 }

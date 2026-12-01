@@ -28,6 +28,12 @@ enum class ErrorCode {
 
     /** A Game's recorded facts break its Game Type's rules. Mapped to HTTP 400, with the offending field. */
     GAME_INVALID,
+
+    /**
+     * A Game Type's Play is not in a state that allows the request (Tichu: a Match's status, such as a Game into a
+     * finished Match, Abandon or Draw on the wrong state, or Reopen on a running Match). Mapped to HTTP 409.
+     */
+    MATCH_STATE,
 }
 
 /** Base of the exceptions a use case throws; the web adapter maps each [code] to an HTTP status. */

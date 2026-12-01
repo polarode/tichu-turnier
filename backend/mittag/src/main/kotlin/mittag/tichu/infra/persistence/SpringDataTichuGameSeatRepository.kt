@@ -5,6 +5,6 @@ import org.springframework.data.jpa.repository.JpaRepository
 /** Spring Data repository for [TichuGameSeatEntity]. Implementation detail of the JPA adapter. */
 interface SpringDataTichuGameSeatRepository : JpaRepository<TichuGameSeatEntity, TichuGameSeatKey> {
 
-    /** The seats of several Games in one query, to be grouped by play. */
-    fun findByPlayIdIn(playIds: Collection<String>): List<TichuGameSeatEntity>
+    /** The seats of several Games in one query, to be grouped by game. */
+    fun findByGameIdIn(gameIds: Collection<String>): List<TichuGameSeatEntity>
 }

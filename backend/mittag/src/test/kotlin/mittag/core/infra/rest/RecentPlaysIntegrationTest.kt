@@ -201,6 +201,27 @@ class RecentPlaysIntegrationTest(
     }
 
     @Test
+    fun `each recent play carries its last activity, which a standalone game sets to its start`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val anna = addPlayer(slug, cookie, uniqueName("Anna"))
+        recordGame(
+            slug, cookie,
+            game(false, 60, 40,
+                listOf(seat(1, playerId = anna), seat(4, guestName = "Sam")),
+                listOf(seat(2, guestName = "Ben"), seat(3, guestName = "Dora"))),
+        ).andExpect(status().isCreated)
+
+        val body = recentPlays(slug, cookie)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$[0].lastActivityAt").exists())
+            .andReturn()
+            .response.contentAsString
+
+        assertEquals(JsonPath.read<String>(body, "$[0].startedAt"), JsonPath.read<String>(body, "$[0].lastActivityAt"))
+    }
+
+    @Test
     fun `a circle without plays answers 200 with an empty list`() {
         val slug = createCircle(uniqueSlug())
         val cookie = mockMvc.circleSession(slug, PASSWORD)

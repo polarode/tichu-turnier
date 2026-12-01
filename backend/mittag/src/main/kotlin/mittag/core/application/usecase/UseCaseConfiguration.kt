@@ -8,6 +8,7 @@ import mittag.core.application.api.BootstrapOwner
 import mittag.core.application.api.CreateCircle
 import mittag.core.application.api.GetLatestPlay
 import mittag.core.application.api.GetRecentPlays
+import mittag.core.application.api.GetRunningPlays
 import mittag.core.application.api.ListCircles
 import mittag.core.application.api.ListPlayers
 import mittag.core.application.api.LoginAccount
@@ -191,6 +192,16 @@ class UseCaseConfiguration(
         players: PlayerRepository,
         detailSources: ObjectProvider<PlayDetailsSource>,
     ): GetRecentPlays = GetRecentPlaysCommand(circles, circleAccessPolicy, plays, players, detailSources.orderedStream().toList())
+
+    /** Same sources and access as [getRecentPlays]; the running list has no limit. */
+    @Bean
+    fun getRunningPlays(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        plays: PlayRepository,
+        players: PlayerRepository,
+        detailSources: ObjectProvider<PlayDetailsSource>,
+    ): GetRunningPlays = GetRunningPlaysCommand(circles, circleAccessPolicy, plays, players, detailSources.orderedStream().toList())
 
     @Bean
     fun addPlayer(

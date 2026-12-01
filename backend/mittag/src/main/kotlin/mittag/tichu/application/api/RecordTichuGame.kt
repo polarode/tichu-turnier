@@ -28,9 +28,9 @@ interface RecordTichuGame {
         val seats: List<Seat>,
     )
 
+    /** One seat's holder, and what the seat did in the Game: its finish [position], [call] and [bombs]. */
     data class Seat(
-        val playerId: String?,
-        val guestName: String?,
+        val holder: SeatHolder,
         val position: Int?,
         val call: TichuCall,
         val bombs: Int,

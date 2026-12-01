@@ -20,10 +20,11 @@ class JpaTichuGameRepository(
         return game
     }
 
-    /** Two batch reads: the Game rows by id, and the seats of all of them, grouped back to their Games. */
+    /** Two batch reads: the Game rows of the Plays in game-number order, and the seats of all of them, grouped back to their Games. */
     override fun findByPlayIds(playIds: Collection<PlayId>): List<TichuGame> {
-        val ids = playIds.map { it.value }
-        val seatsByPlay = seats.findByPlayIdIn(ids).groupBy { it.playId }
-        return springData.findAllById(ids).map { row -> row.toDomain(seatsByPlay[row.playId] ?: emptyList()) }
+        val rows = springData.findByPlayIdInOrderByGameNumberAsc(playIds.map { it.value })
+        if (rows.isEmpty()) return emptyList()
+        val seatsByGame = seats.findByGameIdIn(rows.map { it.id }).groupBy { it.gameId }
+        return rows.map { row -> row.toDomain(seatsByGame[row.id] ?: emptyList()) }
     }
 }

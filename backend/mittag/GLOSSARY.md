@@ -75,7 +75,8 @@ _Avoid_: game (a Tichu Game is one deal), mode
 
 **Play**:
 One recorded game of any Game Type in a Circle, with who took part and when. A Tichu
-Game is a Play; a Rebel Princess Game will be one too. A Play exists from the moment
+Standalone Game is a Play, and so is a whole Tichu Match; a Rebel Princess Game will be
+one too. A Play exists from the moment
 it starts and may stay in progress while more is added to it (a Rebel Princess Game
 gains Rounds); each Game Type decides when its Play is finished.
 _Avoid_: session, record, entry
@@ -86,15 +87,17 @@ and stamped with who changed it and when.
 _Avoid_: edit, override
 
 **Rematch**:
-Starting a new Play of the same Game Type with the line-up of the Circle's latest one,
-offered only while that Play started within the last two hours.
+Starting a new Play of the same Game Type with the line-up of the Circle's latest
+finished one, offered only while that Play's last activity is within the last two hours.
+After a Match, the line-up is that of its first Game.
 _Avoid_: replay, revenge, same teams
 
 ### Tichu
 
 **Game**:
-One deal of Tichu in a Circle, as defined by the Tichu Rules glossary: a Play of Game
-Type Tichu, standalone or within a Match.
+One deal of Tichu in a Circle, as defined by the Tichu Rules glossary, with its own
+line-up. A Standalone Game is a Play on its own; a Game within a Match belongs to the
+Match's Play.
 _Avoid_: hand, round, play (the cross-Game-Type term)
 
 **Standalone Game**:
@@ -103,7 +106,8 @@ whatever line-up is at the table.
 _Avoid_: loose hand, single game
 
 **Match**:
-A series of Games between two Sides, played until a Side reaches the Target. Ends
+A series of Games between two Sides, played until a Side reaches the Target; one Play
+that stays in progress while it gains Games. Ends
 **Won**, as a **Draw** (players chose to stop on a tie) or **Abandoned** (stopped
 before the Target, with no winner).
 _Avoid_: series, game (a Game is one deal)

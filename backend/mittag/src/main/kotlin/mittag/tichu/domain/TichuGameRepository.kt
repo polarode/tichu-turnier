@@ -7,6 +7,6 @@ interface TichuGameRepository {
 
     fun save(game: TichuGame): TichuGame
 
-    /** The Games of these Plays in one read, in no particular order; a Play with no Game is simply absent. */
+    /** The Games of these Plays in one read, ordered by [TichuGame.number]; a Play with no Game is simply absent. */
     fun findByPlayIds(playIds: Collection<PlayId>): List<TichuGame>
 }

@@ -15,6 +15,9 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.InvalidLineUpException
 import mittag.core.vocabulary.NotFoundException
 import mittag.tichu.application.api.RecordTichuGame
+import mittag.tichu.application.api.SeatHolder
+import mittag.tichu.domain.GuestOccupant
+import mittag.tichu.domain.PlayerOccupant
 import mittag.tichu.vocabulary.GameInvalidException
 import org.junit.jupiter.api.Test
 import tichu.rules.TichuCall
@@ -59,6 +62,8 @@ class RecordTichuGameTest {
         assertEquals(result.playId, play.id)
         assertEquals("TICHU", play.gameType)
         assertEquals(FIXED_NOW, play.startedAt)
+        assertEquals(FIXED_NOW, play.lastActivityAt)
+        assertEquals(FIXED_NOW, play.finishedAt)
         assertEquals(
             listOf(
                 PlayerParticipant(0, PlayerId(anna.id.value)),
@@ -68,7 +73,18 @@ class RecordTichuGameTest {
             ),
             play.participants,
         )
-        assertEquals(play.id, games.saved.single().playId)
+        val game = games.saved.single()
+        assertEquals(play.id, game.playId)
+        assertEquals(1, game.number)
+        assertEquals(
+            listOf(
+                PlayerOccupant(PlayerId(anna.id.value)),
+                GuestOccupant("Sam Lee"),
+                PlayerOccupant(PlayerId(ben.id.value)),
+                GuestOccupant("Dora"),
+            ),
+            game.teams.flatMap { team -> team.seats.map { it.occupant } },
+        )
         assertEquals(listOf(60, 40), result.teams.map { it.score })
     }
 
@@ -274,7 +290,7 @@ class RecordTichuGameTest {
         position: Int? = null,
         call: TichuCall = TichuCall.NONE,
         bombs: Int = 0,
-    ) = RecordTichuGame.Seat(playerId, guestName, position, call, bombs)
+    ) = RecordTichuGame.Seat(SeatHolder(playerId, guestName), position, call, bombs)
 
     private fun team(baseScore: Int, first: RecordTichuGame.Seat, second: RecordTichuGame.Seat) =
         RecordTichuGame.Team(baseScore, listOf(first, second))

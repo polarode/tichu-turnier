@@ -22,6 +22,7 @@ import mittag.core.domain.CircleSessionRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PasswordHasher
 import mittag.core.domain.Play
+import mittag.core.domain.PlayId
 import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerId
 import mittag.core.domain.Player
@@ -282,14 +283,25 @@ internal class InMemoryPlayRepository : PlayRepository {
         return play
     }
 
+    override fun find(id: PlayId): Play? = plays[id.value]
+
     override fun findLatest(circleId: CircleId, gameType: GameType): Play? =
         plays.values
-            .filter { it.circleId == circleId && it.gameType == gameType.key }
-            .maxByOrNull { it.startedAt }
+            .filter { it.circleId == circleId && it.gameType == gameType.key && it.finishedAt != null }
+            .sortedWith(NEWEST_ACTIVITY_FIRST)
+            .firstOrNull()
 
     override fun findRecent(circleId: CircleId, limit: Int): List<Play> =
         plays.values
-            .filter { it.circleId == circleId }
-            .sortedWith(compareByDescending<Play> { it.startedAt }.thenByDescending { it.id.value })
+            .filter { it.circleId == circleId && it.finishedAt != null }
+            .sortedWith(NEWEST_ACTIVITY_FIRST)
             .take(limit)
+
+    override fun findRunning(circleId: CircleId): List<Play> =
+        plays.values
+            .filter { it.circleId == circleId && it.finishedAt == null }
+            .sortedWith(NEWEST_ACTIVITY_FIRST)
 }
+
+/** The order every PlayRepository read uses: last activity descending, then play id descending. */
+private val NEWEST_ACTIVITY_FIRST = compareByDescending<Play> { it.lastActivityAt }.thenByDescending { it.id.value }

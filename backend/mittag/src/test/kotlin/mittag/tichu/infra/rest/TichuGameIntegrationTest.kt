@@ -105,6 +105,17 @@ class TichuGameIntegrationTest(
         slug,
     )!!
 
+    /** The seats of a Circle's Tichu Games: they hang off the Game, so the count goes through tichu_games. */
+    private fun countSeats(slug: String): Int = jdbc.queryForObject(
+        """
+        select count(*) from tichu_game_seats s
+        join tichu_games g on g.id = s.game_id
+        where g.play_id in (select p.id from plays p join circles c on c.id = p.circle_id where c.slug = ?)
+        """.trimIndent(),
+        Int::class.java,
+        slug,
+    )!!
+
     @Test
     fun `a shared login records a game of two players and two guests, answering 201 with both scores`() {
         val slug = createCircle(uniqueSlug())
@@ -130,7 +141,7 @@ class TichuGameIntegrationTest(
         assertEquals(1, countPlays(slug))
         assertEquals(4, countOfPlay("play_participants", slug))
         assertEquals(1, countOfPlay("tichu_games", slug))
-        assertEquals(4, countOfPlay("tichu_game_seats", slug))
+        assertEquals(4, countSeats(slug))
     }
 
     @Test

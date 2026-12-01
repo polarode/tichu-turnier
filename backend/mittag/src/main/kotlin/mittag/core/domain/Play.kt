@@ -12,6 +12,10 @@ data class Play(
     val circleId: CircleId,
     val gameType: String,
     val startedAt: Instant,
+    /** When the Play last gained content; a Game Type bumps it. Equal to [startedAt] until it does. */
+    val lastActivityAt: Instant,
+    /** When the Play was finished, null while it is in progress (ADR 0005). */
+    val finishedAt: Instant?,
     val participants: List<PlayParticipant>,
 )
 

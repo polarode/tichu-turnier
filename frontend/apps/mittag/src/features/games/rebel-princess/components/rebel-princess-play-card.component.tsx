@@ -15,8 +15,10 @@ import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 /**
  * The compact card of a Rebel Princess Play in the Circle's lists, a link to its progress. The header holds
  * the time of its last activity, its status and the Game Type's chip; then the participants in seat order,
- * each with its total, and the Round count. On a finished Play each winner's name and total are bold; a
- * running or abandoned Play keeps every total plain. A Play whose details cannot be read shows the generic card.
+ * one column each, the name above its total the way a Tichu Game sets its team scores; the Round count
+ * closes the card. On a finished Play each winner's column is bold with its total in the success colour; a
+ * running or abandoned Play keeps every total plain. A Play whose details cannot be read shows the generic
+ * card.
  */
 export function RebelPrincessPlayCard({ play, slug }: { play: ListedPlay; slug: string }) {
     const { t } = useI18n();
@@ -48,31 +50,40 @@ export function RebelPrincessPlayCard({ play, slug }: { play: ListedPlay; slug: 
                 }
                 gameName={t('games.rebelPrincess.name')}
             >
-                <div className="mt-1 flex items-start gap-2 text-muted-foreground">
-                    <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-1.5 gap-y-1 leading-snug">
-                        {seats.map((seat, index) => {
-                            const winner = isWinner(details, seat.seat);
-                            return (
-                                <span key={seat.seat} className="flex items-center gap-1">
-                                    {index > 0 ? <span aria-hidden="true">{'·'}</span> : null}
-                                    <span
-                                        data-winner={winner || undefined}
-                                        className={cn(
-                                            'flex items-center gap-1',
-                                            winner
-                                                ? 'font-bold text-card-foreground'
-                                                : 'font-normal',
-                                        )}
-                                    >
-                                        <ParticipantName participant={seat.participant} />
-                                        <span>{totalOf(details, seat.seat)}</span>
-                                    </span>
+                <div className="mt-1 flex items-end gap-2">
+                    {seats.map((seat) => {
+                        const winner = isWinner(details, seat.seat);
+                        return (
+                            <div
+                                key={seat.seat}
+                                data-winner={winner || undefined}
+                                className="flex min-w-0 flex-1 flex-col items-center gap-0.5"
+                            >
+                                <span
+                                    className={cn(
+                                        'w-full text-center text-xs leading-tight break-words',
+                                        winner
+                                            ? 'font-semibold text-card-foreground'
+                                            : 'font-normal text-muted-foreground',
+                                    )}
+                                >
+                                    <ParticipantName participant={seat.participant} />
                                 </span>
-                            );
-                        })}
-                    </div>
-                    <span className="shrink-0 whitespace-nowrap">{roundCount}</span>
+                                <span
+                                    className={cn(
+                                        'text-base tabular-nums',
+                                        winner ? 'font-bold text-success' : 'font-normal',
+                                    )}
+                                >
+                                    {totalOf(details, seat.seat)}
+                                </span>
+                            </div>
+                        );
+                    })}
                 </div>
+                <p className="mt-auto pt-1 text-right text-xs text-muted-foreground">
+                    {roundCount}
+                </p>
             </PlayCardFrame>
         </Link>
     );

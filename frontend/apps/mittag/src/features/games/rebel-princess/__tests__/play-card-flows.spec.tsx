@@ -134,7 +134,7 @@ describe('Rebel Princess Play card on the Circle home', () => {
         expect(within(card).getByText('21:15')).toBeInTheDocument();
     });
 
-    it('shows the status and the Game Type as chips, the Round count at the end of the line', async () => {
+    it('shows the status and the Game Type as chips, the Round count as the card footer', async () => {
         playsApi.recent.mockResolvedValue([FINISHED]);
         renderApp('/c/freitagsrunde');
 
@@ -144,24 +144,30 @@ describe('Rebel Princess Play card on the Circle home', () => {
         expect(within(card).getByText('3 Runden')).toBeInTheDocument();
     });
 
-    it('shows every participant with its total in seat order', async () => {
+    it('gives every participant a column in seat order, its name above its total', async () => {
         playsApi.recent.mockResolvedValue([FINISHED]);
         renderApp('/c/freitagsrunde');
 
         const card = await screen.findByRole('link', { name: /Rebel Princess/ });
-        expect(card).toHaveTextContent('Anna12·Bernd9·Carl7·Tom2');
+        const names = within(card)
+            .getAllByText(/^(Anna|Bernd|Carl|Tom)$/)
+            .map((name) => name.textContent);
+        expect(names).toEqual(['Anna', 'Bernd', 'Carl', 'Tom']);
+        expect(card).toHaveTextContent('Anna12');
+        expect(card).toHaveTextContent('Tom2');
         expect(within(card).getByText('Tom').tagName).toBe('EM');
         expect(within(card).getByText('Anna').tagName).toBe('SPAN');
     });
 
-    it('marks the winner bold with its name and total, the others regular', async () => {
+    it('marks the winner bold and in the success colour, the others regular', async () => {
         playsApi.recent.mockResolvedValue([FINISHED]);
         renderApp('/c/freitagsrunde');
 
         const card = await screen.findByRole('link', { name: /Rebel Princess/ });
-        const winner = within(card).getByText('Anna').closest('[data-winner]')!;
-        expect(winner).toHaveClass('font-bold');
+        const winner = within(card).getByText('Anna').closest('[data-winner]') as HTMLElement;
         expect(winner).toHaveTextContent('Anna12');
+        expect(within(winner).getByText('12')).toHaveClass('font-bold');
+        expect(within(winner).getByText('12')).toHaveClass('text-success');
         expect(within(card).getByText('Bernd').closest('[data-winner]')).toBeNull();
     });
 
@@ -170,8 +176,7 @@ describe('Rebel Princess Play card on the Circle home', () => {
         renderApp('/c/freitagsrunde');
 
         const card = await screen.findByRole('link', { name: /Rebel Princess/ });
-        expect(within(card).getByText('Anna').closest('[data-winner]')).toHaveClass('font-bold');
-        expect(within(card).getByText('Carl').closest('[data-winner]')).toHaveClass('font-bold');
+        expect(within(card).getByText('Carl').closest('[data-winner]')).toHaveTextContent('Carl7');
         expect(within(card).getByText('5 Runden')).toBeInTheDocument();
     });
 
@@ -210,7 +215,8 @@ describe('Rebel Princess Play card on the Circle home', () => {
         expect(card).toHaveAttribute('href', '/c/freitagsrunde/rebel-princess/play-rp-4');
         expect(within(card).getByText('Läuft')).toBeInTheDocument();
         expect(within(card).getByText('21:40')).toBeInTheDocument();
-        expect(card).toHaveTextContent('Dora8·Emil5·Fine3·Gustav0');
+        expect(card).toHaveTextContent('Dora8');
+        expect(card).toHaveTextContent('Gustav0');
         for (const name of ['Dora', 'Emil', 'Fine', 'Gustav']) {
             expect(within(card).getByText(name).closest('[data-winner]')).toBeNull();
         }

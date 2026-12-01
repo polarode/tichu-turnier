@@ -118,6 +118,10 @@ class SecurityConfiguration(
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/rebel-princess/plays/*/rounds")
                     .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.PUT, "/api/circles/*/rebel-princess/plays/*/rounds/*")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.DELETE, "/api/circles/*/rebel-princess/plays/*/rounds/*")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // Reopen is Owner-only: the use case checks the Owner, so the chain admits only an account session.
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/matches/*/reopen")
                     .hasAuthority(ACCOUNT_SESSION_AUTHORITY)

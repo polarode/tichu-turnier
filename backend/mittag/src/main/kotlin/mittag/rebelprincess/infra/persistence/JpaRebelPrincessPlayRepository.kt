@@ -9,7 +9,9 @@ import mittag.rebelprincess.domain.RoundSeat
 /**
  * Driven adapter implementing [RebelPrincessPlayRepository] on Spring Data JPA and PostgreSQL. The Play row is flushed
  * before its Rounds and their seats, so their foreign keys are satisfied. The Play and its participants must already be
- * saved, in the same transaction. Rounds are upserted by their number, so a save keeps the Rounds already stored.
+ * saved, in the same transaction. A save replaces the Play's Rounds and their seats: a correction or a deletion can move
+ * a Round's contents to another number, so the old rows are deleted and flushed before the new ones are inserted, which
+ * keeps the unique (play, number) key from colliding within the transaction.
  */
 class JpaRebelPrincessPlayRepository(
     private val springData: SpringDataRebelPrincessPlayRepository,
@@ -20,6 +22,9 @@ class JpaRebelPrincessPlayRepository(
     override fun save(play: RebelPrincessPlay): RebelPrincessPlay {
         springData.saveAndFlush(RebelPrincessPlayEntity.from(play))
         val playId = play.playId.value
+        seats.deleteByPlayId(playId)
+        rounds.deleteByPlayId(playId)
+        rounds.flush()
         rounds.saveAllAndFlush(play.rounds.map { RebelPrincessRoundEntity.from(playId, it) })
         seats.saveAll(
             play.rounds.flatMap { round ->

@@ -6,6 +6,7 @@ import mittag.core.domain.PlayId
 import mittag.core.infra.rest.PlaySeatDto
 import mittag.core.infra.rest.toDto
 import mittag.core.vocabulary.InvalidFieldException
+import mittag.rebelprincess.application.api.CorrectRebelPrincessRound
 import mittag.rebelprincess.application.api.ParticipantTotal
 import mittag.rebelprincess.application.api.RebelPrincessPlayProgress
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
@@ -94,22 +95,34 @@ internal fun RebelPrincessPlayBody.toCommand(actor: Actor, slug: String): StartR
         },
     )
 
-/** Turns the body into the use case's command; a missing value is refused as [InvalidFieldException] on its field. */
+/** Turns the body into the record command; a missing value is refused as [InvalidFieldException] on its field. */
 internal fun RebelPrincessRoundBody.toCommand(actor: Actor, slug: String, playId: PlayId): RecordRebelPrincessRound.Command =
-    RecordRebelPrincessRound.Command(
-        actor = actor,
-        slug = slug,
-        playId = playId,
-        card = requiredOn(card, "card"),
-        seats = requiredOn(seats, "seats").map { seat ->
-            val seatBody = requiredOn(seat, "seats")
-            RecordRebelPrincessRound.Seat(
-                holder = SeatHolder(playerId = seatBody.playerId, guestName = seatBody.guestName),
-                proposals = requiredOn(seatBody.proposals, "proposals"),
-                princess = seatBody.princess,
-            )
-        },
-    )
+    RecordRebelPrincessRound.Command(actor = actor, slug = slug, playId = playId, card = requiredOn(card, "card"), seats = toSeats())
+
+/** Turns the body into the correct command for the Round numbered [number]; the body is the record body. */
+internal fun RebelPrincessRoundBody.toCorrectCommand(
+    actor: Actor,
+    slug: String,
+    playId: PlayId,
+    number: Int,
+): CorrectRebelPrincessRound.Command = CorrectRebelPrincessRound.Command(
+    actor = actor,
+    slug = slug,
+    playId = playId,
+    number = number,
+    card = requiredOn(card, "card"),
+    seats = toSeats(),
+)
+
+private fun RebelPrincessRoundBody.toSeats(): List<RecordRebelPrincessRound.Seat> =
+    requiredOn(seats, "seats").map { seat ->
+        val seatBody = requiredOn(seat, "seats")
+        RecordRebelPrincessRound.Seat(
+            holder = SeatHolder(playerId = seatBody.playerId, guestName = seatBody.guestName),
+            proposals = requiredOn(seatBody.proposals, "proposals"),
+            princess = seatBody.princess,
+        )
+    }
 
 internal fun RebelPrincessPlayProgress.toDto() = RebelPrincessPlayDto(
     playId = playId.value,

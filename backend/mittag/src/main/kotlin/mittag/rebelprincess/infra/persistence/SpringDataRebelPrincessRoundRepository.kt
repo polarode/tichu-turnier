@@ -7,4 +7,7 @@ interface SpringDataRebelPrincessRoundRepository : JpaRepository<RebelPrincessRo
 
     /** The Rounds of one Play in number order, oldest first. */
     fun findByPlayIdOrderByRoundNumberAsc(playId: String): List<RebelPrincessRoundEntity>
+
+    /** Deletes the Rounds of one Play; the caller's transaction makes it part of the Play's save. */
+    fun deleteByPlayId(playId: String)
 }

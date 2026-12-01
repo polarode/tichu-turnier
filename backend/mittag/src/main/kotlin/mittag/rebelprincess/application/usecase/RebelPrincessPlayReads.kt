@@ -22,6 +22,7 @@ import mittag.rebelprincess.domain.REBEL_PRINCESS_GAME_TYPE
 import mittag.rebelprincess.domain.RebelPrincessPlay
 import mittag.rebelprincess.domain.RebelPrincessPlayRepository
 import mittag.rebelprincess.domain.RebelPrincessPlayStatus
+import mittag.rebelprincess.domain.RecordedRound
 import mittag.rebelprincess.domain.Round
 import mittag.rebelprincess.domain.asRounds
 import mittag.rebelprincess.domain.winners
@@ -36,6 +37,10 @@ internal fun requireSeatCount(count: Int) {
         throw InvalidFieldException("seats", "A Rebel Princess Play needs 3 to 6 seats, got $count")
     }
 }
+
+/** The Round numbered [number] of this Play, or not found when the Play has no Round with that number. */
+internal fun RebelPrincessPlay.roundOrNotFound(number: Int): RecordedRound =
+    roundNumbered(number) ?: throw NotFoundException("No Round $number in Rebel Princess Play '${playId.value}'")
 
 /**
  * The Play with [playId] and its Rebel Princess record, read for [circle]. Not found is the same answer for an unknown id,

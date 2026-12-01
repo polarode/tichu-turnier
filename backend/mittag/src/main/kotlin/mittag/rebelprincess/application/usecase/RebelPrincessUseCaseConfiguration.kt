@@ -6,6 +6,8 @@ import mittag.core.domain.GameType
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
+import mittag.rebelprincess.application.api.CorrectRebelPrincessRound
+import mittag.rebelprincess.application.api.DeleteRebelPrincessRound
 import mittag.rebelprincess.application.api.GetRebelPrincessPlay
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
 import mittag.rebelprincess.application.api.StartRebelPrincessPlay
@@ -48,6 +50,28 @@ class RebelPrincessUseCaseConfiguration {
         clock: Clock,
     ): RecordRebelPrincessRound =
         RecordRebelPrincessRoundCommand(circles, circleAccessPolicy, players, plays, rebelPrincessPlays, clock)
+
+    @Bean
+    fun correctRebelPrincessRound(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        players: PlayerRepository,
+        plays: PlayRepository,
+        rebelPrincessPlays: RebelPrincessPlayRepository,
+        clock: Clock,
+    ): CorrectRebelPrincessRound =
+        CorrectRebelPrincessRoundCommand(circles, circleAccessPolicy, players, plays, rebelPrincessPlays, clock)
+
+    @Bean
+    fun deleteRebelPrincessRound(
+        circles: CircleRepository,
+        circleAccessPolicy: CircleAccessPolicy,
+        players: PlayerRepository,
+        plays: PlayRepository,
+        rebelPrincessPlays: RebelPrincessPlayRepository,
+        clock: Clock,
+    ): DeleteRebelPrincessRound =
+        DeleteRebelPrincessRoundCommand(circles, circleAccessPolicy, players, plays, rebelPrincessPlays, clock)
 
     @Bean
     fun getRebelPrincessPlay(

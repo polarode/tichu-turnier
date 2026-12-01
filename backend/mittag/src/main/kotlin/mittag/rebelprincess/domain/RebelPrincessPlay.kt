@@ -24,7 +24,20 @@ data class RebelPrincessPlay(
     val rounds: List<RecordedRound>,
 ) {
 
-    /** Throws [mittag.core.vocabulary.PlayStateException] unless the Play is running, so a Round can be recorded into it. */
+    /** The Round numbered [number], or null when the Play has none with that number. */
+    fun roundNumbered(number: Int): RecordedRound? = rounds.firstOrNull { it.number == number }
+
+    /** The Play with its Round of the same number as [round] replaced by [round]; the other Rounds stay as they are. */
+    fun withRoundReplaced(round: RecordedRound): RebelPrincessPlay =
+        copy(rounds = rounds.map { if (it.number == round.number) round else it })
+
+    /** The Play with the Round numbered [number] removed. The Rounds after it move down one number, so the numbers stay 1 to n. */
+    fun withoutRound(number: Int): RebelPrincessPlay = copy(
+        rounds = rounds.filter { it.number != number }.sortedBy { it.number }
+            .mapIndexed { index, round -> round.copy(number = index + 1) },
+    )
+
+    /** Throws [PlayStateException] unless the Play is running, so a Round can be recorded, corrected or deleted in it. */
     fun requireRunning() {
         if (status != RebelPrincessPlayStatus.RUNNING) {
             throw PlayStateException(

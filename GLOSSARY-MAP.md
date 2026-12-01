@@ -4,7 +4,7 @@
 
 - [Tichu Rules](./backend/tichu-core/GLOSSARY.md): a single deal of Tichu and how it is scored; shared by both apps
 - [Tichu Turnier](./backend/turnier/GLOSSARY.md): running Tichu tournaments for teams the organizer registers
-- [Mittag](./backend/mittag/GLOSSARY.md): private circles of players recording their own games (product name Kartenrunde; `mittag` is the code name)
+- [Mittag](./backend/mittag/GLOSSARY.md): private circles of players recording their own games (product name Blattform; `mittag` is the code name)
 
 ## Relationships
 

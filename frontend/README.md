@@ -1,7 +1,7 @@
 # Frontend — React + Vite + TanStack
 
 A pnpm workspace with two apps: `apps/turnier` (the tournament app) and `apps/mittag`
-(Kartenrunde). Shared UI primitives live in `packages/ui`, and the Tichu game entry
+(Blattform). Shared UI primitives live in `packages/ui`, and the Tichu game entry
 (model, schemas, `GameGrid`, `tichu.*` catalogs) lives in `packages/rules`. See the root
 [`AGENTS.md`](../AGENTS.md) for conventions.
 

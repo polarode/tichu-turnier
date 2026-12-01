@@ -5,7 +5,7 @@ import type { Catalog } from './en.ts';
 /** German catalog. Typed as `Catalog`, so a missing or unknown key is a compile error. */
 export const de: Catalog = {
     ...rulesDe,
-    'app.name': 'Kartenrunde',
+    'app.name': 'Blattform',
 
     'theme.label': 'Farbschema',
     'theme.light': 'Hell',

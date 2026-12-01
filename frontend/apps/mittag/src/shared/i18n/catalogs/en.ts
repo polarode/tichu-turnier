@@ -8,7 +8,7 @@ import { rulesEn } from '@tichu/rules/catalogs/en.ts';
  */
 export const en = {
     ...rulesEn,
-    'app.name': 'Card Crew',
+    'app.name': 'Blattform',
 
     'theme.label': 'Colour scheme',
     'theme.light': 'Light',

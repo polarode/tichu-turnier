@@ -13,14 +13,14 @@ describe('AppShell', () => {
     it('shows the German title by default and switches to English through the language switcher', async () => {
         renderApp('/');
 
-        expect(await screen.findByText('Kartenrunde')).toBeInTheDocument();
-        expect(document.title).toBe('Kartenrunde');
+        expect(await screen.findByText('Blattform')).toBeInTheDocument();
+        expect(document.title).toBe('Blattform');
 
         await userEvent.click(screen.getByRole('button', { name: 'Sprache' }));
         await userEvent.click(screen.getByRole('menuitemradio', { name: 'Englisch' }));
 
-        expect(await screen.findByText('Card Crew')).toBeInTheDocument();
+        expect(await screen.findByText('Blattform')).toBeInTheDocument();
         expect(document.documentElement.lang).toBe('en');
-        expect(document.title).toBe('Card Crew');
+        expect(document.title).toBe('Blattform');
     });
 });

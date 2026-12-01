@@ -1,18 +1,18 @@
 package mittag.tichu.infra.persistence
 
-import mittag.tichu.domain.GuestOccupant
-import mittag.tichu.domain.PlayerOccupant
-import mittag.tichu.domain.SeatOccupant
-import mittag.tichu.domain.TichuGame
-import mittag.tichu.domain.TichuSeat
-import mittag.tichu.domain.seatNumber
-import mittag.core.domain.PlayerId
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
+import mittag.core.domain.GuestOccupant
+import mittag.core.domain.PlayerId
+import mittag.core.domain.PlayerOccupant
+import mittag.core.domain.SeatOccupant
+import mittag.tichu.domain.TichuGame
+import mittag.tichu.domain.TichuSeat
+import mittag.tichu.domain.seatNumber
 import tichu.rules.TichuCall
 import java.io.Serializable
 

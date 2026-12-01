@@ -1,11 +1,11 @@
 package mittag.tichu.infra.rest
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.domain.Actor
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.tichu.application.api.RecordTichuGame
 import mittag.tichu.application.api.RecordedTeam
 import mittag.tichu.application.api.RecordedTichuGame
-import mittag.tichu.application.api.SeatHolder
 import tichu.rules.TichuCall
 import java.time.Instant
 

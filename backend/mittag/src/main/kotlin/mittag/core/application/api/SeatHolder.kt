@@ -1,9 +1,8 @@
-package mittag.tichu.application.api
+package mittag.core.application.api
 
 /**
  * Who holds a seat as the caller names it: a Player of the Circle by [playerId], or a Guest by [guestName]. Exactly one
- * of the two is set; [holdsExactlyOne] tells whether it is. Shared by a Standalone Game's seats, a Match's game seats
- * and a Match's four seats.
+ * of the two is set; [holdsExactlyOne] tells whether it is. Shared by the seats of every Game Type's Play, Round or Game.
  */
 data class SeatHolder(
     val playerId: String?,

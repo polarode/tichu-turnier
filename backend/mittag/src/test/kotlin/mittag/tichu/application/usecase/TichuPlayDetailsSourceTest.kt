@@ -1,14 +1,14 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.domain.GuestOccupant
 import mittag.core.domain.PlayId
-import mittag.tichu.domain.GuestOccupant
+import mittag.tichu.domain.MatchStatus
+import mittag.tichu.domain.MatchTichuPlayDetails
 import mittag.tichu.domain.MatchTotals
+import mittag.tichu.domain.StandaloneTichuPlayDetails
 import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuGameId
 import mittag.tichu.domain.TichuGameRepository
-import mittag.tichu.domain.MatchStatus
-import mittag.tichu.domain.MatchTichuPlayDetails
-import mittag.tichu.domain.StandaloneTichuPlayDetails
 import mittag.tichu.domain.TichuMatch
 import mittag.tichu.domain.TichuMatchRepository
 import mittag.tichu.domain.TichuPlayKind

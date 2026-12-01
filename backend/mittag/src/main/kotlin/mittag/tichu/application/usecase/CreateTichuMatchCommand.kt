@@ -1,6 +1,9 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.application.usecase.CircleAccessPolicy
+import mittag.core.application.usecase.requireOneHolderEach
+import mittag.core.application.usecase.resolveLineUp
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.Play
@@ -9,7 +12,6 @@ import mittag.core.domain.PlayRepository
 import mittag.core.domain.PlayerRepository
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.tichu.application.api.CreateTichuMatch
-import mittag.tichu.application.api.SeatHolder
 import mittag.tichu.application.api.TichuMatchProgress
 import mittag.tichu.domain.MatchStatus
 import mittag.tichu.domain.TICHU_GAME_TYPE

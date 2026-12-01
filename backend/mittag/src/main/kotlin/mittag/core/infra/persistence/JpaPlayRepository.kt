@@ -52,6 +52,7 @@ class JpaPlayRepository(
     override fun findRunning(circleId: CircleId): List<Play> =
         withSeats(springData.findByCircleIdAndFinishedAtIsNullOrderByLastActivityAtDescIdDesc(circleId.value))
 
+
     /** The Plays of [rows] in their order, each with its seats in seat order, read in one query for all of them. */
     private fun withSeats(rows: List<PlayEntity>): List<Play> {
         if (rows.isEmpty()) return emptyList()

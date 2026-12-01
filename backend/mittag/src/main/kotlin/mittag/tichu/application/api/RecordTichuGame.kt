@@ -1,8 +1,9 @@
 package mittag.tichu.application.api
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.domain.Actor
-import mittag.core.domain.Player
 import mittag.core.domain.PlayId
+import mittag.core.domain.Player
 import tichu.rules.TichuCall
 import java.time.Instant
 

@@ -2,7 +2,7 @@ package mittag.tichu.domain
 
 import mittag.core.domain.GameType
 import mittag.core.domain.PlayId
-import mittag.core.domain.PlayerId
+import mittag.core.domain.SeatOccupant
 import tichu.rules.GameFacts
 import tichu.rules.PlayerFacts
 import tichu.rules.TeamFacts
@@ -57,15 +57,6 @@ data class TichuSeat(
     val call: TichuCall,
     val bombs: Int,
 )
-
-/** Who sat in a seat of a [TichuGame], mirroring core's PlayParticipant: a Player of the Circle or a Guest. */
-sealed interface SeatOccupant
-
-/** A seat held by a Player of the Circle. */
-data class PlayerOccupant(val playerId: PlayerId) : SeatOccupant
-
-/** A seat held by a Guest, under its normalized name, for the Play the Game belongs to. */
-data class GuestOccupant(val guestName: String) : SeatOccupant
 
 /** The tichu-core facts of a Game with [beschiss] and its two [teams], team 0 first, each with its seats in seat order. */
 fun gameFacts(beschiss: Boolean, teams: List<TichuTeam>): GameFacts = GameFacts(

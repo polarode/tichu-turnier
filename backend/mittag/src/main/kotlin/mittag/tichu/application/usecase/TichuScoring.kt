@@ -1,12 +1,12 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.domain.GuestOccupant
 import mittag.core.domain.Player
+import mittag.core.domain.PlayerOccupant
+import mittag.core.domain.SeatOccupant
 import mittag.tichu.application.api.RecordTichuGame
 import mittag.tichu.application.api.RecordedSeat
 import mittag.tichu.application.api.RecordedTeam
-import mittag.tichu.domain.GuestOccupant
-import mittag.tichu.domain.PlayerOccupant
-import mittag.tichu.domain.SeatOccupant
 import mittag.tichu.domain.TichuGame
 import mittag.tichu.domain.TichuSeat
 import mittag.tichu.domain.TichuTeam

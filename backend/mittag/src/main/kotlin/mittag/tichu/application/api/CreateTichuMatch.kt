@@ -1,5 +1,6 @@
 package mittag.tichu.application.api
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.domain.Actor
 
 /**

@@ -1,5 +1,6 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.application.usecase.CircleAccessPolicy
 import mittag.core.application.usecase.CircleFixture
 import mittag.core.application.usecase.FIXED_NOW
@@ -9,8 +10,8 @@ import mittag.core.application.usecase.SequentialIdGenerator
 import mittag.core.domain.Actor
 import mittag.core.domain.GuestParticipant
 import mittag.core.domain.PlayId
-import mittag.core.domain.PlayerId
 import mittag.core.domain.Player
+import mittag.core.domain.PlayerId
 import mittag.core.domain.PlayerParticipant
 import mittag.core.domain.SharedLoginActor
 import mittag.core.vocabulary.ErrorCode
@@ -23,10 +24,9 @@ import mittag.tichu.application.api.AbandonTichuMatch.Result.Abandoned
 import mittag.tichu.application.api.AbandonTichuMatch.Result.Discarded
 import mittag.tichu.application.api.CreateTichuMatch
 import mittag.tichu.application.api.DrawTichuMatch
-import mittag.tichu.application.api.ReopenTichuMatch
 import mittag.tichu.application.api.RecordTichuGame
 import mittag.tichu.application.api.RecordTichuMatchGame
-import mittag.tichu.application.api.SeatHolder
+import mittag.tichu.application.api.ReopenTichuMatch
 import mittag.tichu.application.api.TichuMatchProgress
 import mittag.tichu.domain.MatchStatus
 import mittag.tichu.domain.MatchTotals

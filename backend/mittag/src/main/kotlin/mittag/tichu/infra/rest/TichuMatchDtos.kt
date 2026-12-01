@@ -1,5 +1,6 @@
 package mittag.tichu.infra.rest
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.domain.Actor
 import mittag.core.domain.PlayId
 import mittag.core.infra.rest.PlaySeatDto
@@ -8,7 +9,6 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.tichu.application.api.CreateTichuMatch
 import mittag.tichu.application.api.MatchGame
 import mittag.tichu.application.api.RecordTichuMatchGame
-import mittag.tichu.application.api.SeatHolder
 import mittag.tichu.application.api.TichuMatchProgress
 import mittag.tichu.domain.MatchStatus
 import java.time.Instant

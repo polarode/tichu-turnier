@@ -1,6 +1,7 @@
 package mittag.tichu.application.usecase
 
 import mittag.core.application.usecase.CircleAccessPolicy
+import mittag.core.application.usecase.resolveLineUp
 import mittag.core.domain.CircleRepository
 import mittag.core.domain.IdGenerator
 import mittag.core.domain.Play

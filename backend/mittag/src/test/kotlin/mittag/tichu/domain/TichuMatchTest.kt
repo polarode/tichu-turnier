@@ -2,6 +2,7 @@ package mittag.tichu.domain
 
 import mittag.core.domain.PlayId
 import mittag.core.domain.PlayerId
+import mittag.core.domain.PlayerOccupant
 import mittag.core.vocabulary.ErrorCode
 import mittag.tichu.vocabulary.MatchStateException
 import org.junit.jupiter.api.Test

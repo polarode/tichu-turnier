@@ -1,13 +1,16 @@
 package mittag.tichu.application.usecase
 
+import mittag.core.application.api.SeatHolder
 import mittag.core.application.usecase.CircleAccessPolicy
 import mittag.core.application.usecase.CircleFixture
 import mittag.core.application.usecase.FIXED_NOW
 import mittag.core.application.usecase.InMemoryPlayRepository
 import mittag.core.application.usecase.SequentialIdGenerator
 import mittag.core.domain.Actor
+import mittag.core.domain.GuestOccupant
 import mittag.core.domain.GuestParticipant
 import mittag.core.domain.PlayerId
+import mittag.core.domain.PlayerOccupant
 import mittag.core.domain.PlayerParticipant
 import mittag.core.domain.SharedLoginActor
 import mittag.core.vocabulary.ForbiddenException
@@ -15,9 +18,6 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.InvalidLineUpException
 import mittag.core.vocabulary.NotFoundException
 import mittag.tichu.application.api.RecordTichuGame
-import mittag.tichu.application.api.SeatHolder
-import mittag.tichu.domain.GuestOccupant
-import mittag.tichu.domain.PlayerOccupant
 import mittag.tichu.vocabulary.GameInvalidException
 import org.junit.jupiter.api.Test
 import tichu.rules.TichuCall

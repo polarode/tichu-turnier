@@ -8,13 +8,16 @@ import type { TichuMatch } from '@/domain/tichu-match.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
 import { MatchGameLink } from '@/features/games/tichu/components/match-game-link.component.tsx';
 import { MatchGames } from '@/features/games/tichu/components/match-games.component.tsx';
-import { MatchMenu } from '@/features/games/tichu/components/match-menu.component.tsx';
 import { MatchSides, sideLabel } from '@/features/games/tichu/components/match-sides.component.tsx';
 import {
     MatchTieBanner,
     MatchTieDialog,
 } from '@/features/games/tichu/components/match-tie.component.tsx';
-import { MATCH_ACTION_LABEL, type MatchAction } from '@/features/games/tichu/match-action.ts';
+import {
+    MATCH_ACTION_ICON,
+    MATCH_ACTION_LABEL,
+    type MatchAction,
+} from '@/features/games/tichu/match-action.ts';
 import { currentLineUp } from '@/features/games/tichu/match-progress.ts';
 import { MATCH_STATUS_BADGE } from '@/features/games/tichu/match-status.ts';
 import {
@@ -25,6 +28,7 @@ import {
 } from '@/features/games/tichu/hooks/tichu-match-queries.hook.ts';
 import { clearTichuDraft, tichuMatchDraftKey } from '@/features/games/tichu/tichu-draft.ts';
 import { isNotFound } from '@/shared/api/api-error.ts';
+import { ActionMenu, type ActionConfirmation } from '@/shared/components/action-menu.component.tsx';
 import { ConfirmDialog } from '@/shared/components/confirm-dialog.component.tsx';
 import { tichuMatchQueryKey } from '@/shared/constants/query-keys.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
@@ -35,15 +39,7 @@ import { CircleAccess } from '@/vocabulary/circle-access.enum.ts';
 import { MatchStatus } from '@/vocabulary/match-status.enum.ts';
 
 /** What each action's confirmation says and what the toast reports; the button reads `MATCH_ACTION_LABEL`. */
-const CONFIRMATION: Record<
-    MatchAction,
-    {
-        title: TranslationKey;
-        description: TranslationKey;
-        destructive: boolean;
-        done: TranslationKey;
-    }
-> = {
+const CONFIRMATION: Record<MatchAction, ActionConfirmation> = {
     abandon: {
         title: 'tichu.match.abandonTitle',
         description: 'tichu.match.abandonDescription',
@@ -197,7 +193,13 @@ function MatchView({
                     </h1>
                     <Badge variant={status.variant}>{t(status.label)}</Badge>
                 </div>
-                <MatchMenu items={menuItems} onChoose={setConfirming} />
+                <ActionMenu
+                    labelKey="tichu.match.menu"
+                    items={menuItems}
+                    icons={MATCH_ACTION_ICON}
+                    labels={MATCH_ACTION_LABEL}
+                    onChoose={setConfirming}
+                />
             </div>
             {winner !== null ? (
                 <p className="text-lg font-medium">

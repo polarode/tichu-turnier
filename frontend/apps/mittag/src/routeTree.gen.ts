@@ -21,6 +21,7 @@ import { Route as CSlugRebelPrincessPlayIdRoundRouteImport } from './routes/c.$s
 import { Route as CSlugTichuMatchPlayIdRouteImport } from './routes/c.$slug.tichu.match.$playId'
 import { Route as CSlugTichuMatchNewRouteImport } from './routes/c.$slug.tichu.match.new'
 import { Route as CSlugTichuNewScoreRouteImport } from './routes/c.$slug.tichu_.new.score'
+import { Route as CSlugRebelPrincessPlayIdRoundNumberRouteImport } from './routes/c.$slug.rebel-princess.$playId_.round_.$number'
 import { Route as CSlugTichuMatchPlayIdGameRouteImport } from './routes/c.$slug.tichu.match.$playId_.game'
 import { Route as CSlugTichuMatchPlayIdLineUpRouteImport } from './routes/c.$slug.tichu.match.$playId_.line-up'
 
@@ -86,6 +87,12 @@ const CSlugTichuNewScoreRoute = CSlugTichuNewScoreRouteImport.update({
   path: '/c/$slug/tichu/new/score',
   getParentRoute: () => rootRouteImport,
 } as any)
+const CSlugRebelPrincessPlayIdRoundNumberRoute =
+  CSlugRebelPrincessPlayIdRoundNumberRouteImport.update({
+    id: '/c/$slug/rebel-princess/$playId_/round_/$number',
+    path: '/c/$slug/rebel-princess/$playId/round/$number',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 const CSlugTichuMatchPlayIdGameRoute =
   CSlugTichuMatchPlayIdGameRouteImport.update({
     id: '/c/$slug/tichu/match/$playId_/game',
@@ -112,6 +119,7 @@ export interface FileRoutesByFullPath {
   '/c/$slug/tichu/match/$playId': typeof CSlugTichuMatchPlayIdRoute
   '/c/$slug/tichu/match/new': typeof CSlugTichuMatchNewRoute
   '/c/$slug/tichu/new/score': typeof CSlugTichuNewScoreRoute
+  '/c/$slug/rebel-princess/$playId/round/$number': typeof CSlugRebelPrincessPlayIdRoundNumberRoute
   '/c/$slug/tichu/match/$playId/game': typeof CSlugTichuMatchPlayIdGameRoute
   '/c/$slug/tichu/match/$playId/line-up': typeof CSlugTichuMatchPlayIdLineUpRoute
 }
@@ -128,6 +136,7 @@ export interface FileRoutesByTo {
   '/c/$slug/tichu/match/$playId': typeof CSlugTichuMatchPlayIdRoute
   '/c/$slug/tichu/match/new': typeof CSlugTichuMatchNewRoute
   '/c/$slug/tichu/new/score': typeof CSlugTichuNewScoreRoute
+  '/c/$slug/rebel-princess/$playId/round/$number': typeof CSlugRebelPrincessPlayIdRoundNumberRoute
   '/c/$slug/tichu/match/$playId/game': typeof CSlugTichuMatchPlayIdGameRoute
   '/c/$slug/tichu/match/$playId/line-up': typeof CSlugTichuMatchPlayIdLineUpRoute
 }
@@ -145,6 +154,7 @@ export interface FileRoutesById {
   '/c/$slug/tichu/match/$playId': typeof CSlugTichuMatchPlayIdRoute
   '/c/$slug/tichu/match/new': typeof CSlugTichuMatchNewRoute
   '/c/$slug/tichu_/new/score': typeof CSlugTichuNewScoreRoute
+  '/c/$slug/rebel-princess/$playId_/round_/$number': typeof CSlugRebelPrincessPlayIdRoundNumberRoute
   '/c/$slug/tichu/match/$playId_/game': typeof CSlugTichuMatchPlayIdGameRoute
   '/c/$slug/tichu/match/$playId_/line-up': typeof CSlugTichuMatchPlayIdLineUpRoute
 }
@@ -163,6 +173,7 @@ export interface FileRouteTypes {
     | '/c/$slug/tichu/match/$playId'
     | '/c/$slug/tichu/match/new'
     | '/c/$slug/tichu/new/score'
+    | '/c/$slug/rebel-princess/$playId/round/$number'
     | '/c/$slug/tichu/match/$playId/game'
     | '/c/$slug/tichu/match/$playId/line-up'
   fileRoutesByTo: FileRoutesByTo
@@ -179,6 +190,7 @@ export interface FileRouteTypes {
     | '/c/$slug/tichu/match/$playId'
     | '/c/$slug/tichu/match/new'
     | '/c/$slug/tichu/new/score'
+    | '/c/$slug/rebel-princess/$playId/round/$number'
     | '/c/$slug/tichu/match/$playId/game'
     | '/c/$slug/tichu/match/$playId/line-up'
   id:
@@ -195,6 +207,7 @@ export interface FileRouteTypes {
     | '/c/$slug/tichu/match/$playId'
     | '/c/$slug/tichu/match/new'
     | '/c/$slug/tichu_/new/score'
+    | '/c/$slug/rebel-princess/$playId_/round_/$number'
     | '/c/$slug/tichu/match/$playId_/game'
     | '/c/$slug/tichu/match/$playId_/line-up'
   fileRoutesById: FileRoutesById
@@ -212,6 +225,7 @@ export interface RootRouteChildren {
   CSlugTichuMatchPlayIdRoute: typeof CSlugTichuMatchPlayIdRoute
   CSlugTichuMatchNewRoute: typeof CSlugTichuMatchNewRoute
   CSlugTichuNewScoreRoute: typeof CSlugTichuNewScoreRoute
+  CSlugRebelPrincessPlayIdRoundNumberRoute: typeof CSlugRebelPrincessPlayIdRoundNumberRoute
   CSlugTichuMatchPlayIdGameRoute: typeof CSlugTichuMatchPlayIdGameRoute
   CSlugTichuMatchPlayIdLineUpRoute: typeof CSlugTichuMatchPlayIdLineUpRoute
 }
@@ -302,6 +316,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof CSlugTichuNewScoreRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/c/$slug/rebel-princess/$playId_/round_/$number': {
+      id: '/c/$slug/rebel-princess/$playId_/round_/$number'
+      path: '/c/$slug/rebel-princess/$playId/round/$number'
+      fullPath: '/c/$slug/rebel-princess/$playId/round/$number'
+      preLoaderRoute: typeof CSlugRebelPrincessPlayIdRoundNumberRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/c/$slug/tichu/match/$playId_/game': {
       id: '/c/$slug/tichu/match/$playId_/game'
       path: '/c/$slug/tichu/match/$playId/game'
@@ -332,6 +353,8 @@ const rootRouteChildren: RootRouteChildren = {
   CSlugTichuMatchPlayIdRoute: CSlugTichuMatchPlayIdRoute,
   CSlugTichuMatchNewRoute: CSlugTichuMatchNewRoute,
   CSlugTichuNewScoreRoute: CSlugTichuNewScoreRoute,
+  CSlugRebelPrincessPlayIdRoundNumberRoute:
+    CSlugRebelPrincessPlayIdRoundNumberRoute,
   CSlugTichuMatchPlayIdGameRoute: CSlugTichuMatchPlayIdGameRoute,
   CSlugTichuMatchPlayIdLineUpRoute: CSlugTichuMatchPlayIdLineUpRoute,
 }

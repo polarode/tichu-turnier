@@ -1,7 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { z } from 'zod';
 
-import { clearDraft, readDraft, storeDraft } from '../game-draft.ts';
+import { clearDraft, clearDraftsWithPrefix, readDraft, storeDraft } from '../game-draft.ts';
 
 const KEY = 'tichu.test.draft';
 
@@ -64,5 +64,25 @@ describe('game draft storage', () => {
         });
 
         expect(() => storeDraft(KEY, { note: 'x', count: 1 })).not.toThrow();
+    });
+
+    it('clears every draft under a prefix, leaving the others', () => {
+        storeDraft(`${KEY}.1`, { note: 'eins', count: 1 });
+        storeDraft(`${KEY}.2`, { note: 'zwei', count: 2 });
+        storeDraft('tichu.other.draft', { note: 'anderes', count: 3 });
+
+        clearDraftsWithPrefix(`${KEY}.`);
+
+        expect(readDraft(`${KEY}.1`, noteSchema)).toBeNull();
+        expect(readDraft(`${KEY}.2`, noteSchema)).toBeNull();
+        expect(readDraft('tichu.other.draft', noteSchema)).toEqual({ note: 'anderes', count: 3 });
+    });
+
+    it('swallows a storage removal that throws when clearing a prefix', () => {
+        vi.spyOn(Storage.prototype, 'removeItem').mockImplementation(() => {
+            throw new Error('storage blocked');
+        });
+
+        expect(() => clearDraftsWithPrefix(`${KEY}.`)).not.toThrow();
     });
 });

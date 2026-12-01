@@ -51,3 +51,21 @@ export function clearDraft(key: string): void {
         // Nothing stored, or storage blocked: there is no draft to clear.
     }
 }
+
+/**
+ * Clears every draft whose key starts with [prefix], best-effort like [clearDraft]: a game that keeps
+ * one draft per entry, such as one per Round, drops them all when the entries they belong to move.
+ */
+export function clearDraftsWithPrefix(prefix: string): void {
+    if (typeof window === 'undefined') return;
+    try {
+        const matching: string[] = [];
+        for (let index = 0; index < window.localStorage.length; index += 1) {
+            const key = window.localStorage.key(index);
+            if (key !== null && key.startsWith(prefix)) matching.push(key);
+        }
+        for (const key of matching) window.localStorage.removeItem(key);
+    } catch {
+        // Best-effort like the other helpers; blocked storage never breaks an entry form.
+    }
+}

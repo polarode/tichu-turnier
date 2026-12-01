@@ -1,10 +1,14 @@
-import { screen, waitFor } from '@testing-library/react';
+import { screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
 import { CirclesRepository } from '@/circles-api/circles.repository.ts';
 import type { RebelPrincessPlay } from '@/domain/rebel-princess-play.domain.ts';
+import {
+    readRoundDraft,
+    rebelPrincessRoundDraftKey,
+} from '@/features/games/rebel-princess/round-draft.ts';
 import { PlayersRepository } from '@/players-api/players.repository.ts';
 import { RebelPrincessPlaysRepository } from '@/rebel-princess-api/rebel-princess-plays.repository.ts';
 import { ApiError } from '@/shared/api/api-error.ts';
@@ -58,6 +62,7 @@ const plays = vi.mocked(RebelPrincessPlaysRepository);
 const annaSeat = { kind: 'player' as const, playerId: 'p-1', name: 'Anna Berg' };
 const berndSeat = { kind: 'player' as const, playerId: 'p-2', name: 'Bernd Koch' };
 const tomSeat = { kind: 'guest' as const, name: 'Tom' };
+const carlaSeat = { kind: 'player' as const, playerId: 'p-3', name: 'Carla Ruiz' };
 
 const noSession = () =>
     new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
@@ -91,6 +96,38 @@ function playWithOneRound(): RebelPrincessPlay {
                     { seat: 0, proposals: 5, princess: 'CINDERELLA' },
                     { seat: 1, proposals: 6, princess: null },
                     { seat: 2, proposals: 4, princess: 'SNOW_WHITE' },
+                ],
+            },
+        ],
+        standings: [],
+        winners: [],
+    };
+}
+
+/** A running Play with four seats and one Round, so a middle seat can be dropped from the line-up. */
+function playWithFourSeats(): RebelPrincessPlay {
+    return {
+        playId: 'play-2',
+        status: 'RUNNING',
+        startedAt: new Date('2026-12-01T18:00:00Z'),
+        lastActivityAt: new Date('2026-12-01T18:10:00Z'),
+        finishedAt: null,
+        participants: [
+            { seat: 0, participant: annaSeat },
+            { seat: 1, participant: berndSeat },
+            { seat: 2, participant: tomSeat },
+            { seat: 3, participant: carlaSeat },
+        ],
+        rounds: [
+            {
+                number: 1,
+                card: 'MASQUERADE_BALL',
+                recordedAt: new Date('2026-12-01T18:10:00Z'),
+                seats: [
+                    { seat: 0, proposals: 5, princess: 'CINDERELLA' },
+                    { seat: 1, proposals: 4, princess: null },
+                    { seat: 2, proposals: 3, princess: null },
+                    { seat: 3, proposals: 3, princess: null },
                 ],
             },
         ],
@@ -181,5 +218,146 @@ describe('mittag Rebel Princess Round entry', () => {
         expect(screen.getByLabelText('Prinzessin von Anna Berg')).toHaveValue('CINDERELLA');
         expect(screen.getByLabelText('Prinzessin von Tom')).toHaveValue('');
         expect(screen.getByLabelText('Prinzessin von Bernd Koch')).toHaveValue('SNOW_WHITE');
+    });
+
+    it('corrects a stored Round from its correction route and returns to the progress', async () => {
+        plays.correctRound.mockResolvedValue(playWithOneRound());
+        const router = renderApp('/c/freitagsrunde/rebel-princess/play-2/round/1').router;
+
+        await screen.findByRole('heading', { name: 'Runde 1 bearbeiten' });
+        expect(screen.getByLabelText('Rundenkarte')).toHaveValue('MASQUERADE_BALL');
+        expect(screen.getByLabelText('Anträge von Anna Berg')).toHaveValue(5);
+        expect(screen.getByLabelText('Anträge von Tom')).toHaveValue(6);
+        expect(screen.getByLabelText('Anträge von Bernd Koch')).toHaveValue(4);
+        expect(screen.getByLabelText('Prinzessin von Anna Berg')).toHaveValue('CINDERELLA');
+
+        await propose('Tom', '5');
+        await userEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }));
+
+        await waitFor(() =>
+            expect(plays.correctRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', 1, {
+                card: 'MASQUERADE_BALL',
+                seats: [
+                    { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
+                    { participant: tomSeat, proposals: 5, princess: null },
+                    { participant: berndSeat, proposals: 4, princess: 'SNOW_WHITE' },
+                ],
+            }),
+        );
+        await waitFor(() =>
+            expect(router.state.location.pathname).toBe('/c/freitagsrunde/rebel-princess/play-2'),
+        );
+    });
+
+    it('lets the table add a seat and seat a newcomer in the next Round', async () => {
+        players.list.mockResolvedValue([
+            { id: 'p-1', name: 'Anna Berg' },
+            { id: 'p-2', name: 'Bernd Koch' },
+            { id: 'p-3', name: 'Carla Ruiz' },
+        ]);
+        plays.recordRound.mockResolvedValue(playWithOneRound());
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await userEvent.click(screen.getByRole('button', { name: 'Platz hinzufügen' }));
+        await userEvent.click(screen.getByRole('button', { name: 'Spieler wählen' }));
+        const dialog = await screen.findByRole('dialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Carla Ruiz' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+        await pickCard('MASQUERADE_BALL');
+        await propose('Anna Berg', '5');
+        await propose('Tom', '5');
+        await propose('Bernd Koch', '4');
+        await propose('Carla Ruiz', '1');
+        await userEvent.click(saveButton());
+
+        await waitFor(() =>
+            expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
+                card: 'MASQUERADE_BALL',
+                seats: [
+                    { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
+                    { participant: tomSeat, proposals: 5, princess: null },
+                    { participant: berndSeat, proposals: 4, princess: 'SNOW_WHITE' },
+                    {
+                        participant: { kind: 'player', playerId: 'p-3', name: 'Carla Ruiz' },
+                        proposals: 1,
+                        princess: null,
+                    },
+                ],
+            }),
+        );
+    });
+
+    it('swaps a seat and carries the new occupant’s Princess, not the old one’s', async () => {
+        players.list.mockResolvedValue([
+            { id: 'p-1', name: 'Anna Berg' },
+            { id: 'p-2', name: 'Bernd Koch' },
+            { id: 'p-3', name: 'Carla Ruiz' },
+        ]);
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await userEvent.click(screen.getByRole('button', { name: 'Anna Berg' }));
+        let dialog = await screen.findByRole('dialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Platz leeren' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+        await userEvent.click(screen.getByRole('button', { name: 'Spieler wählen' }));
+        dialog = await screen.findByRole('dialog');
+        await userEvent.click(within(dialog).getByRole('button', { name: 'Carla Ruiz' }));
+        await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+
+        // Anna carried Cinderella; Carla never had a Princess.
+        expect(screen.getByLabelText('Prinzessin von Carla Ruiz')).toHaveValue('');
+    });
+
+    it('keeps what was typed as a draft, so a reload restores it', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await pickCard('MASQUERADE_BALL');
+        await propose('Anna Berg', '5');
+
+        await waitFor(() =>
+            expect(
+                readRoundDraft(rebelPrincessRoundDraftKey('freitagsrunde', 'play-2')),
+            ).toMatchObject({
+                card: 'MASQUERADE_BALL',
+                seats: [{ proposals: '5' }, { proposals: '' }, { proposals: '' }],
+            }),
+        );
+    });
+
+    it('drops a middle seat from the line-up and records the Round without it', async () => {
+        plays.get.mockResolvedValue(playWithFourSeats());
+        plays.recordRound.mockResolvedValue(playWithFourSeats());
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await userEvent.click(screen.getByRole('button', { name: 'Platz 3 entfernen' }));
+
+        expect(screen.queryByLabelText('Anträge von Tom')).not.toBeInTheDocument();
+        // The seats behind Tom close up with their own Princess: Anna keeps Cinderella, Carla has none.
+        expect(screen.getByLabelText('Prinzessin von Anna Berg')).toHaveValue('CINDERELLA');
+        expect(screen.getByLabelText('Prinzessin von Carla Ruiz')).toHaveValue('');
+        // Three seats are the fewest a Round has, so no seat can go now.
+        expect(screen.getByRole('button', { name: 'Platz 1 entfernen' })).toBeDisabled();
+
+        await pickCard('MASQUERADE_BALL');
+        await propose('Anna Berg', '5');
+        await propose('Bernd Koch', '5');
+        await propose('Carla Ruiz', '4');
+        await userEvent.click(saveButton());
+
+        await waitFor(() =>
+            expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
+                card: 'MASQUERADE_BALL',
+                seats: [
+                    { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
+                    { participant: berndSeat, proposals: 5, princess: null },
+                    { participant: carlaSeat, proposals: 4, princess: null },
+                ],
+            }),
+        );
     });
 });

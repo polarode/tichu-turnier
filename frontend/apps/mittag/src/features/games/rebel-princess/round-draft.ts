@@ -1,33 +1,56 @@
-import { clearDraft, readDraft, storeDraft } from '@tichu/rules/game-draft.ts';
+import {
+    clearDraft,
+    clearDraftsWithPrefix,
+    readDraft,
+    storeDraft,
+} from '@tichu/rules/game-draft.ts';
 import { z } from 'zod';
 
 import { PRINCESSES } from '@/vocabulary/princess.enum.ts';
 import { ROUND_CARDS } from '@/vocabulary/round-card.enum.ts';
 
+/** One seat of the unsaved line-up as stored in the draft: a Player with id and name, or a Guest with its name. */
+const participantDraftSchema = z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('player'), playerId: z.string(), name: z.string() }),
+    z.object({ kind: z.literal('guest'), name: z.string() }),
+]);
+
+/** One seat of the unsaved Round: who sits there (null while empty), its Proposals as typed and its Princess. */
+const roundDraftSeatSchema = z.object({
+    participant: participantDraftSchema.nullable(),
+    proposals: z.string(),
+    princess: z.enum(PRINCESSES).nullable(),
+});
+
 /**
- * The unsaved Round of one Play: the Round Card, the Proposals as typed (one text per seat) and the
- * Princess of each seat. Kept per Play so a reload restores it.
+ * The unsaved Round of one Play: the Round Card and its seats in seat order, each with the participant
+ * who sits there, the Proposals as typed and the Princess. Kept per Play so a reload restores it.
  */
-const roundDraftSchema = z.object({
+export const roundDraftSchema = z.object({
     card: z.enum(ROUND_CARDS).nullable(),
-    proposals: z.string().array(),
-    princesses: z.enum(PRINCESSES).nullable().array(),
+    seats: roundDraftSeatSchema.array(),
 });
 
 export type RoundDraft = z.infer<typeof roundDraftSchema>;
+export type RoundDraftSeat = z.infer<typeof roundDraftSeatSchema>;
 
-/** localStorage key of the unsaved Round of one Rebel Princess Play. */
+/** localStorage key of the unsaved next Round of one Rebel Princess Play. */
 export function rebelPrincessRoundDraftKey(slug: string, playId: string): string {
     return `mittag.rebelPrincess.round.${slug}.${playId}`;
 }
 
-/** The stored draft when it fits the Play's seat count; null otherwise, so a stale draft is ignored. */
-export function readRoundDraft(key: string, seatCount: number): RoundDraft | null {
-    const draft = readDraft(key, roundDraftSchema);
-    if (draft === null) return null;
-    return draft.proposals.length === seatCount && draft.princesses.length === seatCount
-        ? draft
-        : null;
+/** localStorage key of the unsaved correction of the Round with the given number of one Play. */
+export function rebelPrincessRoundCorrectionDraftKey(
+    slug: string,
+    playId: string,
+    number: number,
+): string {
+    return `mittag.rebelPrincess.round.${slug}.${playId}.${number}`;
+}
+
+/** The stored draft of the Round under [key]; null when nothing was stored or the shape no longer fits. */
+export function readRoundDraft(key: string): RoundDraft | null {
+    return readDraft(key, roundDraftSchema);
 }
 
 export function writeRoundDraft(key: string, draft: RoundDraft): void {
@@ -36,4 +59,13 @@ export function writeRoundDraft(key: string, draft: RoundDraft): void {
 
 export function clearRoundDraft(key: string): void {
     clearDraft(key);
+}
+
+/**
+ * Drops every stored Round correction of the Play. Deleting a Round renumbers the Rounds after it down,
+ * so a stored correction would seed the wrong Round; a Play that ends or starts again leaves none
+ * behind either.
+ */
+export function clearRoundCorrectionDrafts(slug: string, playId: string): void {
+    clearDraftsWithPrefix(`${rebelPrincessRoundDraftKey(slug, playId)}.`);
 }

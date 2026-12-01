@@ -18,6 +18,14 @@ export interface PlaySeat {
     participant: Participant;
 }
 
+/** The participant in the given seat, or undefined when the Play or Round has nobody there. */
+export function participantOfSeat(
+    play: { participants: readonly PlaySeat[] },
+    seat: number,
+): Participant | undefined {
+    return play.participants.find((entry) => entry.seat === seat)?.participant;
+}
+
 /**
  * The latest Play of one Game Type in a Circle, with its participants in seat order. `lastActivityAt`
  * is the last change to the Play (its last Game, or its start before any Game).

@@ -15,6 +15,7 @@ import {
     writeTichuSeats,
 } from '@/features/games/tichu/tichu-draft.ts';
 import { ApiError } from '@/shared/api/api-error.ts';
+import { tichuMatchQueryKey } from '@/shared/constants/query-keys.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
 
 vi.mock('@/auth-api/auth.repository.ts', () => ({
@@ -48,6 +49,7 @@ vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
         recent: vi.fn(),
+        running: vi.fn(),
     },
 }));
 
@@ -170,6 +172,7 @@ describe('mittag match progress flows', () => {
         players.list.mockResolvedValue([]);
         plays.latest.mockResolvedValue(null);
         plays.recent.mockResolvedValue([]);
+        plays.running.mockResolvedValue([]);
         // The toast store is module-level: a toast from an earlier test would show again.
         toast.dismiss();
         circles.get.mockResolvedValue(shared);
@@ -326,6 +329,33 @@ describe('mittag match progress flows', () => {
             );
 
             await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+            expect(readTichuDraft(key)).toBeNull();
+        });
+
+        it('discards a Match with no Game on abandon: the dialog says so, Home opens with the discarded toast and the draft is gone', async () => {
+            const key = tichuMatchDraftKey('freitagsrunde', 'play-1');
+            writeTichuSeats(key, [{ kind: 'player', playerId: 'p-1' }, null, null, null]);
+            matches.get.mockResolvedValue(runningMatch());
+            matches.abandon.mockResolvedValue(null);
+            const { router, queryClient } = renderApp(MATCH_PATH);
+            await screen.findByRole('heading', { name: 'Match bis 500' });
+
+            await userEvent.click(screen.getByRole('button', { name: 'Match-Aktionen' }));
+            await userEvent.click(screen.getByRole('menuitem', { name: 'Match abbrechen' }));
+            const dialog = await screen.findByRole('dialog');
+            expect(
+                within(dialog).getByText(
+                    'Es wurde nichts gespielt, deshalb wird das Match verworfen.',
+                ),
+            ).toBeInTheDocument();
+            await userEvent.click(within(dialog).getByRole('button', { name: 'Match abbrechen' }));
+
+            expect(await screen.findByText('Match verworfen')).toBeInTheDocument();
+            await waitFor(() => expect(router.state.location.pathname).toBe('/c/freitagsrunde'));
+            expect(matches.abandon).toHaveBeenCalledWith('freitagsrunde', 'play-1');
+            expect(
+                queryClient.getQueryData(tichuMatchQueryKey('freitagsrunde', 'play-1')),
+            ).toBeUndefined();
             expect(readTichuDraft(key)).toBeNull();
         });
 

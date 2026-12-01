@@ -116,7 +116,7 @@ function RematchOffer({
     const latestPlay = useLatestPlayQuery(slug, TICHU_GAME.type);
     const latest = latestPlay.data;
     const rematchSeats =
-        latest && isRematchOpen(latest.startedAt, openedAt) ? rematchSeatsOf(latest) : null;
+        latest && isRematchOpen(latest.lastActivityAt, openedAt) ? rematchSeatsOf(latest) : null;
 
     if (rematchSeats === null || isSameLineUp(draftSeats, rematchSeats)) return null;
     return (

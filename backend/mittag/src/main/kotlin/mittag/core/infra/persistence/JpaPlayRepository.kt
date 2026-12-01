@@ -22,6 +22,12 @@ class JpaPlayRepository(
         return play
     }
 
+    /** The seats go first, then the Play row; the database cascade would delete them too. */
+    override fun delete(id: PlayId) {
+        participants.deleteByPlayId(id.value)
+        springData.deleteById(id.value)
+    }
+
     override fun find(id: PlayId): Play? {
         val row = springData.findById(id.value).orElse(null) ?: return null
         val seats = participants.findByPlayIdOrderBySeatAsc(row.id).map { it.toDomain() }

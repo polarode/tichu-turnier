@@ -32,6 +32,7 @@ vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
         recent: vi.fn(),
+        running: vi.fn(),
     },
 }));
 
@@ -50,6 +51,7 @@ describe('mittag circle flows', () => {
         vi.resetAllMocks();
         auth.session.mockResolvedValue(owner);
         plays.recent.mockResolvedValue([]);
+        plays.running.mockResolvedValue([]);
         plays.latest.mockResolvedValue(null);
     });
 

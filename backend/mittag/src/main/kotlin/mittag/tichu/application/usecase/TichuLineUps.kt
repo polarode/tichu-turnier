@@ -27,6 +27,17 @@ import mittag.tichu.domain.SeatOccupant
  */
 internal class LineUp(val occupants: List<SeatOccupant>, val joined: List<PlayParticipant>)
 
+/**
+ * The participants of a Play's seats 0 to 3 as Game 1 of a Match seats them: seat i holds the occupant at index i, in seat
+ * order, so the seats are exactly that Game's line-up and nobody else.
+ */
+internal fun firstGameSeats(occupants: List<SeatOccupant>): List<PlayParticipant> = occupants.mapIndexed { seat, occupant ->
+    when (occupant) {
+        is PlayerOccupant -> PlayerParticipant(seat, occupant.playerId)
+        is GuestOccupant -> GuestParticipant(seat, occupant.guestName)
+    }
+}
+
 /** Two teams of two seats, each seat naming exactly one Player or one Guest. */
 internal fun requireTeams(teams: List<RecordTichuGame.Team>) {
     if (teams.size != 2 || teams.any { it.seats.size != 2 }) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import type { RecentPlay } from '@/domain/play.domain.ts';
+import type { ListedPlay } from '@/domain/play.domain.ts';
 import { dayLabel, groupByDay } from '@/features/plays/day-groups.ts';
 import { CATALOGS } from '@/shared/i18n/catalog.ts';
 import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
@@ -9,8 +9,15 @@ import type { Locale } from '@/shared/i18n/locale.ts';
 /** Local-time constructors keep every expectation independent of the zone the tests run in. */
 const NOW = new Date(2026, 10, 30, 12, 0);
 
-function play(playId: string, startedAt: Date): RecentPlay {
-    return { playId, gameType: 'TICHU', startedAt, participants: [], details: null };
+function play(playId: string, startedAt: Date): ListedPlay {
+    return {
+        playId,
+        gameType: 'TICHU',
+        startedAt,
+        lastActivityAt: startedAt,
+        participants: [],
+        details: null,
+    };
 }
 
 const tFor = (locale: Locale) => (key: TranslationKey) => CATALOGS[locale][key];
@@ -31,6 +38,18 @@ describe('groupByDay', () => {
             ['late-today', 'early-today'],
             ['yesterday'],
         ]);
+    });
+
+    it('groups a Play by its last activity: one started yesterday and changed this morning sits under today', () => {
+        const groups = groupByDay([
+            {
+                ...play('started-yesterday', new Date(2026, 10, 29, 23, 30)),
+                lastActivityAt: new Date(2026, 10, 30, 9, 5),
+            },
+        ]);
+
+        expect(groups.map((group) => group.day)).toEqual([new Date(2026, 10, 30)]);
+        expect(groups[0]!.plays.map((item) => item.playId)).toEqual(['started-yesterday']);
     });
 
     it('puts a Play at 23:59 and one at 00:01 the next night into different days', () => {

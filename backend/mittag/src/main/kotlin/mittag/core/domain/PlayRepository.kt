@@ -11,6 +11,12 @@ interface PlayRepository {
     fun save(play: Play): Play
 
     /**
+     * Deletes the Play with [id] and its participants. A Game Type deletes its own record first; a Play that does not
+     * exist is left alone.
+     */
+    fun delete(id: PlayId)
+
+    /**
      * The Play with [id], participants in seat order, whatever its Game Type or state; null when there is none. A save
      * of a Play that already exists updates its row and adds the seats it gained.
      */

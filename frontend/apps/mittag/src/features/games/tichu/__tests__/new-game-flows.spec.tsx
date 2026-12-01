@@ -47,6 +47,7 @@ vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
         recent: vi.fn(),
+        running: vi.fn(),
     },
 }));
 
@@ -80,6 +81,7 @@ describe('mittag new game flows', () => {
         players.list.mockResolvedValue([]);
         plays.latest.mockResolvedValue(null);
         plays.recent.mockResolvedValue([]);
+        plays.running.mockResolvedValue([]);
     });
 
     describe('Circle home and New Game screen', () => {
@@ -794,6 +796,7 @@ describe('mittag new game flows', () => {
         const latestPlay: LatestPlay = {
             playId: 'play-9',
             startedAt: new Date('2026-11-30T19:30:00Z'),
+            lastActivityAt: new Date('2026-11-30T19:30:00Z'),
             participants: [
                 { seat: 0, participant: { kind: 'player', playerId: 'p-1', name: 'Anna Berg' } },
                 { seat: 1, participant: { kind: 'guest', name: 'Tom' } },
@@ -841,16 +844,28 @@ describe('mittag new game flows', () => {
             expect(screen.getByRole('button', { name: 'Weiter' })).toBeEnabled();
         });
 
-        it('offers no Rematch for a latest Play started 2 hours 1 minute ago', async () => {
+        it('offers no Rematch for a latest Play last active 2 hours 1 minute ago', async () => {
             plays.latest.mockResolvedValue({
                 ...latestPlay,
-                startedAt: new Date('2026-11-30T17:59:00Z'),
+                startedAt: new Date('2026-11-30T17:00:00Z'),
+                lastActivityAt: new Date('2026-11-30T17:59:00Z'),
             });
             const { queryClient } = renderApp('/c/freitagsrunde/tichu/new');
 
             await screen.findAllByRole('button', { name: 'Spieler wählen' });
             await latestPlayAnswered(queryClient);
             expect(screen.queryByRole('button', { name: 'Revanche' })).not.toBeInTheDocument();
+        });
+
+        it('offers the Rematch of a Match last active 30 minutes ago, though the Match started 4 hours ago', async () => {
+            plays.latest.mockResolvedValue({
+                ...latestPlay,
+                startedAt: new Date('2026-11-30T16:00:00Z'),
+                lastActivityAt: new Date('2026-11-30T19:30:00Z'),
+            });
+            renderApp('/c/freitagsrunde/tichu/new');
+
+            expect(await screen.findByRole('button', { name: 'Revanche' })).toBeInTheDocument();
         });
 
         it('offers no Rematch when the Circle has no Tichu Play yet', async () => {

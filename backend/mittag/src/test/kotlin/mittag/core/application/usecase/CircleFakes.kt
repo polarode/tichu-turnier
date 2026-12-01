@@ -283,6 +283,10 @@ internal class InMemoryPlayRepository : PlayRepository {
         return play
     }
 
+    override fun delete(id: PlayId) {
+        plays.remove(id.value)
+    }
+
     override fun find(id: PlayId): Play? = plays[id.value]
 
     override fun findLatest(circleId: CircleId, gameType: GameType): Play? =

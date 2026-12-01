@@ -22,7 +22,7 @@ import java.time.Clock
  * them. The lock makes concurrent Games of one Match take turns, so each is numbered after the Games saved before it. The
  * Game is numbered after the Match's Games and stamped now; the Match takes the new totals, which may end it, and the
  * Play's last activity moves to now (its finish too, when the Match is Won). The Play, the Match and the Game are saved in
- * one transaction.
+ * one transaction. Game 1 also sets the Play's seats 0 to 3 to its own line-up (see [firstGameSeats]).
  */
 @Transactional
 class RecordTichuMatchGameCommand(
@@ -63,7 +63,9 @@ class RecordTichuMatchGameCommand(
         val updatedPlay = play.copy(
             lastActivityAt = now,
             finishedAt = if (updatedMatch.status == MatchStatus.WON) now else play.finishedAt,
-            participants = play.participants + lineUp.joined,
+            // Game 1 makes seats 0 to 3 its own line-up: a start-line-up person who did not play leaves the Play. The
+            // save overwrites those four seats, so nobody else stays. Later Games add their new people from seat 4 on.
+            participants = if (earlier.isEmpty()) firstGameSeats(lineUp.occupants) else play.participants + lineUp.joined,
         )
 
         plays.save(updatedPlay)

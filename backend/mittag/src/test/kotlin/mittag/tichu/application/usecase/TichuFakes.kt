@@ -36,6 +36,10 @@ internal class InMemoryTichuMatchRepository : TichuMatchRepository {
         return match
     }
 
+    override fun delete(playId: PlayId) {
+        matches.remove(playId.value)
+    }
+
     override fun find(playId: PlayId): TichuMatch? = matches[playId.value]
 
     override fun findForUpdate(playId: PlayId): TichuMatch? = matches[playId.value]

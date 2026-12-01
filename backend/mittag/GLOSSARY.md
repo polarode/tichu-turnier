@@ -109,7 +109,8 @@ _Avoid_: loose hand, single game
 A series of Games between two Sides, played until a Side reaches the Target; one Play
 that stays in progress while it gains Games. Ends
 **Won**, as a **Draw** (players chose to stop on a tie) or **Abandoned** (stopped
-before the Target, with no winner).
+before the Target, with no winner). Abandoning a Match before its first Game discards
+it: nothing was played, so it leaves no Play behind.
 _Avoid_: series, game (a Game is one deal)
 
 **Side**:

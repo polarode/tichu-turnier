@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.ResultActions
 import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilder
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers.content
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers.status
 import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
@@ -305,11 +306,13 @@ class TichuMatchIntegrationTest(
     }
 
     @Test
-    fun `abandon by a shared login ends the running match as abandoned`() {
+    fun `abandon by a shared login ends the running match with a game as abandoned`() {
         val slug = createCircle(uniqueSlug())
         val cookie = mockMvc.circleSession(slug, PASSWORD)
         val t = table(slug, cookie)
         val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+        recordMatchGame(slug, cookie, matchId, matchGame(60, t.anna, t.ben, t.cara, t.dan))
+            .andExpect(status().isCreated)
 
         matchAction(slug, cookie, matchId, "abandon")
             .andExpect(status().isOk)
@@ -414,6 +417,30 @@ class TichuMatchIntegrationTest(
     }
 
     @Test
+    fun `abandon of a match with no game answers 204 and discards it, so it is gone from progress and every play list`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val finishedId = createMatchId(slug, cookie, 100, listOf(t.anna, t.ben, t.cara, t.dan))
+        recordMatchGame(slug, cookie, finishedId, matchGame(100, t.anna, t.ben, t.cara, t.dan))
+            .andExpect(status().isCreated)
+        val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+        assertTrue(matchId in playIdsOf(getPlays(slug, cookie, "running")))
+
+        matchAction(slug, cookie, matchId, "abandon")
+            .andExpect(status().isNoContent)
+            .andExpect(content().string(""))
+
+        getMatch(slug, cookie, matchId).andExpect(status().isNotFound)
+        assertFalse(matchId in playIdsOf(getPlays(slug, cookie, "running")))
+        assertFalse(matchId in playIdsOf(getPlays(slug, cookie, "recent")))
+        send(get("/api/circles/$slug/plays/latest").param("gameType", "TICHU"), cookie)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.playId").value(finishedId))
+        assertEquals(1, countPlays(slug))
+    }
+
+    @Test
     fun `abandon on a won match answers 409 match state and keeps it won`() {
         val slug = createCircle(uniqueSlug())
         val cookie = mockMvc.circleSession(slug, PASSWORD)
@@ -498,6 +525,8 @@ class TichuMatchIntegrationTest(
         val cookie = mockMvc.circleSession(slug, PASSWORD)
         val t = table(slug, cookie)
         val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+        recordMatchGame(slug, cookie, matchId, matchGame(0, t.anna, t.ben, t.cara, t.dan))
+            .andExpect(status().isCreated)
         recordMatchGame(slug, cookie, matchId, matchGame(0, t.anna, t.ben, t.cara, t.eva))
             .andExpect(status().isCreated)
 
@@ -509,6 +538,51 @@ class TichuMatchIntegrationTest(
             .andExpect(jsonPath("$.lineUp[2].playerId").value(t.cara.id))
             .andExpect(jsonPath("$.lineUp[3].playerId").value(t.dan.id))
             .andExpect(jsonPath("$.lineUp[3].name").value(t.dan.name))
+    }
+
+    @Test
+    fun `game one with a substitute makes the play's seats 0 to 3 that game's line-up, and the one who did not play leaves`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+
+        recordMatchGame(slug, cookie, matchId, matchGame(60, t.anna, t.ben, t.cara, t.eva))
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.lineUp[3].playerId").value(t.eva.id))
+        matchAction(slug, cookie, matchId, "abandon").andExpect(status().isOk)
+
+        send(get("/api/circles/$slug/plays/latest").param("gameType", "TICHU"), cookie)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.playId").value(matchId))
+            .andExpect(jsonPath("$.participants.length()").value(4))
+            .andExpect(jsonPath("$.participants[0].playerId").value(t.anna.id))
+            .andExpect(jsonPath("$.participants[1].playerId").value(t.ben.id))
+            .andExpect(jsonPath("$.participants[2].playerId").value(t.cara.id))
+            .andExpect(jsonPath("$.participants[3].playerId").value(t.eva.id))
+        getMatch(slug, cookie, matchId)
+            .andExpect(jsonPath("$.lineUp.length()").value(4))
+            .andExpect(jsonPath("$.lineUp[3].playerId").value(t.eva.id))
+            .andExpect(jsonPath("$.lineUp[3].name").value(t.eva.name))
+    }
+
+    @Test
+    fun `game one in another seat order makes the play's seats follow game one`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val t = table(slug, cookie)
+        val matchId = createMatchId(slug, cookie, 500, listOf(t.anna, t.ben, t.cara, t.dan))
+
+        recordMatchGame(slug, cookie, matchId, matchGame(60, t.ben, t.anna, t.cara, t.dan))
+            .andExpect(status().isCreated)
+        matchAction(slug, cookie, matchId, "abandon").andExpect(status().isOk)
+
+        send(get("/api/circles/$slug/plays/latest").param("gameType", "TICHU"), cookie)
+            .andExpect(jsonPath("$.participants.length()").value(4))
+            .andExpect(jsonPath("$.participants[0].playerId").value(t.ben.id))
+            .andExpect(jsonPath("$.participants[1].playerId").value(t.anna.id))
+            .andExpect(jsonPath("$.participants[2].playerId").value(t.cara.id))
+            .andExpect(jsonPath("$.participants[3].playerId").value(t.dan.id))
     }
 
     @Test

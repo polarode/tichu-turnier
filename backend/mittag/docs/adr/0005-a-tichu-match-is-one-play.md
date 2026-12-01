@@ -40,3 +40,5 @@ treat a Match as one Play without knowing what a Match is.
 - Rematch after a Match reseats its first Game's line-up (Play seats 0–3).
 - The glossary's **Game** is one deal, with its own line-up. A Standalone Game is a
   Play on its own, and a Game within a Match belongs to the Match's Play.
+- Abandoning a Match before its first Game deletes its Play: nothing was
+  played (as Rebel Princess's empty Play, #222).

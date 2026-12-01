@@ -51,10 +51,14 @@ async function recordGame(
     return toMatch(data);
 }
 
-/** Ends the Match as abandoned, without a body; answers the progress. */
-async function abandon(slug: string, playId: string): Promise<TichuMatch> {
-    const { data } = await apiClient.post<unknown>(`${matchUrl(slug, playId)}/abandon`);
-    return toMatch(data);
+/**
+ * Ends the Match as abandoned, without a body. Answers the progress, or null (204, no body) when the
+ * Match had no Game: the server discarded it.
+ */
+async function abandon(slug: string, playId: string): Promise<TichuMatch | null> {
+    const response = await apiClient.post<unknown>(`${matchUrl(slug, playId)}/abandon`);
+    if (response.status === 204) return null;
+    return toMatch(response.data);
 }
 
 /** Ends the Match as a draw, without a body; answers the progress. */

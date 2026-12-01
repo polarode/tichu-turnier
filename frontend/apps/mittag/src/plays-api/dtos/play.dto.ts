@@ -27,21 +27,24 @@ export type SeatDto = z.infer<typeof seatDtoSchema>;
 export const latestPlayDtoSchema = z.object({
     playId: z.string(),
     startedAt: z.string().datetime({ offset: true }),
+    lastActivityAt: z.string().datetime({ offset: true }),
     participants: seatDtoSchema.array(),
 });
 
 export type LatestPlayDto = z.infer<typeof latestPlayDtoSchema>;
 
 /**
- * `GET /api/circles/<slug>/plays/recent` answers the Circle's most recent Plays of any Game Type.
+ * `GET /api/circles/<slug>/plays/recent` answers the Circle's most recent Plays of any Game Type, and
+ * `GET /api/circles/<slug>/plays/running` the Plays still in progress, in the same shape.
  * `details` is the Game Type's own payload, opaque here: each descriptor parses it.
  */
-export const recentPlayDtoSchema = z.object({
+export const listedPlayDtoSchema = z.object({
     playId: z.string(),
     gameType: z.string(),
     startedAt: z.string().datetime({ offset: true }),
+    lastActivityAt: z.string().datetime({ offset: true }),
     participants: seatDtoSchema.array(),
     details: z.unknown().nullable(),
 });
 
-export type RecentPlayDto = z.infer<typeof recentPlayDtoSchema>;
+export type ListedPlayDto = z.infer<typeof listedPlayDtoSchema>;

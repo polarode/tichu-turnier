@@ -32,7 +32,7 @@ export function CircleHome({ slug }: { slug: string }) {
                             </Link>
                         ) : null}
                     </div>
-                    <PinnedMatches />
+                    <PinnedMatches slug={view.slug} />
                     <div className="flex flex-col gap-3 sm:flex-row">
                         <Link
                             to="/c/$slug/tichu/new"

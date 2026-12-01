@@ -21,7 +21,7 @@ export function MatchGameCard({ game }: { game: TichuMatchGame }) {
     ];
     return (
         <TichuGameCard
-            startedAt={game.recordedAt}
+            at={game.recordedAt}
             title={fillPlaceholders(t('tichu.match.gameTitle'), { n: String(game.number) })}
             teamScores={[first.score, second.score]}
             doubleWin={game.doubleWin}

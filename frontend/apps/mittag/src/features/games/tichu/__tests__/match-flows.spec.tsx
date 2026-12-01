@@ -44,6 +44,7 @@ vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
         recent: vi.fn(),
+        running: vi.fn(),
     },
 }));
 
@@ -86,6 +87,7 @@ describe('mittag match flows', () => {
         players.list.mockResolvedValue([]);
         plays.latest.mockResolvedValue(null);
         plays.recent.mockResolvedValue([]);
+        plays.running.mockResolvedValue([]);
         // The toast store is module-level: a toast from an earlier test would show again.
         toast.dismiss();
         circles.get.mockResolvedValue(shared);

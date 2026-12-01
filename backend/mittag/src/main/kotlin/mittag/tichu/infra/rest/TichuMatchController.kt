@@ -9,6 +9,7 @@ import mittag.tichu.application.api.GetTichuMatch
 import mittag.tichu.application.api.RecordTichuMatchGame
 import mittag.tichu.application.api.ReopenTichuMatch
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.GetMapping
 import org.springframework.web.bind.annotation.PathVariable
@@ -58,12 +59,16 @@ class TichuMatchController(
         @RequestBody body: TichuGameBody,
     ): TichuMatchDto = recordTichuMatchGame.record(body.toMatchCommand(actor, slug, PlayId(playId))).toDto()
 
+    /** 200 with the Match's progress when it is Abandoned; 204 with no body when it had no Game and is discarded. */
     @PostMapping("/{playId}/abandon")
     fun abandon(
         @AuthenticationPrincipal actor: Actor,
         @PathVariable("slug") slug: String,
         @PathVariable("playId") playId: String,
-    ): TichuMatchDto = abandonTichuMatch.abandon(actor, slug, PlayId(playId)).toDto()
+    ): ResponseEntity<TichuMatchDto> = when (val result = abandonTichuMatch.abandon(actor, slug, PlayId(playId))) {
+        is AbandonTichuMatch.Result.Abandoned -> ResponseEntity.ok(result.progress.toDto())
+        AbandonTichuMatch.Result.Discarded -> ResponseEntity.noContent().build()
+    }
 
     @PostMapping("/{playId}/draw")
     fun draw(

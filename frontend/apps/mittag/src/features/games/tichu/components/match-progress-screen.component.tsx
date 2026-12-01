@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate, useSearch } from '@tanstack/react-router';
-import { Badge, type BadgeProps } from '@tichu/ui/badge.tsx';
+import { Badge } from '@tichu/ui/badge.tsx';
 import { toast } from '@tichu/ui/sonner.tsx';
 import { useState } from 'react';
 
@@ -16,6 +16,7 @@ import {
 } from '@/features/games/tichu/components/match-tie.component.tsx';
 import { MATCH_ACTION_LABEL, type MatchAction } from '@/features/games/tichu/match-action.ts';
 import { currentLineUp } from '@/features/games/tichu/match-progress.ts';
+import { MATCH_STATUS_BADGE } from '@/features/games/tichu/match-status.ts';
 import {
     useAbandonTichuMatch,
     useDrawTichuMatch,
@@ -32,17 +33,6 @@ import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { CircleAccess } from '@/vocabulary/circle-access.enum.ts';
 import { MatchStatus } from '@/vocabulary/match-status.enum.ts';
-
-/** The badge tone and label of each status. */
-const STATUS: Record<
-    MatchStatus,
-    { variant: NonNullable<BadgeProps['variant']>; label: TranslationKey }
-> = {
-    [MatchStatus.RUNNING]: { variant: 'secondary', label: 'tichu.match.statusRunning' },
-    [MatchStatus.WON]: { variant: 'success', label: 'tichu.match.statusWon' },
-    [MatchStatus.DRAW]: { variant: 'warning', label: 'tichu.match.statusDraw' },
-    [MatchStatus.ABANDONED]: { variant: 'muted', label: 'tichu.match.statusAbandoned' },
-};
 
 /** What each action's confirmation says and what the toast reports; the button reads `MATCH_ACTION_LABEL`. */
 const CONFIRMATION: Record<
@@ -73,6 +63,17 @@ const CONFIRMATION: Record<
         done: 'tichu.match.reopenedToast',
     },
 };
+
+/**
+ * The confirmation's text: abandoning a Match with no Game discards it, which the dialog says; every
+ * other action reads `CONFIRMATION`.
+ */
+function descriptionOf(action: MatchAction, match: TichuMatch): TranslationKey {
+    if (action === 'abandon' && match.games.length === 0) {
+        return 'tichu.match.abandonDiscardDescription';
+    }
+    return CONFIRMATION[action].description;
+}
 
 /** The progress screen of a Match: its status, both Sides, the Games and the Match's actions. Gated like the Circle home. */
 export function MatchProgressScreen({ slug, playId }: { slug: string; playId: string }) {
@@ -144,6 +145,13 @@ function MatchView({
             replace: true,
         });
 
+    /** A Match with no Game was discarded by its abandon: Home opens, the Match and its draft are gone. */
+    const discarded = () => {
+        clearTichuDraft(tichuMatchDraftKey(slug, playId));
+        toast(t('tichu.match.discardedToast'));
+        void navigate({ to: '/c/$slug', params: { slug } });
+    };
+
     /**
      * Runs one action; a failure is shown and the Match is fetched again, so the screen shows what stands.
      * Ending the Match (abandon or draw) drops the draft of its next Game, which can no longer be played.
@@ -151,7 +159,11 @@ function MatchView({
     const run = (action: MatchAction, onDone?: () => void) => {
         setFailure(null);
         mutations[action].mutate(undefined, {
-            onSuccess: () => {
+            onSuccess: (result) => {
+                if (result === null) {
+                    discarded();
+                    return;
+                }
                 if (action !== 'reopen') clearTichuDraft(tichuMatchDraftKey(slug, playId));
                 toast(t(CONFIRMATION[action].done));
                 onDone?.();
@@ -171,7 +183,7 @@ function MatchView({
         : access === CircleAccess.OWNER
           ? ['reopen']
           : [];
-    const status = STATUS[match.status];
+    const status = MATCH_STATUS_BADGE[match.status];
     const winner = match.status === MatchStatus.WON ? match.winningSide : null;
 
     return (
@@ -220,7 +232,7 @@ function MatchView({
             {confirming !== null ? (
                 <ConfirmDialog
                     titleKey={CONFIRMATION[confirming].title}
-                    descriptionKey={CONFIRMATION[confirming].description}
+                    descriptionKey={descriptionOf(confirming, match)}
                     confirmLabelKey={MATCH_ACTION_LABEL[confirming]}
                     destructive={CONFIRMATION[confirming].destructive}
                     disabled={mutations[confirming].isPending}

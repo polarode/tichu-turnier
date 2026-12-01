@@ -290,23 +290,38 @@ describe('TichuMatchesRepository', () => {
         });
     });
 
-    it('abandons, draws and reopens a Match on their own endpoints without a body', async () => {
-        mock.onPost(`${MATCH_URL}/abandon`).reply(200, progressWire({ status: 'ABANDONED' }));
+    it('abandons a Match that has Games and maps its progress as abandoned, without a body', async () => {
+        mock.onPost(`${MATCH_URL}/abandon`).reply(
+            200,
+            progressWire({ status: 'ABANDONED', games: [gameWire], totals: [150, -50] }),
+        );
+
+        const abandoned = await TichuMatchesRepository.abandon('mittag runde', 'play-9');
+
+        expect(abandoned).toMatchObject({ status: 'ABANDONED', games: [gameDomain] });
+        expect(mock.history.post[0]!.url).toBe(`${MATCH_URL}/abandon`);
+        expect(mock.history.post[0]!.data).toBeUndefined();
+    });
+
+    it('answers null when abandoning a Match with no Game discards it (204 without a body)', async () => {
+        mock.onPost(`${MATCH_URL}/abandon`).reply(204);
+
+        await expect(TichuMatchesRepository.abandon('mittag runde', 'play-9')).resolves.toBeNull();
+    });
+
+    it('draws and reopens a Match on their own endpoints without a body', async () => {
         mock.onPost(`${MATCH_URL}/draw`).reply(
             200,
             progressWire({ status: 'DRAW', tie: true, finishedAt: '2026-11-29T20:20:00Z' }),
         );
         mock.onPost(`${MATCH_URL}/reopen`).reply(200, progressWire());
 
-        const abandoned = await TichuMatchesRepository.abandon('mittag runde', 'play-9');
         const drawn = await TichuMatchesRepository.draw('mittag runde', 'play-9');
         const reopened = await TichuMatchesRepository.reopen('mittag runde', 'play-9');
 
-        expect(abandoned.status).toBe('ABANDONED');
         expect(drawn).toMatchObject({ status: 'DRAW', tie: true, winningSide: null });
         expect(reopened.status).toBe('RUNNING');
         expect(mock.history.post.map((request) => request.url)).toEqual([
-            `${MATCH_URL}/abandon`,
             `${MATCH_URL}/draw`,
             `${MATCH_URL}/reopen`,
         ]);

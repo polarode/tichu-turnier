@@ -1,6 +1,6 @@
-import type { GameType, LatestPlay, RecentPlay } from '@/domain/play.domain.ts';
-import { latestPlayDtoSchema, recentPlayDtoSchema } from '@/plays-api/dtos/play.dto.ts';
-import { latestPlayFromDto, recentPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
+import type { GameType, LatestPlay, ListedPlay } from '@/domain/play.domain.ts';
+import { latestPlayDtoSchema, listedPlayDtoSchema } from '@/plays-api/dtos/play.dto.ts';
+import { latestPlayFromDto, listedPlayFromDto } from '@/plays-api/mappers/play.mapper.ts';
 import { apiClient } from '@/shared/api/api-client.ts';
 
 /**
@@ -21,13 +21,20 @@ async function latest(slug: string, gameType: GameType): Promise<LatestPlay | nu
     return latestPlayFromDto(latestPlayDtoSchema.parse(response.data));
 }
 
-/** The Circle's most recent Plays of any Game Type, newest first, as the server orders them. */
-async function recent(slug: string): Promise<RecentPlay[]> {
+/** The Circle's most recent Plays of any Game Type, newest activity first, as the server orders them. */
+async function recent(slug: string): Promise<ListedPlay[]> {
     const { data } = await apiClient.get<unknown>(`${playsUrl(slug)}/recent`);
-    return recentPlayDtoSchema.array().parse(data).map(recentPlayFromDto);
+    return listedPlayDtoSchema.array().parse(data).map(listedPlayFromDto);
+}
+
+/** The Circle's Plays still in progress (running Matches), newest activity first, as the server orders them. */
+async function running(slug: string): Promise<ListedPlay[]> {
+    const { data } = await apiClient.get<unknown>(`${playsUrl(slug)}/running`);
+    return listedPlayDtoSchema.array().parse(data).map(listedPlayFromDto);
 }
 
 export const PlaysRepository = {
     latest,
     recent,
+    running,
 };

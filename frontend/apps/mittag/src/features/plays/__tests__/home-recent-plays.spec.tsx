@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { AuthRepository } from '@/auth-api/auth.repository.ts';
 import { CirclesRepository } from '@/circles-api/circles.repository.ts';
-import type { RecentPlay } from '@/domain/play.domain.ts';
+import type { ListedPlay } from '@/domain/play.domain.ts';
 import { PlaysRepository } from '@/plays-api/plays.repository.ts';
 import { ApiError, UNKNOWN_ERROR_CODE } from '@/shared/api/api-error.ts';
 import { renderApp } from '@/test-helpers/render-app.tsx';
@@ -33,6 +33,7 @@ vi.mock('@/plays-api/plays.repository.ts', () => ({
     PlaysRepository: {
         latest: vi.fn(),
         recent: vi.fn(),
+        running: vi.fn(),
     },
 }));
 
@@ -54,7 +55,7 @@ const shared = {
 const NOW = new Date(2026, 10, 30, 12, 0);
 
 /** Seats 0 and 2 are Players, seats 1 and 3 Guests, so both kinds show on every Tichu card. */
-function seated(names: [string, string, string, string]): RecentPlay['participants'] {
+function seated(names: [string, string, string, string]): ListedPlay['participants'] {
     return names.map((name, seat) => ({
         seat,
         participant:
@@ -80,11 +81,12 @@ const SEATS_DOUBLE_WIN = [
     { seat: 3, position: null, call: 'NONE', bombs: 0 },
 ];
 
-const RECENT: RecentPlay[] = [
+const RECENT: ListedPlay[] = [
     {
         playId: 'play-5',
         gameType: 'TICHU',
         startedAt: new Date(2026, 10, 30, 10, 0),
+        lastActivityAt: new Date(2026, 10, 30, 10, 0),
         participants: seated(['Mira', 'Tim', 'Uwe', 'Vera']),
         details: {
             beschiss: false,
@@ -100,6 +102,7 @@ const RECENT: RecentPlay[] = [
         playId: 'play-1',
         gameType: 'TICHU',
         startedAt: new Date(2026, 10, 30, 9, 15),
+        lastActivityAt: new Date(2026, 10, 30, 9, 15),
         participants: seated(['Anna', 'Ben', 'Carl', 'Dora']),
         details: {
             beschiss: false,
@@ -115,6 +118,7 @@ const RECENT: RecentPlay[] = [
         playId: 'play-2',
         gameType: 'MAHJONG',
         startedAt: new Date(2026, 10, 30, 8, 0),
+        lastActivityAt: new Date(2026, 10, 30, 8, 0),
         // Listed out of seat order on purpose: the card reads them by seat.
         participants: [
             { seat: 1, participant: { kind: 'guest', name: 'Jule' } },
@@ -126,6 +130,7 @@ const RECENT: RecentPlay[] = [
         playId: 'play-3',
         gameType: 'TICHU',
         startedAt: new Date(2026, 10, 29, 22, 5),
+        lastActivityAt: new Date(2026, 10, 29, 22, 5),
         participants: seated(['Eva', 'Finn', 'Gil', 'Hanna']),
         details: {
             beschiss: true,
@@ -140,16 +145,18 @@ const RECENT: RecentPlay[] = [
         playId: 'play-4',
         gameType: 'TICHU',
         startedAt: new Date(2026, 10, 29, 20, 0),
+        lastActivityAt: new Date(2026, 10, 29, 20, 0),
         participants: seated(['Kai', 'Lea', 'Mo', 'Nia']),
         details: { beschiss: 'nein' },
     },
 ];
 
 /** A Tichu Play recorded before the seat details existed: scores only. */
-const OLD_SHAPE: RecentPlay = {
+const OLD_SHAPE: ListedPlay = {
     playId: 'play-old',
     gameType: 'TICHU',
     startedAt: new Date(2026, 10, 30, 7, 0),
+    lastActivityAt: new Date(2026, 10, 30, 7, 0),
     participants: seated(['Mira', 'Tim', 'Uwe', 'Vera']),
     details: {
         teams: [
@@ -168,6 +175,7 @@ describe('Circle home recent Plays', () => {
         auth.session.mockRejectedValue(noSession());
         circles.get.mockResolvedValue(shared);
         plays.latest.mockResolvedValue(null);
+        plays.running.mockResolvedValue([]);
     });
 
     afterEach(() => {
@@ -345,6 +353,160 @@ describe('Circle home recent Plays', () => {
         expect(screen.queryByText('Kommt bald')).not.toBeInTheDocument();
     });
 
+    describe('Match cards and the running Matches', () => {
+        /** A Match to 500 still running: 620 against 480 after two Games, Anna and Ben against Carl and Dora. */
+        const RUNNING_MATCH: ListedPlay = {
+            playId: 'play-m1',
+            gameType: 'TICHU',
+            startedAt: new Date(2026, 10, 30, 9, 0),
+            lastActivityAt: new Date(2026, 10, 30, 11, 40),
+            participants: seated(['Anna', 'Ben', 'Carl', 'Dora']),
+            details: {
+                kind: 'MATCH',
+                target: 500,
+                status: 'RUNNING',
+                winningSide: null,
+                totals: [620, 480],
+                gameCount: 2,
+            },
+        };
+
+        /** A Match to 1000 won by Side 2 (seats 2 and 3) after seven Games. Started yesterday. */
+        const WON_MATCH: ListedPlay = {
+            playId: 'play-m2',
+            gameType: 'TICHU',
+            startedAt: new Date(2026, 10, 29, 18, 0),
+            lastActivityAt: new Date(2026, 10, 29, 21, 30),
+            participants: seated(['Eva', 'Finn', 'Gil', 'Hanna']),
+            details: {
+                kind: 'MATCH',
+                target: 1000,
+                status: 'WON',
+                winningSide: 1,
+                totals: [640, 1010],
+                gameCount: 7,
+            },
+        };
+
+        /** A Match that was abandoned after three Games: both totals stay plain, neither is the winner. */
+        const ABANDONED_MATCH: ListedPlay = {
+            playId: 'play-m3',
+            gameType: 'TICHU',
+            startedAt: new Date(2026, 10, 29, 17, 0),
+            lastActivityAt: new Date(2026, 10, 29, 19, 15),
+            participants: seated(['Ola', 'Paul', 'Rita', 'Sven']),
+            details: {
+                kind: 'MATCH',
+                target: 500,
+                status: 'ABANDONED',
+                winningSide: null,
+                totals: [300, 250],
+                gameCount: 3,
+            },
+        };
+
+        /** A Standalone Game started yesterday evening and last changed this morning. */
+        const STARTED_YESTERDAY_ACTIVE_TODAY: ListedPlay = {
+            playId: 'play-8',
+            gameType: 'TICHU',
+            startedAt: new Date(2026, 10, 29, 23, 30),
+            lastActivityAt: new Date(2026, 10, 30, 9, 5),
+            participants: seated(['Mira', 'Tim', 'Uwe', 'Vera']),
+            details: {
+                beschiss: false,
+                doubleWin: false,
+                teams: [
+                    { baseScore: 50, score: 90 },
+                    { baseScore: 40, score: 10 },
+                ],
+            },
+        };
+
+        it('pins a running Match at the top of Home as a card that links to its progress', async () => {
+            plays.running.mockResolvedValue([RUNNING_MATCH]);
+            plays.recent.mockResolvedValue(RECENT);
+            renderApp('/c/freitagsrunde');
+
+            expect(
+                await screen.findByRole('heading', { name: 'Läuft gerade' }),
+            ).toBeInTheDocument();
+            const card = screen.getByRole('link', { name: /Match bis 500/ });
+            expect(card).toHaveAttribute('href', '/c/freitagsrunde/tichu/match/play-m1');
+            expect(within(card).getByText('Läuft')).toBeInTheDocument();
+            expect(within(card).getByText('11:40')).toBeInTheDocument();
+            expect(within(card).getByText('Tichu', { selector: 'span' })).toBeInTheDocument();
+            expect(within(card).getByText('620')).toHaveClass('font-bold');
+            expect(within(card).getByText('480')).toHaveClass('font-normal');
+            expect(within(card).getByText('Anna')).toBeInTheDocument();
+            expect(within(card).getByText('Dora')).toBeInTheDocument();
+            expect(within(card).getByText('2 Spiele')).toBeInTheDocument();
+        });
+
+        it('shows no pinned area while no Match is running', async () => {
+            plays.running.mockResolvedValue([]);
+            plays.recent.mockResolvedValue(RECENT);
+            renderApp('/c/freitagsrunde');
+
+            await screen.findByText('Ivo');
+            expect(screen.queryByRole('heading', { name: 'Läuft gerade' })).not.toBeInTheDocument();
+            expect(screen.queryByText('Läuft')).not.toBeInTheDocument();
+        });
+
+        it('shows an alert for a failed running load while the recent list still shows', async () => {
+            plays.running.mockRejectedValue(
+                new ApiError({
+                    code: UNKNOWN_ERROR_CODE,
+                    status: 500,
+                    field: null,
+                    message: 'boom',
+                }),
+            );
+            plays.recent.mockResolvedValue(RECENT);
+            renderApp('/c/freitagsrunde');
+
+            expect(await screen.findByRole('alert')).toBeInTheDocument();
+            expect(await screen.findByText('Ivo')).toBeInTheDocument();
+        });
+
+        it('lists a finished Won Match as a card with the winner bold and links it to its progress', async () => {
+            plays.recent.mockResolvedValue([WON_MATCH]);
+            renderApp('/c/freitagsrunde');
+
+            const card = await screen.findByRole('link', { name: /Match bis 1000/ });
+            expect(card).toHaveAttribute('href', '/c/freitagsrunde/tichu/match/play-m2');
+            expect(within(card).getByText('Gewonnen')).toBeInTheDocument();
+            expect(within(card).getByText('1010')).toHaveClass('font-bold');
+            expect(within(card).getByText('640')).toHaveClass('font-normal');
+            expect(within(card).getByText('7 Spiele')).toBeInTheDocument();
+            expect(within(card).getByText('Hanna')).toBeInTheDocument();
+        });
+
+        it('keeps both totals plain on an abandoned Match', async () => {
+            plays.recent.mockResolvedValue([ABANDONED_MATCH]);
+            renderApp('/c/freitagsrunde');
+
+            const card = await screen.findByRole('link', { name: /Match bis 500/ });
+            expect(within(card).getByText('Abgebrochen')).toBeInTheDocument();
+            expect(within(card).getByText('300')).toHaveClass('font-normal');
+            expect(within(card).getByText('250')).toHaveClass('font-normal');
+            expect(within(card).getByText('3 Spiele')).toBeInTheDocument();
+        });
+
+        it('groups a Play under the day of its last activity, not of its start', async () => {
+            plays.recent.mockResolvedValue([STARTED_YESTERDAY_ACTIVE_TODAY]);
+            renderApp('/c/freitagsrunde');
+
+            const today = (await screen.findByRole('heading', { level: 3, name: 'Heute' })).closest(
+                'section',
+            )!;
+            expect(within(today).getByText('09:05')).toBeInTheDocument();
+            expect(
+                screen.queryByRole('heading', { level: 3, name: 'Gestern' }),
+            ).not.toBeInTheDocument();
+            expect(screen.queryByText('23:30')).not.toBeInTheDocument();
+        });
+    });
+
     describe('refresh', () => {
         beforeEach(() => {
             // Background polling runs on the interval timer, so that one timer is faked too.
@@ -359,6 +521,7 @@ describe('Circle home recent Plays', () => {
                     playId: 'play-6',
                     gameType: 'MAHJONG',
                     startedAt: new Date(2026, 10, 30, 11, 50),
+                    lastActivityAt: new Date(2026, 10, 30, 11, 50),
                     participants: [
                         { seat: 0, participant: { kind: 'player', playerId: 'p-8', name: 'Nora' } },
                         { seat: 1, participant: { kind: 'guest', name: 'Otto' } },

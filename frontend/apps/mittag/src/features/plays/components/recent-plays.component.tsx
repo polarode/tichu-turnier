@@ -1,17 +1,15 @@
 import { Button } from '@tichu/ui/button.tsx';
 import { useState } from 'react';
 
-import type { RecentPlay } from '@/domain/play.domain.ts';
-import { GAMES } from '@/features/games/games.ts';
-import { GenericPlayCard } from '@/features/plays/components/generic-play-card.component.tsx';
+import { PlayCardFor } from '@/features/plays/components/play-card-for.component.tsx';
 import { dayLabel, groupByDay } from '@/features/plays/day-groups.ts';
 import { useRecentPlaysQuery } from '@/features/plays/hooks/play-queries.hook.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
- * The Circle's last Plays, grouped by day. A background refresh that fails keeps the list on
- * screen; only a failed first load shows an error line.
+ * The Circle's last Plays, grouped by the day of their last activity. A background refresh that fails
+ * keeps the list on screen; only a failed first load shows an error line.
  */
 export function RecentPlaysList({ slug }: { slug: string }) {
     const { t, locale } = useI18n();
@@ -53,26 +51,13 @@ export function RecentPlaysList({ slug }: { slug: string }) {
                     </h3>
                     <ul className="flex flex-col gap-1.5">
                         {group.plays.map((play) => (
-                            <RecentPlayRow key={play.playId} play={play} />
+                            <li key={play.playId}>
+                                <PlayCardFor play={play} slug={slug} />
+                            </li>
                         ))}
                     </ul>
                 </section>
             ))}
         </section>
-    );
-}
-
-/** One Play: its Game Type's own card, or the generic card for a Game Type without one. */
-function RecentPlayRow({ play }: { play: RecentPlay }) {
-    const { t } = useI18n();
-    const game = GAMES.find((item) => item.type === play.gameType);
-    return (
-        <li>
-            {game ? (
-                <game.PlayCard play={play} />
-            ) : (
-                <GenericPlayCard play={play} gameName={t('plays.otherGame')} />
-            )}
-        </li>
     );
 }

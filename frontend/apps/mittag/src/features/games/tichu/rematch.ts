@@ -5,12 +5,15 @@ import {
     toDraftSeats,
 } from '@/features/games/tichu/tichu-draft.ts';
 
-/** How long after its start the latest Tichu Play's line-up can be repeated with a Rematch. */
+/** How long after its last activity the latest Tichu Play's line-up can be repeated with a Rematch. */
 const REMATCH_WINDOW_MS = 2 * 60 * 60 * 1000;
 
-/** Whether a Play that started at `startedAt` is still within the Rematch window at `now`. */
-export function isRematchOpen(startedAt: Date, now: Date): boolean {
-    return now.getTime() - startedAt.getTime() <= REMATCH_WINDOW_MS;
+/**
+ * Whether a latest Play whose last activity was at `lastActivityAt` (its last Game, or its start) is
+ * still within the Rematch window at `now`.
+ */
+export function isRematchOpen(lastActivityAt: Date, now: Date): boolean {
+    return now.getTime() - lastActivityAt.getTime() <= REMATCH_WINDOW_MS;
 }
 
 /** The latest Play's line-up as the draft holds it: seats 0–3 by number, a Player by id, a Guest by name. */

@@ -8,18 +8,18 @@ import { useI18n } from '@/shared/i18n/i18n.context.tsx';
  * The frame of every recent Play and of a Tichu Match's Game: a small card whose header holds,
  * on the left, an optional title and the time of day and, on the right, the status chips followed
  * by the Game Type's name as the rightmost chip (omitted when no `gameName` is given); then the
- * card's own rows. `startedAt` is the time shown: a Play's start, or a Game's recording.
+ * card's own rows. `at` is the time shown: a Play's last activity, or a Game's recording.
  */
 export function PlayCardFrame({
-    startedAt,
+    at,
     gameName,
     title,
     chips,
     children,
 }: {
-    startedAt: Date;
+    at: Date;
     gameName?: string;
-    /** Shown before the time, such as "Game 2". */
+    /** Shown before the time, such as "Game 2" or "Match to 500". */
     title?: ReactNode;
     chips?: ReactNode;
     children: ReactNode;
@@ -32,7 +32,7 @@ export function PlayCardFrame({
                     {title !== undefined ? (
                         <span className="font-semibold text-card-foreground">{title}</span>
                     ) : null}
-                    <time dateTime={startedAt.toISOString()}>{timeOfDay(startedAt, locale)}</time>
+                    <time dateTime={at.toISOString()}>{timeOfDay(at, locale)}</time>
                 </span>
                 <span className="flex flex-wrap items-center justify-end gap-1">
                     {chips}

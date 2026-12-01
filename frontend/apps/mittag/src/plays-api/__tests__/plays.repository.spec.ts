@@ -21,6 +21,7 @@ describe('PlaysRepository', () => {
         }).reply(200, {
             playId: 'play-7',
             startedAt: '2026-11-29T19:30:00Z',
+            lastActivityAt: '2026-11-29T20:05:00Z',
             participants: [
                 { seat: 0, playerId: 'player-1', name: 'Anna', guestName: null },
                 { seat: 1, playerId: null, name: null, guestName: 'Gerd' },
@@ -32,6 +33,7 @@ describe('PlaysRepository', () => {
         await expect(PlaysRepository.latest('my circle', 'TICHU')).resolves.toEqual({
             playId: 'play-7',
             startedAt: new Date('2026-11-29T19:30:00Z'),
+            lastActivityAt: new Date('2026-11-29T20:05:00Z'),
             participants: [
                 {
                     seat: 0,
@@ -62,6 +64,7 @@ describe('PlaysRepository', () => {
         mock.onGet('/api/circles/mittag-runde/plays/latest').reply(200, {
             playId: 'play-8',
             startedAt: 'yesterday',
+            lastActivityAt: 'yesterday',
             participants: [{ seat: 0, playerId: 7, name: null, guestName: null }],
         });
 
@@ -74,6 +77,7 @@ describe('PlaysRepository', () => {
                 playId: 'play-7',
                 gameType: 'TICHU',
                 startedAt: '2026-11-29T19:30:00Z',
+                lastActivityAt: '2026-11-29T20:05:00Z',
                 participants: [{ seat: 0, playerId: 'player-1', name: 'Anna', guestName: null }],
                 details: { beschiss: false, teams: [] },
             },
@@ -81,6 +85,7 @@ describe('PlaysRepository', () => {
                 playId: 'play-8',
                 gameType: 'MAHJONG',
                 startedAt: '2026-11-29T20:00:00Z',
+                lastActivityAt: '2026-11-29T20:00:00Z',
                 participants: [{ seat: 0, playerId: null, name: null, guestName: 'Gerd' }],
                 details: null,
             },
@@ -91,6 +96,7 @@ describe('PlaysRepository', () => {
                 playId: 'play-7',
                 gameType: 'TICHU',
                 startedAt: new Date('2026-11-29T19:30:00Z'),
+                lastActivityAt: new Date('2026-11-29T20:05:00Z'),
                 participants: [
                     {
                         seat: 0,
@@ -103,11 +109,56 @@ describe('PlaysRepository', () => {
                 playId: 'play-8',
                 gameType: 'MAHJONG',
                 startedAt: new Date('2026-11-29T20:00:00Z'),
+                lastActivityAt: new Date('2026-11-29T20:00:00Z'),
                 participants: [{ seat: 0, participant: { kind: 'guest', name: 'Gerd' } }],
                 details: null,
             },
         ]);
         expect(mock.history.get[0]!.url).toBe('/api/circles/my%20circle/plays/recent');
+    });
+
+    it('reads the running Plays of a Circle by the encoded slug and maps each, its Match details kept as they came', async () => {
+        mock.onGet('/api/circles/my%20circle/plays/running').reply(200, [
+            {
+                playId: 'play-9',
+                gameType: 'TICHU',
+                startedAt: '2026-11-30T18:00:00Z',
+                lastActivityAt: '2026-11-30T19:45:00Z',
+                participants: [{ seat: 0, playerId: 'player-1', name: 'Anna', guestName: null }],
+                details: {
+                    kind: 'MATCH',
+                    target: 500,
+                    status: 'RUNNING',
+                    winningSide: null,
+                    totals: [620, 480],
+                    gameCount: 2,
+                },
+            },
+        ]);
+
+        await expect(PlaysRepository.running('my circle')).resolves.toEqual([
+            {
+                playId: 'play-9',
+                gameType: 'TICHU',
+                startedAt: new Date('2026-11-30T18:00:00Z'),
+                lastActivityAt: new Date('2026-11-30T19:45:00Z'),
+                participants: [
+                    {
+                        seat: 0,
+                        participant: { kind: 'player', playerId: 'player-1', name: 'Anna' },
+                    },
+                ],
+                details: {
+                    kind: 'MATCH',
+                    target: 500,
+                    status: 'RUNNING',
+                    winningSide: null,
+                    totals: [620, 480],
+                    gameCount: 2,
+                },
+            },
+        ]);
+        expect(mock.history.get[0]!.url).toBe('/api/circles/my%20circle/plays/running');
     });
 
     it('answers an empty list when the Circle has no recent Plays', async () => {

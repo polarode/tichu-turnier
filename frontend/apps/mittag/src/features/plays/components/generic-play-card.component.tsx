@@ -1,4 +1,4 @@
-import type { RecentPlay } from '@/domain/play.domain.ts';
+import type { ListedPlay } from '@/domain/play.domain.ts';
 import { ParticipantNames } from '@/features/plays/components/participant-names.component.tsx';
 import { PlayCardFrame } from '@/features/plays/components/play-card.component.tsx';
 
@@ -7,10 +7,10 @@ import { PlayCardFrame } from '@/features/plays/components/play-card.component.t
  * seat order, Guests in italics. Used for a Game Type with no card, and for a Play whose details
  * cannot be read.
  */
-export function GenericPlayCard({ play, gameName }: { play: RecentPlay; gameName: string }) {
+export function GenericPlayCard({ play, gameName }: { play: ListedPlay; gameName: string }) {
     const seated = [...play.participants].sort((a, b) => a.seat - b.seat);
     return (
-        <PlayCardFrame startedAt={play.startedAt} gameName={gameName}>
+        <PlayCardFrame at={play.lastActivityAt} gameName={gameName}>
             <p className="mt-1 leading-snug">
                 <ParticipantNames seats={seated} />
             </p>

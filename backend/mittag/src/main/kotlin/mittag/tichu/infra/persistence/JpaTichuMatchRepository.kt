@@ -17,6 +17,8 @@ class JpaTichuMatchRepository(
         return match
     }
 
+    override fun delete(playId: PlayId) = springData.deleteById(playId.value)
+
     override fun find(playId: PlayId): TichuMatch? = springData.findById(playId.value).orElse(null)?.toDomain()
 
     /** Locks the Match's row: must run inside the transaction of the command that changes the Match. */

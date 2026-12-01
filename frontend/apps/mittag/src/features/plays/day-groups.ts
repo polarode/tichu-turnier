@@ -1,18 +1,21 @@
-import type { RecentPlay } from '@/domain/play.domain.ts';
+import type { ListedPlay } from '@/domain/play.domain.ts';
 import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
 import { INTL_LOCALES, type Locale } from '@/shared/i18n/locale.ts';
 
 /** The Plays of one local calendar day, in the order they came, and that day's local midnight. */
 export interface DayGroup {
     day: Date;
-    plays: RecentPlay[];
+    plays: ListedPlay[];
 }
 
-/** Groups the Plays by their local calendar day. The order of the input is kept, so newest-first stays newest-first. */
-export function groupByDay(plays: RecentPlay[]): DayGroup[] {
+/**
+ * Groups the Plays by the local calendar day of their last activity. The order of the input is kept, so
+ * newest-first stays newest-first.
+ */
+export function groupByDay(plays: ListedPlay[]): DayGroup[] {
     const groups = new Map<number, DayGroup>();
     for (const play of plays) {
-        const day = startOfDay(play.startedAt);
+        const day = startOfDay(play.lastActivityAt);
         const group = groups.get(day.getTime());
         if (group) group.plays.push(play);
         else groups.set(day.getTime(), { day, plays: [play] });

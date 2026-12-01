@@ -4,6 +4,7 @@ import mittag.core.application.usecase.CircleAccessPolicy
 import mittag.core.application.usecase.CircleFixture
 import mittag.core.application.usecase.FIXED_NOW
 import mittag.core.application.usecase.InMemoryPlayRepository
+import mittag.core.application.api.PlayerSeat
 import mittag.core.application.usecase.SequentialIdGenerator
 import mittag.core.domain.Actor
 import mittag.core.domain.GuestParticipant
@@ -18,6 +19,8 @@ import mittag.core.vocabulary.InvalidFieldException
 import mittag.core.vocabulary.InvalidLineUpException
 import mittag.core.vocabulary.NotFoundException
 import mittag.tichu.application.api.AbandonTichuMatch
+import mittag.tichu.application.api.AbandonTichuMatch.Result.Abandoned
+import mittag.tichu.application.api.AbandonTichuMatch.Result.Discarded
 import mittag.tichu.application.api.CreateTichuMatch
 import mittag.tichu.application.api.DrawTichuMatch
 import mittag.tichu.application.api.ReopenTichuMatch
@@ -52,6 +55,7 @@ class TichuMatchUseCasesTest {
     private val anna = fixture.addPlayer("lunch-crew", fixture.owner, "Anna")
     private val ben = fixture.addPlayer("lunch-crew", fixture.owner, "Ben")
     private val cem = fixture.addPlayer("lunch-crew", fixture.owner, "Cem")
+    private val dan = fixture.addPlayer("lunch-crew", fixture.owner, "Dan")
     private val eva = fixture.addPlayer("lunch-crew", fixture.owner, "Eva")
     private val plays = InMemoryPlayRepository()
     private val matches = InMemoryTichuMatchRepository()
@@ -151,6 +155,51 @@ class TichuMatchUseCasesTest {
     }
 
     @Test
+    fun `game one with a substitute in the fourth seat makes seats 0 to 3 its line-up and the one who did not play leaves`() {
+        val created = createMatch(seats = listOf(createSeat(anna), createSeat(ben), createSeat(cem), createSeat(dan)))
+
+        val afterGameOne = recordGame(
+            created.playId,
+            base0 = 60,
+            base1 = 40,
+            line = listOf(playerSeat(anna), playerSeat(ben), playerSeat(cem), playerSeat(eva)),
+        )
+
+        assertEquals(
+            listOf(
+                PlayerParticipant(0, PlayerId(anna.id.value)),
+                PlayerParticipant(1, PlayerId(ben.id.value)),
+                PlayerParticipant(2, PlayerId(cem.id.value)),
+                PlayerParticipant(3, PlayerId(eva.id.value)),
+            ),
+            plays.find(created.playId)?.participants,
+        )
+        assertEquals(PlayerId(eva.id.value), (afterGameOne.lineUp[3] as PlayerSeat).playerId)
+    }
+
+    @Test
+    fun `game one in another seat order makes seats 0 to 3 follow game one, not the start line-up`() {
+        val created = createMatch(seats = listOf(createSeat(anna), createSeat(ben), createSeat(cem), createSeat(dan)))
+
+        recordGame(
+            created.playId,
+            base0 = 60,
+            base1 = 40,
+            line = listOf(playerSeat(ben), playerSeat(anna), playerSeat(cem), playerSeat(dan)),
+        )
+
+        assertEquals(
+            listOf(
+                PlayerParticipant(0, PlayerId(ben.id.value)),
+                PlayerParticipant(1, PlayerId(anna.id.value)),
+                PlayerParticipant(2, PlayerId(cem.id.value)),
+                PlayerParticipant(3, PlayerId(dan.id.value)),
+            ),
+            plays.find(created.playId)?.participants,
+        )
+    }
+
+    @Test
     fun `a guest named like an existing guest of the play, in other case and spacing, does not join it again`() {
         val created = createMatch()
         recordGame(created.playId, base0 = 60, base1 = 40)
@@ -242,13 +291,28 @@ class TichuMatchUseCasesTest {
     }
 
     @Test
+    fun `abandoning a match with no games discards it, so its play is gone and it is not found afterwards`() {
+        val created = createMatch()
+
+        val result = abandonUseCase.abandon(SharedLoginActor(circle.id), "lunch-crew", created.playId)
+
+        assertEquals(Discarded, result)
+        assertNull(plays.find(created.playId))
+        assertNull(matches.find(created.playId))
+        assertEquals(emptyList(), plays.findRunning(circle.id))
+        assertFailsWith<NotFoundException> {
+            getUseCase.progress(SharedLoginActor(circle.id), "lunch-crew", created.playId)
+        }
+    }
+
+    @Test
     fun `abandoning a running match ends its play at the clock and keeps its last activity`() {
         val created = createMatch()
         clock.now = Instant.parse("2026-01-01T13:00:00Z")
         recordGame(created.playId, base0 = 60, base1 = 40)
         clock.now = Instant.parse("2026-01-01T14:00:00Z")
 
-        val abandoned = abandonUseCase.abandon(SharedLoginActor(circle.id), "lunch-crew", created.playId)
+        val abandoned = (abandonUseCase.abandon(SharedLoginActor(circle.id), "lunch-crew", created.playId) as Abandoned).progress
 
         assertEquals(MatchStatus.ABANDONED, abandoned.status)
         assertNull(abandoned.winningSide)
@@ -261,6 +325,7 @@ class TichuMatchUseCasesTest {
     @Test
     fun `abandoning a match that is already abandoned is refused as a match state conflict`() {
         val created = createMatch()
+        recordGame(created.playId, base0 = 60, base1 = 40)
         abandonUseCase.abandon(SharedLoginActor(circle.id), "lunch-crew", created.playId)
 
         val error = assertFailsWith<MatchStateException> {

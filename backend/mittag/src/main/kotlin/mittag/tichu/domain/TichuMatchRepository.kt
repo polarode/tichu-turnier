@@ -8,6 +8,9 @@ interface TichuMatchRepository {
     /** Stores the Match of its Play: a new one is inserted, an existing one is updated. */
     fun save(match: TichuMatch): TichuMatch
 
+    /** Deletes the Match of [playId]; the Play itself is deleted by core's PlayRepository. */
+    fun delete(playId: PlayId)
+
     /** The Match of [playId], or null when the Play is a Standalone Game or does not exist. */
     fun find(playId: PlayId): TichuMatch?
 

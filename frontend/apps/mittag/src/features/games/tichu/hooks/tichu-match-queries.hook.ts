@@ -43,12 +43,19 @@ export function useRecordTichuMatchGame(slug: string, playId: string) {
     });
 }
 
-/** Abandons a running Match: it ends without a winner and keeps its Games. */
+/**
+ * Abandons a running Match: it ends without a winner and keeps its Games. A Match with no Game is
+ * discarded instead (the answer is null): its progress leaves the cache and the Plays are refreshed.
+ */
 export function useAbandonTichuMatch(slug: string, playId: string) {
     const queryClient = useQueryClient();
     return useMutation({
         mutationFn: () => TichuMatchesRepository.abandon(slug, playId),
-        onSuccess: answeredBy(queryClient, slug, playId),
+        onSuccess: (match) => {
+            if (match !== null) return answeredBy(queryClient, slug, playId)(match);
+            queryClient.removeQueries({ queryKey: tichuMatchQueryKey(slug, playId) });
+            return queryClient.invalidateQueries({ queryKey: playsQueryKey(slug) });
+        },
     });
 }
 

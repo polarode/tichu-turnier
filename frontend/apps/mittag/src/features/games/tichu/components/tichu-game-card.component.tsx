@@ -42,8 +42,8 @@ export function callLineOf(call: TichuCall, position: number | null): TichuCardS
 
 /** What the compact Tichu card shows of one Game: header, both scores, and the four seats in seat order. */
 export interface TichuCardGame {
-    /** The time in the header: a Play's start, or a Game's recording. */
-    startedAt: Date;
+    /** The time in the header: a Play's last activity, or a Game's recording. */
+    at: Date;
     /** Shown before the time, such as "Game 2". */
     title?: string;
     /** The Game Type's chip on the right of the header; omitted when absent. */
@@ -67,7 +67,7 @@ export function TichuGameCard(game: TichuCardGame) {
 
     return (
         <PlayCardFrame
-            startedAt={game.startedAt}
+            at={game.at}
             gameName={game.gameName}
             title={game.title}
             chips={

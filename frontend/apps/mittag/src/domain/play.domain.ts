@@ -18,22 +18,27 @@ export interface PlaySeat {
     participant: Participant;
 }
 
-/** The latest Play of one Game Type in a Circle, with its participants in seat order. */
+/**
+ * The latest Play of one Game Type in a Circle, with its participants in seat order. `lastActivityAt`
+ * is the last change to the Play (its last Game, or its start before any Game).
+ */
 export interface LatestPlay {
     playId: string;
     startedAt: Date;
+    lastActivityAt: Date;
     participants: PlaySeat[];
 }
 
 /**
- * One of the most recent Plays of a Circle, of any Game Type. `details` is the Game Type's payload
- * as the server sent it; the Game Type's mapper reads the fields it needs (for Tichu,
- * `tichuPlayDetailsFrom`).
+ * A Play listed on a Circle's home, of any Game Type. `details` is the Game Type's payload as the server
+ * sent it; the Game Type's mapper reads the fields it needs (for Tichu, `tichuPlayDetailsFrom`).
+ * `lastActivityAt` is the time the Play is listed and grouped by.
  */
-export interface RecentPlay {
+export interface ListedPlay {
     playId: string;
     gameType: GameType;
     startedAt: Date;
+    lastActivityAt: Date;
     participants: PlaySeat[];
     details: unknown;
 }

@@ -13,12 +13,12 @@ import mittag.core.vocabulary.NotFoundException
 import mittag.core.vocabulary.PlayStateException
 import mittag.rebelprincess.application.api.CorrectRebelPrincessRound
 import mittag.rebelprincess.application.api.DeleteRebelPrincessRound
-import mittag.rebelprincess.application.api.ParticipantTotal
 import mittag.rebelprincess.application.api.RebelPrincessPlayProgress
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
 import mittag.rebelprincess.application.api.StartRebelPrincessPlay
 import mittag.rebelprincess.domain.RebelPrincessPlayStatus
 import mittag.rebelprincess.domain.RoundCard
+import mittag.rebelprincess.domain.Standing
 import mittag.rebelprincess.vocabulary.GameInvalidException
 import org.junit.jupiter.api.Test
 import java.time.Instant
@@ -72,9 +72,9 @@ class CorrectAndDeleteRebelPrincessRoundUseCasesTest {
         assertEquals(FIXED_NOW, round.recordedAt)
         assertEquals(
             listOf(
-                ParticipantTotal(seat = 0, total = -1, average = -1.0, roundsPlayed = 1),
-                ParticipantTotal(seat = 1, total = 3, average = 3.0, roundsPlayed = 1),
-                ParticipantTotal(seat = 2, total = 3, average = 3.0, roundsPlayed = 1),
+                Standing(seat = 0, total = -1, average = -1.0, roundsPlayed = 1),
+                Standing(seat = 1, total = 3, average = 3.0, roundsPlayed = 1),
+                Standing(seat = 2, total = 3, average = 3.0, roundsPlayed = 1),
             ),
             corrected.totals,
         )

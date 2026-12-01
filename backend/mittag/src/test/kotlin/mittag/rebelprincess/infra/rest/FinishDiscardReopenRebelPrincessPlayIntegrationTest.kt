@@ -12,6 +12,7 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.http.MediaType
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.ResultActions
@@ -24,6 +25,7 @@ import org.springframework.test.web.servlet.setup.DefaultMockMvcBuilder
 import org.springframework.test.web.servlet.setup.MockMvcBuilders
 import org.springframework.web.context.WebApplicationContext
 import java.util.UUID
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -41,6 +43,7 @@ private const val PASSWORD = "correct horse"
 )
 class FinishDiscardReopenRebelPrincessPlayIntegrationTest(
     @Autowired private val context: WebApplicationContext,
+    @Autowired private val jdbc: JdbcTemplate,
 ) : PostgresBackedIntegrationTest() {
 
     private val mockMvc: MockMvc = MockMvcBuilders.webAppContextSetup(context)
@@ -99,6 +102,12 @@ class FinishDiscardReopenRebelPrincessPlayIntegrationTest(
             .andExpect(status().isCreated)
             .andReturn()
             .let { JsonPath.read<String>(it.response.contentAsString, "$.playId") }
+
+    /** How many rows of [table] belong to the Play [playId], read straight from the database. */
+    private fun rowsOf(table: String, playId: String): Int {
+        val column = if (table == "plays") "id" else "play_id"
+        return jdbc.queryForObject("select count(*) from $table where $column = ?", Int::class.java, playId)!!
+    }
 
     private fun listPlays(slug: String, session: Cookie?, list: String): ResultActions =
         send(get("/api/circles/$slug/plays/$list"), session)
@@ -186,10 +195,19 @@ class FinishDiscardReopenRebelPrincessPlayIntegrationTest(
         val cara = addPlayer(slug, cookie, "Gina")
         val playId = startPlayId(slug, cookie, startBody(listOf(anna, ben, cara)))
 
+        assertEquals(1, rowsOf("rebel_princess_plays", playId))
+        assertEquals(3, rowsOf("play_participants", playId))
+
         endAction(slug, cookie, playId, "discard").andExpect(status().isNoContent)
 
         getPlay(slug, cookie, playId).andExpect(status().isNotFound)
         assertFalse(playId in playIdsOf(listPlays(slug, cookie, "running")))
+        // Nothing of the Play is left in any table: its Rebel Princess rows went with it, and so did the Play.
+        assertEquals(0, rowsOf("rebel_princess_round_seats", playId))
+        assertEquals(0, rowsOf("rebel_princess_rounds", playId))
+        assertEquals(0, rowsOf("rebel_princess_plays", playId))
+        assertEquals(0, rowsOf("play_participants", playId))
+        assertEquals(0, rowsOf("plays", playId))
     }
 
     @Test

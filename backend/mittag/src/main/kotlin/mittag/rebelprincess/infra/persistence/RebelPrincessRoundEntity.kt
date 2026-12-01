@@ -1,12 +1,12 @@
 package mittag.rebelprincess.infra.persistence
 
-import mittag.rebelprincess.domain.RecordedRound
-import mittag.rebelprincess.domain.RoundCard
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.Table
+import mittag.rebelprincess.domain.RecordedRound
+import mittag.rebelprincess.domain.RoundCard
 import java.time.Instant
 
 /**

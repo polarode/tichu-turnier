@@ -13,28 +13,26 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 /**
- * Finishes a running Rebel Princess Play with at least one Round: checks the Circle and the actor's access, then, under the
- * Play's row lock, the finish rules of the domain. The Play's finish is stamped now; its last activity does not move. The
- * Play and its record are saved in one transaction.
+ * Finishes a running Rebel Princess Play with at least one Round: checks the Circle and the actor's access, then, through the
+ * Play's store under its row lock, the finish rules of the domain. The Play's finish is stamped now; its last activity does not
+ * move. The Play and its Rebel Princess part are saved in one transaction.
  */
 @Transactional
 class FinishRebelPrincessPlayCommand(
     private val circles: CircleRepository,
     private val policy: CircleAccessPolicy,
     private val players: PlayerRepository,
-    private val plays: PlayRepository,
-    private val rebelPrincessPlays: RebelPrincessPlayRepository,
+    plays: PlayRepository,
+    rebelPrincessPlays: RebelPrincessPlayRepository,
     private val clock: Clock,
 ) : FinishRebelPrincessPlay {
 
+    private val store = RebelPrincessPlayStore(plays, rebelPrincessPlays, players)
+
     override fun finish(actor: Actor, slug: String, playId: PlayId): RebelPrincessPlayProgress {
         val circle = policy.circleFor(circles, actor, slug)
-        val (play, rebelPrincessPlay) = findRebelPrincessPlay(plays, rebelPrincessPlays, circle, playId, forUpdate = true)
-        val finished = rebelPrincessPlay.finish()
-
-        val updatedPlay = play.copy(finishedAt = clock.storedNow())
-        plays.save(updatedPlay)
-        val saved = rebelPrincessPlays.save(finished)
-        return rebelPrincessProgress(updatedPlay, saved, players)
+        return store.change(circle, playId) { play, rebelPrincessPlay ->
+            play.copy(finishedAt = clock.storedNow()) to rebelPrincessPlay.finish()
+        }
     }
 }

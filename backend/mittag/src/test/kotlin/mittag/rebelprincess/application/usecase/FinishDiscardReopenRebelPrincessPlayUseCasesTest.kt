@@ -105,7 +105,7 @@ class FinishDiscardReopenRebelPrincessPlayUseCasesTest {
     }
 
     @Test
-    fun `discarding a play with no round deletes it from the play index and the rebel princess record`() {
+    fun `discarding a play with no round deletes it from the play index and its Rebel Princess part`() {
         val playId = startPlay()
 
         val result = discard(playId)

@@ -5,14 +5,15 @@ import mittag.core.domain.PlayId
 import mittag.rebelprincess.domain.Princess
 import mittag.rebelprincess.domain.RebelPrincessPlayStatus
 import mittag.rebelprincess.domain.RoundCard
+import mittag.rebelprincess.domain.Standing
 import java.time.Instant
 
 /**
  * The progress of a Rebel Princess Play (glossary: Rebel Princess Play): its [playId], [status] and the Play's times;
  * [finishedAt] is null while it is in progress. [participants] are the Play's seats in seat order, with each Player under
  * the Player's current name and each Guest under its guest name. [rounds] are the Rounds in number order, oldest first.
- * [totals] has one entry per participant, in seat order: the Proposals summed over the Rounds the participant sat in, their
- * average and how many Rounds they sat in. [winners] are the participants who won, empty unless the Play is finished.
+ * [totals] are the standings of the seats that sat in a Round, in seat order: their Proposals summed, their average and the
+ * Rounds they sat in; a seat that sat in no Round has none. [winners] are the participants who won, empty unless the Play is finished.
  */
 data class RebelPrincessPlayProgress(
     val playId: PlayId,
@@ -22,7 +23,7 @@ data class RebelPrincessPlayProgress(
     val finishedAt: Instant?,
     val participants: List<PlaySeat>,
     val rounds: List<RoundProgress>,
-    val totals: List<ParticipantTotal>,
+    val totals: List<Standing>,
     val winners: List<PlaySeat>,
 )
 
@@ -39,15 +40,4 @@ data class RoundSeatProgress(
     val seat: Int,
     val proposals: Int,
     val princess: Princess?,
-)
-
-/**
- * One participant's Proposals over the Rounds they sat in: their [total], their [average] (null without a Round) and the
- * number of Rounds they sat in, [roundsPlayed].
- */
-data class ParticipantTotal(
-    val seat: Int,
-    val total: Int,
-    val average: Double?,
-    val roundsPlayed: Int,
 )

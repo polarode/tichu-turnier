@@ -21,7 +21,7 @@ import java.time.Clock
 /**
  * Starts a Rebel Princess Play: checks the Circle and the actor's access, then the seat count (3 to 6), then the first
  * line-up with the rules of a Standalone Game. The Play, starting and last active now, and the running Rebel Princess
- * record are saved in one transaction. The Play's participants are the seats, in seat order.
+ * part are saved in one transaction. The Play's participants are the seats, in seat order.
  */
 @Transactional
 class StartRebelPrincessPlayCommand(

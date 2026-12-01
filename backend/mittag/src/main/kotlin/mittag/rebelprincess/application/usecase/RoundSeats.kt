@@ -4,24 +4,39 @@ import mittag.core.application.usecase.requireOneHolderEach
 import mittag.core.application.usecase.resolveLineUp
 import mittag.core.domain.GuestOccupant
 import mittag.core.domain.GuestParticipant
-import mittag.core.domain.PlayParticipant
 import mittag.core.domain.Play
+import mittag.core.domain.PlayParticipant
 import mittag.core.domain.Player
 import mittag.core.domain.PlayerOccupant
 import mittag.core.domain.PlayerParticipant
 import mittag.core.domain.SeatOccupant
+import mittag.core.vocabulary.InvalidFieldException
+import mittag.core.vocabulary.NotFoundException
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
+import mittag.rebelprincess.domain.RebelPrincessPlay
 import mittag.rebelprincess.domain.RebelPrincessRule
 import mittag.rebelprincess.domain.RebelPrincessRuleViolation
+import mittag.rebelprincess.domain.RecordedRound
 import mittag.rebelprincess.domain.RoundCard
 import mittag.rebelprincess.domain.RoundSeat
 import mittag.rebelprincess.domain.checkRound
 import mittag.rebelprincess.vocabulary.GameInvalidException
 
 /*
- * The seats of one Round, shared by recording and correcting it: the seat rules, the line-up against the Play's participants
- * and the Round Card's rules.
+ * The write side of a Round, shared by recording, correcting and deleting one: the seat rules, the line-up against the Play's
+ * participants, the Round Card's rules and the Round numbers.
  */
+
+/** A Rebel Princess Play has three to six seats, one holder each. */
+internal fun requireSeatCount(count: Int) {
+    if (count !in 3..6) {
+        throw InvalidFieldException("seats", "A Rebel Princess Play needs 3 to 6 seats, got $count")
+    }
+}
+
+/** The Round numbered [number] of this Play, or not found when the Play has no Round with that number. */
+internal fun RebelPrincessPlay.roundOrNotFound(number: Int): RecordedRound =
+    roundNumbered(number) ?: throw NotFoundException("No Round $number in Rebel Princess Play '${playId.value}'")
 
 /** The seats of one Round as the Play records them, and every participant of the Play once the Round's newcomers have joined. */
 internal class ResolvedRoundSeats(val seats: List<RoundSeat>, val everyParticipant: List<PlayParticipant>)

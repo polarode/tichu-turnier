@@ -1,13 +1,13 @@
 package mittag.rebelprincess.infra.persistence
 
-import mittag.rebelprincess.domain.Princess
-import mittag.rebelprincess.domain.RoundSeat
 import jakarta.persistence.Entity
 import jakarta.persistence.EnumType
 import jakarta.persistence.Enumerated
 import jakarta.persistence.Id
 import jakarta.persistence.IdClass
 import jakarta.persistence.Table
+import mittag.rebelprincess.domain.Princess
+import mittag.rebelprincess.domain.RoundSeat
 import java.io.Serializable
 
 /** The composite key of a [RebelPrincessRoundSeatEntity]: one row per seated player of a Round. */

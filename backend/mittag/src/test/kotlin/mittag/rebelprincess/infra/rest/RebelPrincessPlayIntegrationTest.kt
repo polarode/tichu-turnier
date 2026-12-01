@@ -132,8 +132,7 @@ class RebelPrincessPlayIntegrationTest(
             .andExpect(jsonPath("$.participants[0].playerId").value(seats[0].id))
             .andExpect(jsonPath("$.participants[0].name").value(seats[0].name))
             .andExpect(jsonPath("$.participants[3].seat").value(3))
-            .andExpect(jsonPath("$.totals.length()").value(4))
-            .andExpect(jsonPath("$.totals[0].average").isEmpty)
+            .andExpect(jsonPath("$.totals.length()").value(0))
             .andExpect(jsonPath("$.winners.length()").value(0))
         val playId = startPlayId(slug, cookie, startBody(seats.take(3), guest = "Sam"))
 

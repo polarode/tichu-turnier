@@ -21,7 +21,7 @@ class GetRebelPrincessPlayCommand(
 
     override fun progress(actor: Actor, slug: String, playId: PlayId): RebelPrincessPlayProgress {
         val circle = policy.circleFor(circles, actor, slug)
-        val (play, rebelPrincessPlay) = findRebelPrincessPlay(plays, rebelPrincessPlays, circle, playId)
+        val (play, rebelPrincessPlay) = findRebelPrincessPlay(plays, circle, playId, rebelPrincessPlays::find)
         return rebelPrincessProgress(play, rebelPrincessPlay, players)
     }
 }

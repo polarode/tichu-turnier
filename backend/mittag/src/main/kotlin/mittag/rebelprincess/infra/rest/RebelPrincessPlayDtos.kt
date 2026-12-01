@@ -7,7 +7,6 @@ import mittag.core.infra.rest.PlaySeatDto
 import mittag.core.infra.rest.toDto
 import mittag.core.vocabulary.InvalidFieldException
 import mittag.rebelprincess.application.api.CorrectRebelPrincessRound
-import mittag.rebelprincess.application.api.ParticipantTotal
 import mittag.rebelprincess.application.api.RebelPrincessPlayProgress
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
 import mittag.rebelprincess.application.api.RoundProgress
@@ -16,6 +15,7 @@ import mittag.rebelprincess.application.api.StartRebelPrincessPlay
 import mittag.rebelprincess.domain.Princess
 import mittag.rebelprincess.domain.RebelPrincessPlayStatus
 import mittag.rebelprincess.domain.RoundCard
+import mittag.rebelprincess.domain.Standing
 import java.time.Instant
 
 /**
@@ -145,7 +145,7 @@ private fun RoundProgress.toDto() = RebelPrincessRoundDto(
 
 private fun RoundSeatProgress.toDto() = RebelPrincessRoundSeatDto(seat = seat, proposals = proposals, princess = princess)
 
-private fun ParticipantTotal.toDto() =
+private fun Standing.toDto() =
     ParticipantTotalDto(seat = seat, total = total, average = average, roundsPlayed = roundsPlayed)
 
 private fun <T : Any> requiredOn(value: T?, field: String): T =

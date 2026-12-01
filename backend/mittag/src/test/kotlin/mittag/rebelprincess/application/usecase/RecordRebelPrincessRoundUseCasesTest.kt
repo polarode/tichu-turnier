@@ -12,13 +12,13 @@ import mittag.core.domain.Player
 import mittag.core.domain.SharedLoginActor
 import mittag.core.vocabulary.InvalidLineUpException
 import mittag.core.vocabulary.PlayStateException
-import mittag.rebelprincess.application.api.ParticipantTotal
 import mittag.rebelprincess.application.api.RebelPrincessPlayProgress
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
 import mittag.rebelprincess.application.api.StartRebelPrincessPlay
 import mittag.rebelprincess.domain.Princess
 import mittag.rebelprincess.domain.RebelPrincessPlayStatus
 import mittag.rebelprincess.domain.RoundCard
+import mittag.rebelprincess.domain.Standing
 import mittag.rebelprincess.vocabulary.GameInvalidException
 import org.junit.jupiter.api.Test
 import java.time.Clock
@@ -74,9 +74,9 @@ class RecordRebelPrincessRoundUseCasesTest {
         assertEquals(listOf(2, 10, 2), round.seats.map { it.proposals })
         assertEquals(
             listOf(
-                ParticipantTotal(seat = 0, total = 2, average = 2.0, roundsPlayed = 1),
-                ParticipantTotal(seat = 1, total = 10, average = 10.0, roundsPlayed = 1),
-                ParticipantTotal(seat = 2, total = 2, average = 2.0, roundsPlayed = 1),
+                Standing(seat = 0, total = 2, average = 2.0, roundsPlayed = 1),
+                Standing(seat = 1, total = 10, average = 10.0, roundsPlayed = 1),
+                Standing(seat = 2, total = 2, average = 2.0, roundsPlayed = 1),
             ),
             recorded.totals,
         )
@@ -101,25 +101,31 @@ class RecordRebelPrincessRoundUseCasesTest {
         assertEquals(dan.id, newcomer.playerId)
         assertEquals(
             listOf(
-                ParticipantTotal(seat = 0, total = 5, average = 2.5, roundsPlayed = 2),
-                ParticipantTotal(seat = 1, total = 14, average = 7.0, roundsPlayed = 2),
-                ParticipantTotal(seat = 2, total = 7, average = 3.5, roundsPlayed = 2),
-                ParticipantTotal(seat = 3, total = 3, average = 3.0, roundsPlayed = 1),
+                Standing(seat = 0, total = 5, average = 2.5, roundsPlayed = 2),
+                Standing(seat = 1, total = 14, average = 7.0, roundsPlayed = 2),
+                Standing(seat = 2, total = 7, average = 3.5, roundsPlayed = 2),
+                Standing(seat = 3, total = 3, average = 3.0, roundsPlayed = 1),
             ),
             recorded.totals,
         )
     }
 
     @Test
-    fun `a guest named again in another case reuses the guest's seat and no new seat is taken`() {
+    fun `a guest retyped in another case in round two maps to the seat it took in round one`() {
         val started = start(listOf(seat(anna), seat(ben), guestSeat("Sam")))
+        record(started.playId, RoundCard.MASQUERADE_BALL, listOf(
+            roundSeat(seat(anna), 2), roundSeat(seat(ben), 10), roundSeat(guestSeat("Sam"), 2),
+        ))
 
         val recorded = record(started.playId, RoundCard.MASQUERADE_BALL, listOf(
             roundSeat(seat(anna), 4), roundSeat(seat(ben), 5), roundSeat(guestSeat("SAM"), 5),
         ))
 
         assertEquals(3, recorded.participants.size)
-        assertEquals(listOf(0, 1, 2), recorded.rounds.single().seats.map { it.seat })
+        // Round seats are in seat order, so the guest is the third seat of each Round.
+        assertEquals(2, recorded.rounds[0].seats[2].seat)
+        assertEquals(recorded.rounds[0].seats[2].seat, recorded.rounds[1].seats[2].seat)
+        assertEquals(2, recorded.totals.single { it.seat == 2 }.roundsPlayed)
     }
 
     @Test

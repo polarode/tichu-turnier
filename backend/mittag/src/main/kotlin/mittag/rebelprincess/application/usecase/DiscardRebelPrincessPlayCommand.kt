@@ -12,8 +12,8 @@ import org.springframework.transaction.annotation.Transactional
 import java.time.Clock
 
 /**
- * Discards a running Rebel Princess Play: checks the Circle and the actor's access, then, under the Play's row lock, that it
- * is running. A Play with no Round is deleted, its record first and then the Play, so nothing is left behind; the answer is
+ * Discards a running Rebel Princess Play, through the Play's store under its row lock: a Play with no Round is deleted, its
+ * Rebel Princess part first and then the Play, so nothing is left behind, and the answer is
  * [DiscardRebelPrincessPlay.Result.Discarded]. A Play with Rounds is abandoned and its finish stamped now, with its last
  * activity unchanged. The change is saved in one transaction.
  */
@@ -22,24 +22,23 @@ class DiscardRebelPrincessPlayCommand(
     private val circles: CircleRepository,
     private val policy: CircleAccessPolicy,
     private val players: PlayerRepository,
-    private val plays: PlayRepository,
-    private val rebelPrincessPlays: RebelPrincessPlayRepository,
+    plays: PlayRepository,
+    rebelPrincessPlays: RebelPrincessPlayRepository,
     private val clock: Clock,
 ) : DiscardRebelPrincessPlay {
 
+    private val store = RebelPrincessPlayStore(plays, rebelPrincessPlays, players)
+
     override fun discard(actor: Actor, slug: String, playId: PlayId): DiscardRebelPrincessPlay.Result {
         val circle = policy.circleFor(circles, actor, slug)
-        val (play, rebelPrincessPlay) = findRebelPrincessPlay(plays, rebelPrincessPlays, circle, playId, forUpdate = true)
-        rebelPrincessPlay.requireRunning()
-        if (rebelPrincessPlay.rounds.isEmpty()) {
-            rebelPrincessPlays.delete(playId)
-            plays.delete(playId)
-            return DiscardRebelPrincessPlay.Result.Discarded
+        val progress = store.changeOrDelete(circle, playId) { play, rebelPrincessPlay ->
+            rebelPrincessPlay.requireRunning()
+            if (rebelPrincessPlay.rounds.isEmpty()) {
+                null
+            } else {
+                play.copy(finishedAt = clock.storedNow()) to rebelPrincessPlay.abandon()
+            }
         }
-
-        val updatedPlay = play.copy(finishedAt = clock.storedNow())
-        plays.save(updatedPlay)
-        val saved = rebelPrincessPlays.save(rebelPrincessPlay.abandon())
-        return DiscardRebelPrincessPlay.Result.Abandoned(rebelPrincessProgress(updatedPlay, saved, players))
+        return progress?.let { DiscardRebelPrincessPlay.Result.Abandoned(it) } ?: DiscardRebelPrincessPlay.Result.Discarded
     }
 }

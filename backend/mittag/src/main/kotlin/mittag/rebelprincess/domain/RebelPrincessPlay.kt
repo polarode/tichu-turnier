@@ -3,6 +3,7 @@ package mittag.rebelprincess.domain
 import mittag.core.domain.GameType
 import mittag.core.domain.PlayId
 import mittag.core.vocabulary.PlayStateException
+import java.time.Instant
 
 /** The Game Type id of Rebel Princess, as stored on its [mittag.core.domain.Play]. */
 const val REBEL_PRINCESS_GAME_TYPE = "REBEL_PRINCESS"
@@ -23,6 +24,11 @@ data class RebelPrincessPlay(
     val status: RebelPrincessPlayStatus,
     val rounds: List<RecordedRound>,
 ) {
+
+    /** The Play with a Round added at the end: numbered one after the Rounds it has, with the [card], [seats] and [recordedAt]. */
+    fun withRoundAdded(card: RoundCard, seats: List<RoundSeat>, recordedAt: Instant): RebelPrincessPlay = copy(
+        rounds = rounds + RecordedRound(number = rounds.size + 1, card = card, recordedAt = recordedAt, seats = seats),
+    )
 
     /** The Round numbered [number], or null when the Play has none with that number. */
     fun roundNumbered(number: Int): RecordedRound? = rounds.firstOrNull { it.number == number }

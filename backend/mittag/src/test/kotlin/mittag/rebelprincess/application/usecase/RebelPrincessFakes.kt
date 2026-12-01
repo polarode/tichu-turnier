@@ -24,6 +24,13 @@ internal class InMemoryRebelPrincessPlayRepository : RebelPrincessPlayRepository
     override fun find(playId: PlayId): RebelPrincessPlay? = plays[playId.value]
 
     override fun findForUpdate(playId: PlayId): RebelPrincessPlay? = plays[playId.value]
+
+    override fun findByPlayIds(playIds: Collection<PlayId>): List<RebelPrincessPlay> =
+        playIds.mapNotNull { plays[it.value] }
+
+    override fun delete(playId: PlayId) {
+        plays.remove(playId.value)
+    }
 }
 
 /** A clock whose instant the test moves by hand. */

@@ -13,4 +13,7 @@ interface SpringDataRebelPrincessPlayRepository : JpaRepository<RebelPrincessPla
     /** The Rebel Princess Play of one Play with its row locked (`select ... for update`) until the transaction ends. */
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     fun findByPlayId(playId: String): RebelPrincessPlayEntity?
+
+    /** The rows of several Plays in one query. */
+    fun findByPlayIdIn(playIds: Collection<String>): List<RebelPrincessPlayEntity>
 }

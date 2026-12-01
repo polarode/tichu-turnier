@@ -4,10 +4,14 @@ import mittag.core.domain.Actor
 import mittag.core.domain.PlayId
 import mittag.rebelprincess.application.api.CorrectRebelPrincessRound
 import mittag.rebelprincess.application.api.DeleteRebelPrincessRound
+import mittag.rebelprincess.application.api.DiscardRebelPrincessPlay
+import mittag.rebelprincess.application.api.FinishRebelPrincessPlay
 import mittag.rebelprincess.application.api.GetRebelPrincessPlay
 import mittag.rebelprincess.application.api.RecordRebelPrincessRound
+import mittag.rebelprincess.application.api.ReopenRebelPrincessPlay
 import mittag.rebelprincess.application.api.StartRebelPrincessPlay
 import org.springframework.http.HttpStatus
+import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.DeleteMapping
 import org.springframework.web.bind.annotation.GetMapping
@@ -32,6 +36,9 @@ class RebelPrincessPlayController(
     private val recordRebelPrincessRound: RecordRebelPrincessRound,
     private val correctRebelPrincessRound: CorrectRebelPrincessRound,
     private val deleteRebelPrincessRound: DeleteRebelPrincessRound,
+    private val finishRebelPrincessPlay: FinishRebelPrincessPlay,
+    private val discardRebelPrincessPlay: DiscardRebelPrincessPlay,
+    private val reopenRebelPrincessPlay: ReopenRebelPrincessPlay,
 ) {
 
     @PostMapping
@@ -75,4 +82,30 @@ class RebelPrincessPlayController(
         @PathVariable("playId") playId: String,
         @PathVariable("number") number: Int,
     ): RebelPrincessPlayDto = deleteRebelPrincessRound.delete(actor, slug, PlayId(playId), number).toDto()
+
+    @PostMapping("/{playId}/finish")
+    fun finish(
+        @AuthenticationPrincipal actor: Actor,
+        @PathVariable("slug") slug: String,
+        @PathVariable("playId") playId: String,
+    ): RebelPrincessPlayDto = finishRebelPrincessPlay.finish(actor, slug, PlayId(playId)).toDto()
+
+    /** A Play with no Round is deleted and answered 204 with no body; one with Rounds is abandoned and answered 200. */
+    @PostMapping("/{playId}/discard")
+    fun discard(
+        @AuthenticationPrincipal actor: Actor,
+        @PathVariable("slug") slug: String,
+        @PathVariable("playId") playId: String,
+    ): ResponseEntity<RebelPrincessPlayDto> = when (val result = discardRebelPrincessPlay.discard(actor, slug, PlayId(playId))) {
+        is DiscardRebelPrincessPlay.Result.Abandoned -> ResponseEntity.ok(result.progress.toDto())
+        DiscardRebelPrincessPlay.Result.Discarded -> ResponseEntity.noContent().build()
+    }
+
+    /** Owner-only: the security chain admits only an account session here, and the use case checks the Owner. */
+    @PostMapping("/{playId}/reopen")
+    fun reopen(
+        @AuthenticationPrincipal actor: Actor,
+        @PathVariable("slug") slug: String,
+        @PathVariable("playId") playId: String,
+    ): RebelPrincessPlayDto = reopenRebelPrincessPlay.reopen(actor, slug, PlayId(playId)).toDto()
 }

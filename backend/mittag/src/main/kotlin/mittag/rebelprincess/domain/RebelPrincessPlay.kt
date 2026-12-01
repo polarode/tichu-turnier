@@ -40,9 +40,30 @@ data class RebelPrincessPlay(
     /** Throws [PlayStateException] unless the Play is running, so a Round can be recorded, corrected or deleted in it. */
     fun requireRunning() {
         if (status != RebelPrincessPlayStatus.RUNNING) {
-            throw PlayStateException(
-                "The Rebel Princess Play is ${status.name.lowercase()}, so it takes no more Rounds",
-            )
+            throw PlayStateException("The Rebel Princess Play is ${status.name.lowercase()}, so it takes no more Rounds")
         }
+    }
+
+    /** The Play finished by the table: it needs to be running and to have at least one Round. */
+    fun finish(): RebelPrincessPlay {
+        requireRunning()
+        if (rounds.isEmpty()) {
+            throw PlayStateException("A Rebel Princess Play needs at least one Round before it can be finished")
+        }
+        return copy(status = RebelPrincessPlayStatus.FINISHED)
+    }
+
+    /** The Play ended without a finish, with the Rounds it has: it needs to be running. */
+    fun abandon(): RebelPrincessPlay {
+        requireRunning()
+        return copy(status = RebelPrincessPlayStatus.ABANDONED)
+    }
+
+    /** The Play running again, its Rounds kept: it needs to be finished or abandoned. */
+    fun reopen(): RebelPrincessPlay {
+        if (status == RebelPrincessPlayStatus.RUNNING) {
+            throw PlayStateException("The Rebel Princess Play is running already, so it cannot be reopened")
+        }
+        return copy(status = RebelPrincessPlayStatus.RUNNING)
     }
 }

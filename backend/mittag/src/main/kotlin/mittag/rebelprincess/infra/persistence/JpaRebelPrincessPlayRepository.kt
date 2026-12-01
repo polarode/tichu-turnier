@@ -4,7 +4,6 @@ import mittag.core.domain.PlayId
 import mittag.rebelprincess.domain.RebelPrincessPlay
 import mittag.rebelprincess.domain.RebelPrincessPlayRepository
 import mittag.rebelprincess.domain.RecordedRound
-import mittag.rebelprincess.domain.RoundSeat
 
 /**
  * Driven adapter implementing [RebelPrincessPlayRepository] on Spring Data JPA and PostgreSQL. The Play row is flushed
@@ -22,9 +21,7 @@ class JpaRebelPrincessPlayRepository(
     override fun save(play: RebelPrincessPlay): RebelPrincessPlay {
         springData.saveAndFlush(RebelPrincessPlayEntity.from(play))
         val playId = play.playId.value
-        seats.deleteByPlayId(playId)
-        rounds.deleteByPlayId(playId)
-        rounds.flush()
+        deleteRoundsOf(playId)
         rounds.saveAllAndFlush(play.rounds.map { RebelPrincessRoundEntity.from(playId, it) })
         seats.saveAll(
             play.rounds.flatMap { round ->
@@ -36,27 +33,51 @@ class JpaRebelPrincessPlayRepository(
 
     override fun find(playId: PlayId): RebelPrincessPlay? {
         val row = springData.findById(playId.value).orElse(null) ?: return null
-        return row.toDomain(roundsOf(playId))
+        return row.toDomain(roundsByPlay(listOf(playId.value))[playId.value].orEmpty())
+    }
+
+    /** Two batch reads for all of the Plays: their rows, then their Rounds with the seats of those Rounds. */
+    override fun findByPlayIds(playIds: Collection<PlayId>): List<RebelPrincessPlay> {
+        if (playIds.isEmpty()) return emptyList()
+        val ids = playIds.map { it.value }
+        val rows = springData.findByPlayIdIn(ids)
+        val roundsByPlay = roundsByPlay(ids)
+        return rows.map { row -> row.toDomain(roundsByPlay[row.playId].orEmpty()) }
     }
 
     /** Locks the row: must run inside the transaction of the command that changes the Play. */
     override fun findForUpdate(playId: PlayId): RebelPrincessPlay? {
         val row = springData.findByPlayId(playId.value) ?: return null
-        return row.toDomain(roundsOf(playId))
+        return row.toDomain(roundsByPlay(listOf(playId.value))[playId.value].orEmpty())
     }
 
-    /** The Rounds of a Play in number order, each with its seats in seat order: two reads for all of them. */
-    private fun roundsOf(playId: PlayId): List<RecordedRound> {
-        val rows = rounds.findByPlayIdOrderByRoundNumberAsc(playId.value)
-        if (rows.isEmpty()) return emptyList()
-        val seatsByRound = seats.findByPlayId(playId.value).groupBy { it.roundId }
-        return rows.map { row ->
-            RecordedRound(
-                number = row.roundNumber,
-                card = row.roundCard,
-                recordedAt = row.recordedAt,
-                seats = (seatsByRound[row.id] ?: emptyList()).map { it.toDomain() }.sortedBy { it.playSeat },
-            )
+    /** Deletes the Rounds and their seats first, then the row; the caller deletes the Play's index row after. */
+    override fun delete(playId: PlayId) {
+        deleteRoundsOf(playId.value)
+        springData.deleteById(playId.value)
+    }
+
+    private fun deleteRoundsOf(playId: String) {
+        seats.deleteByPlayId(playId)
+        rounds.deleteByPlayId(playId)
+        rounds.flush()
+    }
+
+    /** The Rounds of the Plays, each Play's in number order with its seats in seat order, read in two queries for all of them. */
+    private fun roundsByPlay(playIds: Collection<String>): Map<String, List<RecordedRound>> {
+        if (playIds.isEmpty()) return emptyMap()
+        val rows = rounds.findByPlayIdIn(playIds)
+        if (rows.isEmpty()) return emptyMap()
+        val seatsByRound = seats.findByPlayIdIn(playIds).groupBy { it.roundId }
+        return rows.groupBy { it.playId }.mapValues { (_, playRows) ->
+            playRows.sortedBy { it.roundNumber }.map { row ->
+                RecordedRound(
+                    number = row.roundNumber,
+                    card = row.roundCard,
+                    recordedAt = row.recordedAt,
+                    seats = (seatsByRound[row.id] ?: emptyList()).map { it.toDomain() }.sortedBy { it.playSeat },
+                )
+            }
         }
     }
 }

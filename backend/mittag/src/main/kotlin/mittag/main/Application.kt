@@ -4,6 +4,9 @@ import mittag.core.application.usecase.UseCaseConfiguration
 import mittag.core.infra.persistence.PersistenceConfiguration
 import mittag.core.infra.rest.RestConfiguration
 import mittag.core.infra.security.SecurityConfiguration
+import mittag.rebelprincess.application.usecase.RebelPrincessUseCaseConfiguration
+import mittag.rebelprincess.infra.persistence.RebelPrincessPersistenceConfiguration
+import mittag.rebelprincess.infra.rest.RebelPrincessRestConfiguration
 import mittag.tichu.application.usecase.TichuUseCaseConfiguration
 import mittag.tichu.infra.persistence.TichuPersistenceConfiguration
 import mittag.tichu.infra.rest.TichuRestConfiguration
@@ -33,6 +36,9 @@ import org.springframework.context.annotation.Import
     TichuUseCaseConfiguration::class,
     TichuPersistenceConfiguration::class,
     TichuRestConfiguration::class,
+    RebelPrincessUseCaseConfiguration::class,
+    RebelPrincessPersistenceConfiguration::class,
+    RebelPrincessRestConfiguration::class,
 )
 class Application
 

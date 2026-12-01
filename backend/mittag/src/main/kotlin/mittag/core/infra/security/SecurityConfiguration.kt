@@ -111,6 +111,13 @@ class SecurityConfiguration(
                     "/api/circles/*/tichu/matches/*/abandon",
                     "/api/circles/*/tichu/matches/*/draw",
                 ).hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                // The Rebel Princess Plays of a Circle: the same two session kinds as its Tichu Matches; the use cases decide the Circle.
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/rebel-princess/plays")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.GET, "/api/circles/*/rebel-princess/plays/*")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
+                authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/rebel-princess/plays/*/rounds")
+                    .hasAnyAuthority(ACCOUNT_SESSION_AUTHORITY, CIRCLE_SESSION_AUTHORITY)
                 // Reopen is Owner-only: the use case checks the Owner, so the chain admits only an account session.
                 authorize.requestMatchers(HttpMethod.POST, "/api/circles/*/tichu/matches/*/reopen")
                     .hasAuthority(ACCOUNT_SESSION_AUTHORITY)

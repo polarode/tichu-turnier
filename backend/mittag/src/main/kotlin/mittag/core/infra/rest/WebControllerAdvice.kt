@@ -69,13 +69,16 @@ class WebControllerAdvice {
     }
 
     /**
-     * A failure with no status of its own: a state conflict (a Game Type's Play not in a state that allows the request)
-     * is 409, matched by its code so the mapping stays game-agnostic. Any other plain ApiException keeps the
+     * A failure with no status of its own: a state conflict (a Play not in a state that allows the request) is 409, matched
+     * by its code so the mapping stays game-agnostic. Any other plain ApiException keeps the
      * server-error status it had before.
      */
     @ExceptionHandler(ApiException::class)
     fun handleApi(ex: ApiException): ProblemDetail {
-        val status = if (ex.code == ErrorCode.MATCH_STATE) HttpStatus.CONFLICT else HttpStatus.INTERNAL_SERVER_ERROR
+        val status = when (ex.code) {
+            ErrorCode.MATCH_STATE, ErrorCode.PLAY_STATE -> HttpStatus.CONFLICT
+            else -> HttpStatus.INTERNAL_SERVER_ERROR
+        }
         return problem(status, ex)
     }
 

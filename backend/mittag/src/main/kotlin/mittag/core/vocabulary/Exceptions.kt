@@ -34,6 +34,12 @@ enum class ErrorCode {
      * finished Match, Abandon or Draw on the wrong state, or Reopen on a running Match). Mapped to HTTP 409.
      */
     MATCH_STATE,
+
+    /**
+     * A Play is not in a state that allows the request, for any Game Type: a Round recorded into a Rebel Princess Play that
+     * is finished or abandoned, for instance. Mapped to HTTP 409.
+     */
+    PLAY_STATE,
 }
 
 /** Base of the exceptions a use case throws; the web adapter maps each [code] to an HTTP status. */
@@ -95,3 +101,9 @@ class PlayerNameTakenException(message: String) : FieldAnchoredApiException(Erro
  * always `seats`. Mapped to HTTP 400.
  */
 class InvalidLineUpException(message: String) : FieldAnchoredApiException(ErrorCode.INVALID_LINE_UP, "seats", message)
+
+/**
+ * Thrown when a Play is not in a state that allows the operation, for any Game Type: a write to a Play that has ended. Not
+ * anchored to a field. Mapped to HTTP 409 through [ErrorCode.PLAY_STATE].
+ */
+class PlayStateException(message: String) : ApiException(ErrorCode.PLAY_STATE, message)

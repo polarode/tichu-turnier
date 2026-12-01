@@ -32,6 +32,17 @@ export interface RebelPrincessStanding {
 }
 
 /**
+ * What a Rebel Princess Play shows in the Circle's lists: its status, its number of Rounds, the standings of
+ * the seats that sat in a Round and the winner seats once it is finished (empty otherwise).
+ */
+export interface RebelPrincessPlayDetails {
+    status: RebelPrincessPlayStatus;
+    roundCount: number;
+    standings: RebelPrincessStanding[];
+    winnerSeats: number[];
+}
+
+/**
  * A Rebel Princess Play as the Circle sees it: its status and times, the participants in seat order,
  * its Rounds oldest first, the standings and the winners (seats). `finishedAt` is set only once the
  * Play is over.

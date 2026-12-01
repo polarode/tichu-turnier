@@ -1,6 +1,6 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, useNavigate } from '@tanstack/react-router';
-import { Badge, type BadgeProps } from '@tichu/ui/badge.tsx';
+import { Badge } from '@tichu/ui/badge.tsx';
 import { Button, buttonVariants } from '@tichu/ui/button.tsx';
 import { toast } from '@tichu/ui/sonner.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
@@ -9,7 +9,6 @@ import { useState } from 'react';
 import { participantOfSeat } from '@/domain/play.domain.ts';
 import type {
     RebelPrincessPlay,
-    RebelPrincessPlayStatus,
     RebelPrincessStanding,
 } from '@/domain/rebel-princess-play.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
@@ -18,6 +17,7 @@ import {
     PLAY_ACTION_LABEL,
     type PlayAction,
 } from '@/features/games/rebel-princess/play-action.ts';
+import { PLAY_STATUS_BADGE } from '@/features/games/rebel-princess/play-status.ts';
 import {
     clearRoundDraft,
     clearRoundCorrectionDrafts,
@@ -39,13 +39,6 @@ import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
 import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { CircleAccess } from '@/vocabulary/circle-access.enum.ts';
-
-/** The badge tone of each Play status. */
-const STATUS_BADGE: Record<RebelPrincessPlayStatus, BadgeProps['variant']> = {
-    RUNNING: 'secondary',
-    FINISHED: 'success',
-    ABANDONED: 'muted',
-};
 
 /** The Play is usually five Rounds; the menu offers Finish from the fifth Round on. */
 const FINISH_AFTER_ROUNDS = 5;
@@ -239,8 +232,8 @@ function PlayView({
                             count: String(play.rounds.length),
                         })}
                     </h1>
-                    <Badge variant={STATUS_BADGE[play.status]}>
-                        {t(`rebelPrincess.progress.status.${play.status}`)}
+                    <Badge variant={PLAY_STATUS_BADGE[play.status].variant}>
+                        {t(PLAY_STATUS_BADGE[play.status].label)}
                     </Badge>
                     {running ? (
                         <Link

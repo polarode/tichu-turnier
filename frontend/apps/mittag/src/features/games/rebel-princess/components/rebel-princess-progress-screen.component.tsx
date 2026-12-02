@@ -40,9 +40,6 @@ import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { CircleAccess } from '@/vocabulary/circle-access.enum.ts';
 
-/** The Play is usually five Rounds; the menu offers Finish from the fifth Round on. */
-const FINISH_AFTER_ROUNDS = 5;
-
 /** What each action's confirmation says and what the toast reports; the button reads `PLAY_ACTION_LABEL`. */
 const CONFIRMATION: Record<PlayAction, ActionConfirmation> = {
     finish: {
@@ -212,9 +209,9 @@ function PlayView({
         });
     };
 
-    // Finish is offered from the fifth Round on: as a button of its own here, and in the menu below.
-    // Discard ends a running Play; Reopen is Owner-only.
-    const finishOffered = running && play.rounds.length >= FINISH_AFTER_ROUNDS;
+    // The menu below and the button further down offer Finish once the Play has one Round: the table
+    // may end it after any number of Rounds. A Play with none is discarded instead, which deletes it.
+    const finishOffered = running && play.rounds.length > 0;
     const menuItems: PlayAction[] = running
         ? finishOffered
             ? ['finish', 'discard']

@@ -132,8 +132,8 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
         return screen.getByRole('menu', { name: 'Partie-Aktionen' });
     };
 
-    it('offers only Discard in the menu of a running Play with fewer than five Rounds', async () => {
-        plays.get.mockResolvedValue(playWithRounds(2));
+    it('offers only Discard in the menu of a running Play with no Round, and no Finish button', async () => {
+        plays.get.mockResolvedValue(playWithRounds(0));
         renderApp('/c/freitagsrunde/rebel-princess/play-2');
 
         const menu = await openMenu();
@@ -143,16 +143,17 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
         expect(
             within(menu).queryByRole('menuitem', { name: 'Partie beenden' }),
         ).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: 'Partie beenden' })).not.toBeInTheDocument();
     });
 
-    it('offers Finish from the fifth Round on and finishes the Play after a confirmation', async () => {
-        plays.get.mockResolvedValue(playWithRounds(5));
-        plays.finish.mockResolvedValue(playWithRounds(5, 'FINISHED'));
+    it('offers Finish in the menu of a running Play with two Rounds and finishes it after a confirmation', async () => {
+        plays.get.mockResolvedValue(playWithRounds(2));
+        plays.finish.mockResolvedValue(playWithRounds(2, 'FINISHED'));
         renderApp('/c/freitagsrunde/rebel-princess/play-2');
 
-        await screen.findByText('Runden: 5');
+        await screen.findByText('Runden: 2');
         // The Play's answer replaces the cache and the Plays refetch; the next get answers finished.
-        plays.get.mockResolvedValue(playWithRounds(5, 'FINISHED'));
+        plays.get.mockResolvedValue(playWithRounds(2, 'FINISHED'));
         const menu = await openMenu();
         await userEvent.click(within(menu).getByRole('menuitem', { name: 'Partie beenden' }));
 
@@ -164,13 +165,13 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
         expect(await screen.findByText('Beendet')).toBeInTheDocument();
     });
 
-    it('offers Finish as a button of its own from the fifth Round and finishes the Play from there', async () => {
-        plays.get.mockResolvedValue(playWithRounds(5));
-        plays.finish.mockResolvedValue(playWithRounds(5, 'FINISHED'));
+    it('offers Finish as a button of its own once the Play has one Round and finishes it from there', async () => {
+        plays.get.mockResolvedValue(playWithRounds(1));
+        plays.finish.mockResolvedValue(playWithRounds(1, 'FINISHED'));
         renderApp('/c/freitagsrunde/rebel-princess/play-2');
 
-        await screen.findByText('Runden: 5');
-        plays.get.mockResolvedValue(playWithRounds(5, 'FINISHED'));
+        await screen.findByText('Runden: 1');
+        plays.get.mockResolvedValue(playWithRounds(1, 'FINISHED'));
         await userEvent.click(screen.getByRole('button', { name: 'Partie beenden' }));
 
         const dialog = await screen.findByRole('dialog');
@@ -179,14 +180,6 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
 
         await waitFor(() => expect(plays.finish).toHaveBeenCalledWith('freitagsrunde', 'play-2'));
         expect(await screen.findByText('Beendet')).toBeInTheDocument();
-    });
-
-    it('shows no Finish button of its own before the fifth Round', async () => {
-        plays.get.mockResolvedValue(playWithRounds(4));
-        renderApp('/c/freitagsrunde/rebel-princess/play-2');
-
-        await screen.findByText('Runden: 4');
-        expect(screen.queryByRole('button', { name: 'Partie beenden' })).not.toBeInTheDocument();
     });
 
     it('drops a stored Round correction when the Play is finished', async () => {

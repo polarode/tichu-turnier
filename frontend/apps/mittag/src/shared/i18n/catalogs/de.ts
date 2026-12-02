@@ -251,6 +251,7 @@ export const de: Catalog = {
     'rebelPrincess.round.proposalsSeat': 'Anträge von Platz {seat}',
     'rebelPrincess.round.card': 'Rundenkarte',
     'rebelPrincess.round.cardPick': 'Rundenkarte wählen',
+    'rebelPrincess.round.cardRule': 'Regel der Rundenkarte',
     'rebelPrincess.round.proposals': 'Anträge von {name}',
     'rebelPrincess.round.princess': 'Prinzessin von {name}',
     'rebelPrincess.round.noPrincess': 'Keine Prinzessin',

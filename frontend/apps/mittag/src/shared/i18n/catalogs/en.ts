@@ -246,6 +246,7 @@ export const en = {
     'rebelPrincess.round.proposalsSeat': 'Proposals of seat {seat}',
     'rebelPrincess.round.card': 'Round Card',
     'rebelPrincess.round.cardPick': 'Pick a Round Card',
+    'rebelPrincess.round.cardRule': 'Round Card rule',
     'rebelPrincess.round.proposals': 'Proposals from {name}',
     'rebelPrincess.round.princess': 'Princess of {name}',
     'rebelPrincess.round.noPrincess': 'No Princess',

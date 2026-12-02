@@ -153,8 +153,8 @@ describe('mittag Rebel Princess Round entry', () => {
         await userEvent.type(input, value);
     }
 
-    async function pickCard(card: string) {
-        await userEvent.selectOptions(await screen.findByLabelText('Rundenkarte'), card);
+    async function pickCard(card: string, label = 'Rundenkarte') {
+        await userEvent.selectOptions(await screen.findByLabelText(label), card);
     }
 
     const saveButton = () => screen.getByRole('button', { name: 'Runde speichern' });
@@ -429,5 +429,48 @@ describe('mittag Rebel Princess Round entry', () => {
                 ],
             }),
         );
+    });
+
+    it('shows the picked Round Card’s rule behind its Details button', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        // No card, no rule.
+        expect(
+            screen.queryByRole('button', { name: 'Regel der Rundenkarte' }),
+        ).not.toBeInTheDocument();
+
+        await pickCard('MASQUERADE_BALL');
+        const details = screen.getByRole('button', { name: 'Regel der Rundenkarte' });
+        expect(details).toHaveAttribute('aria-expanded', 'false');
+        expect(screen.queryByText(/dreht ihr sie um/)).not.toBeInTheDocument();
+
+        await userEvent.click(details);
+        expect(details).toHaveAttribute('aria-expanded', 'true');
+        expect(screen.getByText(/dreht ihr sie um/)).toBeInTheDocument();
+
+        await userEvent.click(details);
+        expect(screen.queryByText(/dreht ihr sie um/)).not.toBeInTheDocument();
+    });
+
+    it('keeps the paragraphs a printed rule has', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await pickCard('SURPRISE_WEDDING');
+        await userEvent.click(screen.getByRole('button', { name: 'Regel der Rundenkarte' }));
+
+        // The card prints two paragraphs; the second one starts at Mulan.
+        expect(screen.getByText(/^Mulan und die jüngere Stiefschwester/).tagName).toBe('P');
+    });
+
+    it('offers no Round Card rule in a language the rules are not written in yet', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round', { initialLocale: 'en' });
+
+        await screen.findByRole('heading', { name: 'Round 2' });
+        await pickCard('MASQUERADE_BALL', 'Round Card');
+
+        // The card is picked, but its rule is German only for now, so nothing is offered.
+        expect(screen.queryByRole('button', { name: 'Round Card rule' })).not.toBeInTheDocument();
     });
 });

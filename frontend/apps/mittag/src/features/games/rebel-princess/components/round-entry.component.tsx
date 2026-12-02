@@ -4,7 +4,7 @@ import { Badge } from '@tichu/ui/badge.tsx';
 import { Button, buttonVariants } from '@tichu/ui/button.tsx';
 import { Input } from '@tichu/ui/input.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
-import { Crown, X, type LucideIcon } from 'lucide-react';
+import { Crown, Info, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 
@@ -31,6 +31,7 @@ import {
     roundFormSchema,
 } from '@/features/games/rebel-princess/round-form.ts';
 import { proposalRange } from '@/features/games/rebel-princess/round-card-rules.ts';
+import { roundCardRuleText } from '@/features/games/rebel-princess/round-card-rule-texts.ts';
 import {
     ROUND_CARD_NAMES,
     princessLabelKey,
@@ -165,7 +166,7 @@ function RoundEntryForm({
     play: RebelPrincessPlay;
     round?: RebelPrincessRound;
 }) {
-    const { t } = useI18n();
+    const { t, locale } = useI18n();
     const navigate = useNavigate();
     const players = usePlayersQuery(slug);
     const record = useRecordRebelPrincessRound(slug, playId);
@@ -184,6 +185,8 @@ function RoundEntryForm({
     const seatFields = useFieldArray({ control: form.control, name: 'seats' });
     const seats = useWatch({ control: form.control, name: 'seats' });
     const card = useWatch({ control: form.control, name: 'card' });
+    const cardRule = roundCardRuleText(card, locale);
+    const [cardRuleOpen, setCardRuleOpen] = useState(false);
     const [openSeat, setOpenSeat] = useState<number | null>(null);
     const [princessSeat, setPrincessSeat] = useState<number | null>(null);
 
@@ -279,28 +282,51 @@ function RoundEntryForm({
                               n: String(play.rounds.length + 1),
                           })}
                 </h1>
-                <label className="flex items-center gap-2">
-                    <span className="sr-only">{t('rebelPrincess.round.card')}</span>
-                    <select
-                        className={SELECT_CLASS}
-                        value={card ?? ''}
-                        onChange={(event) =>
-                            form.setValue(
-                                'card',
-                                ROUND_CARDS.find((value) => value === event.target.value) ?? null,
-                                { shouldValidate: true },
-                            )
-                        }
-                    >
-                        <option value="">{t('rebelPrincess.round.cardPick')}</option>
-                        {ROUND_CARDS.map((roundCard) => (
-                            <option key={roundCard} value={roundCard}>
-                                {t(ROUND_CARD_NAMES[roundCard])}
-                            </option>
-                        ))}
-                    </select>
-                </label>
+                <div className="flex items-center gap-1">
+                    <label className="flex items-center gap-2">
+                        <span className="sr-only">{t('rebelPrincess.round.card')}</span>
+                        <select
+                            className={SELECT_CLASS}
+                            value={card ?? ''}
+                            onChange={(event) =>
+                                form.setValue(
+                                    'card',
+                                    ROUND_CARDS.find((value) => value === event.target.value) ??
+                                        null,
+                                    { shouldValidate: true },
+                                )
+                            }
+                        >
+                            <option value="">{t('rebelPrincess.round.cardPick')}</option>
+                            {ROUND_CARDS.map((roundCard) => (
+                                <option key={roundCard} value={roundCard}>
+                                    {t(ROUND_CARD_NAMES[roundCard])}
+                                </option>
+                            ))}
+                        </select>
+                    </label>
+                    {/* Offered only for a card whose rule is written in this language. */}
+                    {cardRule !== null ? (
+                        <button
+                            type="button"
+                            aria-label={t('rebelPrincess.round.cardRule')}
+                            aria-expanded={cardRuleOpen}
+                            onClick={() => setCardRuleOpen((open) => !open)}
+                            className={buttonVariants({ variant: 'ghost', size: 'icon' })}
+                        >
+                            <Info aria-hidden="true" className="size-5" />
+                        </button>
+                    ) : null}
+                </div>
             </div>
+
+            {cardRule !== null && cardRuleOpen ? (
+                <div className="flex flex-col gap-1.5 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
+                    {cardRule.split('\n\n').map((paragraph) => (
+                        <p key={paragraph}>{paragraph}</p>
+                    ))}
+                </div>
+            ) : null}
 
             <ol
                 aria-label={t('rebelPrincess.round.seats')}

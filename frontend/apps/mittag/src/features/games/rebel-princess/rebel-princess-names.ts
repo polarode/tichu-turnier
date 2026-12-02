@@ -61,3 +61,11 @@ export const PRINCESS_NAMES: Record<Princess, TranslationKey> = {
     SEA_WITCH: 'rebelPrincess.princess.SEA_WITCH',
     DARK_FAIRY: 'rebelPrincess.princess.DARK_FAIRY',
 };
+
+/**
+ * The catalog key of a seat's Princess, or of the line said when it carries none, so a screen shows
+ * one or the other without repeating the choice.
+ */
+export function princessLabelKey(princess: Princess | null): TranslationKey {
+    return princess === null ? 'rebelPrincess.round.noPrincess' : PRINCESS_NAMES[princess];
+}

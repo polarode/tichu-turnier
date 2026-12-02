@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import {
+    princessLabelKey,
     PRINCESS_NAMES,
     ROUND_CARD_NAMES,
 } from '@/features/games/rebel-princess/rebel-princess-names.ts';
@@ -89,6 +90,11 @@ describe('Rebel Princess names', () => {
         expect(en[ROUND_CARD_NAMES.MASQUERADE_BALL]).toBe('Masquerade Ball');
         expect(de[ROUND_CARD_NAMES.THE_SAME_OLD_STORY]).toBe('Die alte Leier');
         expect(en[ROUND_CARD_NAMES.THE_SAME_OLD_STORY]).toBe('The Same Old Story');
+    });
+
+    it('names a seat’s Princess, or says when it carries none', () => {
+        expect(princessLabelKey('QUEEN_OF_HEARTS')).toBe(PRINCESS_NAMES.QUEEN_OF_HEARTS);
+        expect(princessLabelKey(null)).toBe('rebelPrincess.round.noPrincess');
     });
 
     it('spells the Princess names with their articles as printed', () => {

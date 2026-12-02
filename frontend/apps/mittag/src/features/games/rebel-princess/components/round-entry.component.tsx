@@ -2,14 +2,16 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { Link, Navigate, useNavigate } from '@tanstack/react-router';
 import { Badge } from '@tichu/ui/badge.tsx';
 import { Button, buttonVariants } from '@tichu/ui/button.tsx';
+import { Input } from '@tichu/ui/input.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
-import { X } from 'lucide-react';
-import { useEffect, useId, useState } from 'react';
+import { Crown, X, type LucideIcon } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
 
 import { participantOfSeat, type Participant } from '@/domain/play.domain.ts';
 import type { RebelPrincessPlay, RebelPrincessRound } from '@/domain/rebel-princess-play.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
+import { PrincessPicker } from '@/features/games/rebel-princess/components/princess-picker.component.tsx';
 import {
     carriedPrincessOf,
     carriedPrincesses,
@@ -31,7 +33,7 @@ import {
 import { proposalRange } from '@/features/games/rebel-princess/round-card-rules.ts';
 import {
     ROUND_CARD_NAMES,
-    PRINCESS_NAMES,
+    princessLabelKey,
 } from '@/features/games/rebel-princess/rebel-princess-names.ts';
 import {
     useCorrectRebelPrincessRound,
@@ -40,17 +42,37 @@ import {
 } from '@/features/games/rebel-princess/hooks/rebel-princess-play-queries.hook.ts';
 import { SeatSheet } from '@/features/players/components/seat-sheet.component.tsx';
 import { usePlayersQuery } from '@/features/players/hooks/player-queries.hook.ts';
+import { ActionMenu } from '@/shared/components/action-menu.component.tsx';
 import { FormAlert } from '@/shared/components/form-alert.component.tsx';
-import { FormField } from '@/shared/components/form-field.component.tsx';
 import { ApiError } from '@/shared/api/api-error.ts';
 import { localizedErrorMessage } from '@/shared/forms/server-error.ts';
+import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
 import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
-import { PRINCESSES, type Princess } from '@/vocabulary/princess.enum.ts';
 import { ROUND_CARDS } from '@/vocabulary/round-card.enum.ts';
 
 const SELECT_CLASS =
-    'flex h-9 w-full rounded-md border border-input bg-card px-3 py-1 text-sm shadow-sm focus-visible:ring-2 focus-visible:outline-none';
+    'h-9 rounded-md border border-input bg-card px-2 text-sm shadow-sm focus-visible:ring-2 focus-visible:outline-none';
+
+/** What a seat's ⋮ menu offers: the Princess behind it, and giving the seat up. */
+type SeatAction = 'princess' | 'remove';
+
+const SEAT_ACTIONS: readonly SeatAction[] = ['princess', 'remove'];
+
+const SEAT_ACTION_ICON: Record<SeatAction, LucideIcon> = { princess: Crown, remove: X };
+
+const SEAT_ACTION_LABEL: Record<SeatAction, TranslationKey> = {
+    princess: 'rebelPrincess.round.changePrincess',
+    remove: 'rebelPrincess.round.removeSeat',
+};
+
+/** The seat actions the screen offers but cannot run: no Princess without an occupant, no seat below the minimum. */
+function seatActionsOutOfReach(occupant: Participant | null, seatCount: number): SeatAction[] {
+    const outOfReach: SeatAction[] = [];
+    if (occupant === null) outOfReach.push('princess');
+    if (seatCount <= MIN_SEATS) outOfReach.push('remove');
+    return outOfReach;
+}
 
 /**
  * The entry of a Round of a running Play: without `number`, the next Round to record; with `number`,
@@ -163,6 +185,7 @@ function RoundEntryForm({
     const seats = useWatch({ control: form.control, name: 'seats' });
     const card = useWatch({ control: form.control, name: 'card' });
     const [openSeat, setOpenSeat] = useState<number | null>(null);
+    const [princessSeat, setPrincessSeat] = useState<number | null>(null);
 
     // The stored draft follows the form, so a reload restores what was typed.
     useEffect(() => {
@@ -236,130 +259,141 @@ function RoundEntryForm({
         return localizedErrorMessage(saving.error, t);
     })();
 
-    const cardId = useId();
-
-    /** The label of a seat's field: by the occupant's name, or by the seat number while the seat is empty. */
-    const seatLabel = (field: 'proposals' | 'princess', name: string | undefined, index: number) =>
+    /** The label of a seat's Proposals field: by the occupant's name, or by the seat number while it is empty. */
+    const proposalsLabel = (name: string | undefined, index: number) =>
         name !== undefined
-            ? fillPlaceholders(t(`rebelPrincess.round.${field}`), { name })
-            : fillPlaceholders(t(`rebelPrincess.round.${field}Seat`), { seat: String(index + 1) });
+            ? fillPlaceholders(t('rebelPrincess.round.proposals'), { name })
+            : fillPlaceholders(t('rebelPrincess.round.proposalsSeat'), {
+                  seat: String(index + 1),
+              });
 
     return (
-        <form onSubmit={onSave} noValidate className="flex flex-col gap-6">
-            <h1 className="text-2xl font-semibold">
-                {correcting
-                    ? fillPlaceholders(t('rebelPrincess.round.correctTitle'), {
-                          n: String(round.number),
-                      })
-                    : fillPlaceholders(t('rebelPrincess.round.title'), {
-                          n: String(play.rounds.length + 1),
-                      })}
-            </h1>
-            <div className="flex max-w-md flex-col gap-1.5">
-                <label htmlFor={cardId} className="text-sm font-medium">
-                    {t('rebelPrincess.round.card')}
+        <form onSubmit={onSave} noValidate className="flex flex-col gap-4">
+            <div className="flex items-center justify-between gap-3">
+                <h1 className="text-2xl font-semibold">
+                    {correcting
+                        ? fillPlaceholders(t('rebelPrincess.round.correctTitle'), {
+                              n: String(round.number),
+                          })
+                        : fillPlaceholders(t('rebelPrincess.round.title'), {
+                              n: String(play.rounds.length + 1),
+                          })}
+                </h1>
+                <label className="flex items-center gap-2">
+                    <span className="sr-only">{t('rebelPrincess.round.card')}</span>
+                    <select
+                        className={SELECT_CLASS}
+                        value={card ?? ''}
+                        onChange={(event) =>
+                            form.setValue(
+                                'card',
+                                ROUND_CARDS.find((value) => value === event.target.value) ?? null,
+                                { shouldValidate: true },
+                            )
+                        }
+                    >
+                        <option value="">{t('rebelPrincess.round.cardPick')}</option>
+                        {ROUND_CARDS.map((roundCard) => (
+                            <option key={roundCard} value={roundCard}>
+                                {t(ROUND_CARD_NAMES[roundCard])}
+                            </option>
+                        ))}
+                    </select>
                 </label>
-                <select
-                    id={cardId}
-                    className={SELECT_CLASS}
-                    value={card ?? ''}
-                    onChange={(event) =>
-                        form.setValue(
-                            'card',
-                            ROUND_CARDS.find((value) => value === event.target.value) ?? null,
-                            { shouldValidate: true },
-                        )
-                    }
-                >
-                    <option value="">{t('rebelPrincess.round.cardPick')}</option>
-                    {ROUND_CARDS.map((roundCard) => (
-                        <option key={roundCard} value={roundCard}>
-                            {t(ROUND_CARD_NAMES[roundCard])}
-                        </option>
-                    ))}
-                </select>
             </div>
 
-            <ol aria-label={t('rebelPrincess.round.seats')} className="flex flex-col gap-4">
+            <ol
+                aria-label={t('rebelPrincess.round.seats')}
+                className="divide-y divide-border rounded-lg border border-border bg-card"
+            >
                 {seatFields.fields.map((field, index) => {
                     const seat = seats[index];
                     const occupant = seat?.participant ?? null;
                     const name = occupant?.name;
-                    const princessId = `princess-${index}`;
                     return (
-                        <li key={field.id} className="flex flex-col gap-2 rounded-md border p-3">
-                            <div className="flex items-center gap-2">
-                                <Button
+                        <li key={field.id} className="flex items-center gap-2 px-3 py-2">
+                            <div className="flex min-w-0 flex-1 flex-col">
+                                <button
                                     type="button"
-                                    variant="outline"
-                                    size="touch"
-                                    className="flex-1 justify-between"
+                                    className="flex w-fit max-w-full items-center gap-1.5 rounded-sm text-left text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50"
                                     disabled={players.isPending || players.isError}
                                     onClick={() => setOpenSeat(index)}
                                 >
-                                    {occupant ? occupant.name : t('rebelPrincess.round.emptySeat')}
+                                    <span className="truncate">
+                                        {occupant
+                                            ? occupant.name
+                                            : t('rebelPrincess.round.emptySeat')}
+                                    </span>
                                     {occupant?.kind === 'guest' ? (
-                                        <Badge variant="muted">{t('players.guestLabel')}</Badge>
+                                        <Badge variant="muted" className="shrink-0">
+                                            {t('players.guestLabel')}
+                                        </Badge>
                                     ) : null}
-                                </Button>
-                                <Button
-                                    type="button"
-                                    variant="ghost"
-                                    size="icon"
-                                    aria-label={fillPlaceholders(
-                                        t('rebelPrincess.round.removeSeat'),
-                                        { seat: String(index + 1) },
-                                    )}
-                                    disabled={seats.length <= MIN_SEATS}
-                                    onClick={() => seatFields.remove(index)}
-                                >
-                                    <X aria-hidden="true" className="size-4" />
-                                </Button>
+                                </button>
+                                <span className="truncate text-xs text-muted-foreground">
+                                    {t(princessLabelKey(seat?.princess ?? null))}
+                                </span>
                             </div>
-                            <FormField
+                            <Input
                                 {...form.register(`seats.${index}.proposals`)}
-                                id={`proposals-${index}`}
-                                label={seatLabel('proposals', name, index)}
+                                aria-label={proposalsLabel(name, index)}
                                 type="number"
                                 inputMode="numeric"
+                                // A number field steps its value when the wheel turns over it while
+                                // focused. Blurring hands the wheel back to the page, so a Proposal
+                                // never changes by accident on the way down the form.
+                                onWheel={(event) => event.currentTarget.blur()}
+                                className="h-11 w-20 shrink-0 text-right text-lg tabular-nums [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
                                 disabled={occupant === null}
                             />
-                            <div className="flex flex-col gap-1.5">
-                                <label htmlFor={princessId} className="text-sm font-medium">
-                                    {seatLabel('princess', name, index)}
-                                </label>
-                                <select
-                                    id={princessId}
-                                    className={SELECT_CLASS}
-                                    disabled={occupant === null}
-                                    value={seat?.princess ?? ''}
-                                    onChange={(event) =>
-                                        form.setValue(
-                                            `seats.${index}.princess`,
-                                            PRINCESSES.find(
-                                                (value) => value === event.target.value,
-                                            ) ?? null,
-                                            { shouldValidate: true },
-                                        )
-                                    }
-                                >
-                                    <option value="">{t('rebelPrincess.round.noPrincess')}</option>
-                                    {PRINCESSES.map((princess: Princess) => (
-                                        <option key={princess} value={princess}>
-                                            {t(PRINCESS_NAMES[princess])}
-                                        </option>
-                                    ))}
-                                </select>
-                            </div>
+                            <ActionMenu
+                                labelKey="rebelPrincess.round.seatMenu"
+                                labelValues={{ seat: String(index + 1) }}
+                                items={SEAT_ACTIONS}
+                                icons={SEAT_ACTION_ICON}
+                                labels={SEAT_ACTION_LABEL}
+                                disabled={seatActionsOutOfReach(occupant, seats.length)}
+                                onChoose={(action) => {
+                                    if (action === 'princess') setPrincessSeat(index);
+                                    else seatFields.remove(index);
+                                }}
+                            />
                         </li>
                     );
                 })}
             </ol>
 
-            <div className="flex gap-2">
+            <p className="text-sm font-medium">
+                {sum !== null && range !== null ? (
+                    <span
+                        className={
+                            sum >= range.min && sum <= range.max
+                                ? 'text-success'
+                                : 'text-destructive'
+                        }
+                    >
+                        {range.min === range.max
+                            ? fillPlaceholders(t('rebelPrincess.round.sumExact'), {
+                                  sum: String(sum),
+                                  min: String(range.min),
+                              })
+                            : fillPlaceholders(t('rebelPrincess.round.sumRange'), {
+                                  sum: String(sum),
+                                  min: String(range.min),
+                                  max: String(range.max),
+                              })}
+                    </span>
+                ) : (
+                    <span className="text-muted-foreground">
+                        {t('rebelPrincess.round.cardPick')}
+                    </span>
+                )}
+            </p>
+            <FormAlert message={errorMessage} />
+            <div className="flex items-center justify-between gap-2">
                 <Button
                     type="button"
-                    variant="outline"
+                    variant="ghost"
                     size="touch"
                     disabled={seats.length >= MAX_SEATS}
                     onClick={() =>
@@ -368,37 +402,19 @@ function RoundEntryForm({
                 >
                     {t('rebelPrincess.round.addSeat')}
                 </Button>
-            </div>
-
-            {sum !== null && range !== null ? (
-                <p className="text-sm font-medium">
-                    {range.min === range.max
-                        ? fillPlaceholders(t('rebelPrincess.round.sumExact'), {
-                              sum: String(sum),
-                              min: String(range.min),
-                          })
-                        : fillPlaceholders(t('rebelPrincess.round.sumRange'), {
-                              sum: String(sum),
-                              min: String(range.min),
-                              max: String(range.max),
-                          })}
-                </p>
-            ) : null}
-            <FormAlert message={errorMessage} />
-            <div className="flex flex-wrap items-center justify-between gap-4">
-                <Link
-                    to="/c/$slug/rebel-princess/$playId"
-                    params={{ slug, playId }}
-                    className={cn(buttonVariants({ variant: 'link' }), 'w-fit')}
-                >
-                    {t('rebelPrincess.round.backToPlay')}
-                </Link>
                 <Button type="submit" size="touch" disabled={!canSave}>
                     {correcting
                         ? t('rebelPrincess.round.saveChanges')
                         : t('rebelPrincess.round.save')}
                 </Button>
             </div>
+            <Link
+                to="/c/$slug/rebel-princess/$playId"
+                params={{ slug, playId }}
+                className={cn(buttonVariants({ variant: 'link' }), 'w-fit text-sm')}
+            >
+                {t('rebelPrincess.round.backToPlay')}
+            </Link>
 
             {openSeat !== null ? (
                 <SeatSheet
@@ -421,6 +437,25 @@ function RoundEntryForm({
                     onClear={() => {
                         setSeat(openSeat, null);
                         setOpenSeat(null);
+                    }}
+                />
+            ) : null}
+
+            {princessSeat !== null ? (
+                <PrincessPicker
+                    open
+                    onOpenChange={(open) => {
+                        if (!open) setPrincessSeat(null);
+                    }}
+                    title={fillPlaceholders(t('rebelPrincess.round.princess'), {
+                        name: seats[princessSeat]?.participant?.name ?? '',
+                    })}
+                    current={seats[princessSeat]?.princess ?? null}
+                    onPick={(princess) => {
+                        form.setValue(`seats.${princessSeat}.princess`, princess, {
+                            shouldValidate: true,
+                        });
+                        setPrincessSeat(null);
                     }}
                 />
             ) : null}

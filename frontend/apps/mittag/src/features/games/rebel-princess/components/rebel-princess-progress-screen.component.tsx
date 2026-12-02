@@ -1,17 +1,15 @@
 import { useQueryClient } from '@tanstack/react-query';
-import { Link, useNavigate } from '@tanstack/react-router';
+import { useNavigate } from '@tanstack/react-router';
 import { Badge } from '@tichu/ui/badge.tsx';
-import { Button, buttonVariants } from '@tichu/ui/button.tsx';
 import { toast } from '@tichu/ui/sonner.tsx';
-import { cn } from '@tichu/ui/lib/utils.ts';
+import { Crown } from 'lucide-react';
 import { useState } from 'react';
 
-import { participantOfSeat } from '@/domain/play.domain.ts';
-import type {
-    RebelPrincessPlay,
-    RebelPrincessStanding,
-} from '@/domain/rebel-princess-play.domain.ts';
+import type { RebelPrincessPlay } from '@/domain/rebel-princess-play.domain.ts';
 import { CircleGate } from '@/features/circles/components/circle-gate.component.tsx';
+import { PlayActionBar } from '@/features/games/rebel-princess/components/play-action-bar.component.tsx';
+import { PlayRoundCards } from '@/features/games/rebel-princess/components/play-round-cards.component.tsx';
+import { PlayStandingsTable } from '@/features/games/rebel-princess/components/play-standings-table.component.tsx';
 import {
     PLAY_ACTION_ICON,
     PLAY_ACTION_LABEL,
@@ -23,7 +21,6 @@ import {
     clearRoundCorrectionDrafts,
     rebelPrincessRoundDraftKey,
 } from '@/features/games/rebel-princess/round-draft.ts';
-import { ROUND_CARD_NAMES } from '@/features/games/rebel-princess/rebel-princess-names.ts';
 import {
     useDeleteRebelPrincessRound,
     useDiscardRebelPrincessPlay,
@@ -108,21 +105,6 @@ function RebelPrincessProgressStep({
     return <PlayView slug={slug} playId={playId} access={access} play={play.data} />;
 }
 
-/** The standings' rows: ranked participants first, lowest average first; unranked ones follow in seat order. */
-function standingRows(play: RebelPrincessPlay) {
-    const rows = play.participants.map((seat) => {
-        const standing: RebelPrincessStanding | null =
-            play.standings.find((entry) => entry.seat === seat.seat) ?? null;
-        return { seat: seat.seat, participant: seat.participant, standing };
-    });
-    return rows.sort((a, b) => {
-        if (a.standing === null || b.standing === null) {
-            return Number(a.standing === null) - Number(b.standing === null) || a.seat - b.seat;
-        }
-        return a.standing.average - b.standing.average || a.seat - b.seat;
-    });
-}
-
 function PlayView({
     slug,
     playId,
@@ -134,7 +116,7 @@ function PlayView({
     access: CircleAccess;
     play: RebelPrincessPlay;
 }) {
-    const { t, locale } = useI18n();
+    const { t } = useI18n();
     const navigate = useNavigate();
     const queryClient = useQueryClient();
     const running = play.status === 'RUNNING';
@@ -147,12 +129,6 @@ function PlayView({
     const reopen = useReopenRebelPrincessPlay(slug, playId);
     const deleteRound = useDeleteRebelPrincessRound(slug, playId);
     const actions = { finish, discard, reopen };
-
-    const nameOfSeat = (seat: number) => participantOfSeat(play, seat)?.name ?? '';
-    const averageText = (average: number) =>
-        average.toLocaleString(locale, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
-    // The Rounds come oldest first from the server; the screen lists the newest first.
-    const roundsNewestFirst = [...play.rounds].reverse();
 
     /** A failed change is shown and the Play is fetched again, so the screen shows what stands. */
     const fail = (error: unknown) => {
@@ -209,8 +185,8 @@ function PlayView({
         });
     };
 
-    // The menu below and the button further down offer Finish once the Play has one Round: the table
-    // may end it after any number of Rounds. A Play with none is discarded instead, which deletes it.
+    // The menu and the action bar offer Finish once the Play has one Round: the table may end it
+    // after any number of Rounds. A Play with none is discarded instead, which deletes it.
     const finishOffered = running && play.rounds.length > 0;
     const menuItems: PlayAction[] = running
         ? finishOffered
@@ -221,125 +197,42 @@ function PlayView({
           : [];
 
     return (
-        <section className="flex flex-col gap-6">
-            <div className="flex items-start justify-between gap-3">
-                <header className="flex flex-wrap items-center gap-3">
-                    <h1 className="text-2xl font-semibold">
-                        {fillPlaceholders(t('rebelPrincess.progress.roundCount'), {
-                            count: String(play.rounds.length),
-                        })}
+        <section className="flex flex-col gap-5">
+            <header className="flex flex-col gap-2">
+                <div className="flex items-start justify-between gap-3">
+                    <h1 className="flex items-center gap-2 text-2xl font-semibold">
+                        <Crown aria-hidden="true" className="size-5 text-suit-star" />
+                        {t('games.rebelPrincess.name')}
                     </h1>
+                    <ActionMenu
+                        labelKey="rebelPrincess.progress.menu"
+                        items={menuItems}
+                        icons={PLAY_ACTION_ICON}
+                        labels={PLAY_ACTION_LABEL}
+                        onChoose={setConfirming}
+                    />
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
                     <Badge variant={PLAY_STATUS_BADGE[play.status].variant}>
                         {t(PLAY_STATUS_BADGE[play.status].label)}
                     </Badge>
-                    {running ? (
-                        <Link
-                            to="/c/$slug/rebel-princess/$playId/round"
-                            params={{ slug, playId: play.playId }}
-                            className={cn(buttonVariants({ size: 'touch' }), 'w-fit')}
-                        >
-                            {t('rebelPrincess.progress.nextRound')}
-                        </Link>
-                    ) : null}
-                </header>
-                <ActionMenu
-                    labelKey="rebelPrincess.progress.menu"
-                    items={menuItems}
-                    icons={PLAY_ACTION_ICON}
-                    labels={PLAY_ACTION_LABEL}
-                    onChoose={setConfirming}
-                />
-            </div>
+                    <Badge variant="muted">
+                        {fillPlaceholders(t('rebelPrincess.progress.roundCount'), {
+                            count: String(play.rounds.length),
+                        })}
+                    </Badge>
+                </div>
+            </header>
 
-            {finishOffered ? (
-                <Button
-                    type="button"
-                    className="h-14 w-full text-lg font-semibold"
-                    onClick={() => setConfirming('finish')}
-                >
-                    {t('rebelPrincess.progress.finish')}
-                </Button>
-            ) : null}
+            <PlayStandingsTable play={play} />
 
-            <ol aria-label={t('rebelPrincess.progress.standings')} className="flex flex-col gap-2">
-                {standingRows(play).map(({ seat, participant, standing }) => (
-                    <li
-                        key={seat}
-                        className="flex flex-wrap items-center justify-between gap-2 rounded-md border p-3"
-                    >
-                        <span className="flex items-center gap-2 font-medium">
-                            {participant.name}
-                            {participant.kind === 'guest' ? (
-                                <Badge variant="muted">{t('players.guestLabel')}</Badge>
-                            ) : null}
-                        </span>
-                        {standing === null ? (
-                            <span className="text-sm text-muted-foreground">
-                                {t('rebelPrincess.progress.noRound')}
-                            </span>
-                        ) : (
-                            <span className="flex gap-3 text-sm">
-                                <span>
-                                    {fillPlaceholders(t('rebelPrincess.progress.total'), {
-                                        total: String(standing.total),
-                                    })}
-                                </span>
-                                <span className="font-semibold">
-                                    {fillPlaceholders(t('rebelPrincess.progress.average'), {
-                                        average: averageText(standing.average),
-                                    })}
-                                </span>
-                            </span>
-                        )}
-                    </li>
-                ))}
-            </ol>
-
-            <ol aria-label={t('rebelPrincess.progress.rounds')} className="flex flex-col gap-2">
-                {roundsNewestFirst.map((round) => (
-                    <li key={round.number} className="flex flex-col gap-1 rounded-md border p-3">
-                        <span className="font-medium">
-                            {fillPlaceholders(t('rebelPrincess.progress.roundNumber'), {
-                                number: String(round.number),
-                            })}
-                            {' · '}
-                            {t(ROUND_CARD_NAMES[round.card])}
-                        </span>
-                        <span className="text-sm text-muted-foreground">
-                            {round.seats
-                                .map((seat) =>
-                                    fillPlaceholders(t('rebelPrincess.progress.proposals'), {
-                                        name: nameOfSeat(seat.seat),
-                                        proposals: String(seat.proposals),
-                                    }),
-                                )
-                                .join(' · ')}
-                        </span>
-                        {running ? (
-                            <span className="flex flex-wrap gap-4 pt-1">
-                                <Link
-                                    to="/c/$slug/rebel-princess/$playId/round/$number"
-                                    params={{
-                                        slug,
-                                        playId: play.playId,
-                                        number: String(round.number),
-                                    }}
-                                    className={cn(buttonVariants({ variant: 'link' }), 'w-fit p-0')}
-                                >
-                                    {t('rebelPrincess.progress.correctRound')}
-                                </Link>
-                                <button
-                                    type="button"
-                                    className="text-sm font-medium text-destructive underline-offset-4 hover:underline"
-                                    onClick={() => setDeleting(round.number)}
-                                >
-                                    {t('rebelPrincess.progress.deleteRound')}
-                                </button>
-                            </span>
-                        ) : null}
-                    </li>
-                ))}
-            </ol>
+            <PlayRoundCards
+                slug={slug}
+                playId={playId}
+                play={play}
+                running={running}
+                onDeleteRound={setDeleting}
+            />
 
             {failure !== null ? (
                 <p role="alert" className="text-sm text-destructive">
@@ -368,6 +261,14 @@ function PlayView({
                     onCancel={() => setDeleting(null)}
                 />
             ) : null}
+
+            <PlayActionBar
+                slug={slug}
+                playId={playId}
+                running={running}
+                finishOffered={finishOffered}
+                onFinish={() => setConfirming('finish')}
+            />
         </section>
     );
 }

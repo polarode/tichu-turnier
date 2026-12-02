@@ -176,8 +176,9 @@ describe('mittag Rebel Princess new Play and progress', () => {
             }),
         );
         expect(await screen.findByText('Runden: 0')).toBeInTheDocument();
-        const standings = screen.getByRole('list', { name: 'Stand' });
-        expect(within(standings).getAllByRole('listitem')).toHaveLength(3);
+        const standings = screen.getByRole('table', { name: 'Stand' });
+        // A header row and one row per seat.
+        expect(within(standings).getAllByRole('row')).toHaveLength(4);
         expect(within(standings).getByText('Anna Berg')).toBeInTheDocument();
         expect(within(standings).getByText('Tom')).toBeInTheDocument();
         expect(within(standings).getByText('Bernd Koch')).toBeInTheDocument();
@@ -199,9 +200,11 @@ describe('mittag Rebel Princess new Play and progress', () => {
         plays.get.mockResolvedValue(playWithTwoRounds());
         renderApp('/c/freitagsrunde/rebel-princess/play-2');
 
-        const standings = await screen.findByRole('list', { name: 'Stand' });
+        const standings = await screen.findByRole('table', { name: 'Stand' });
+        // The header row carries the column labels, so the seats start below it.
         const standingRows = within(standings)
-            .getAllByRole('listitem')
+            .getAllByRole('row')
+            .slice(1)
             .map((row) => row.textContent ?? '');
         expect(standingRows).toHaveLength(3);
         expect(standingRows[0]).toContain('Tom');
@@ -211,12 +214,11 @@ describe('mittag Rebel Princess new Play and progress', () => {
         expect(standingRows[2]).toContain('Anna Berg');
         expect(standingRows[2]).toContain('3,5');
 
+        // Each card holds a list of its seats, so the cards are read from the outer list's children.
         const rounds = screen.getByRole('list', { name: 'Runden' });
-        const roundRows = within(rounds)
-            .getAllByRole('listitem')
-            .map((row) => row.textContent ?? '');
-        expect(roundRows).toHaveLength(2);
-        expect(roundRows[0]).toContain('Runde 2');
-        expect(roundRows[1]).toContain('Runde 1');
+        const roundCards = Array.from(rounds.children).map((card) => card.textContent ?? '');
+        expect(roundCards).toHaveLength(2);
+        expect(roundCards[0]).toContain('Runde 2');
+        expect(roundCards[1]).toContain('Runde 1');
     });
 });

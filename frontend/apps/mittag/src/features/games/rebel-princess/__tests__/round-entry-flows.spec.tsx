@@ -308,6 +308,36 @@ describe('mittag Rebel Princess Round entry', () => {
         );
     });
 
+    it('records a Sum Enchanted Evening Round below the usual total when Princes were laid aside', async () => {
+        plays.recordRound.mockResolvedValue(playWithOneRound());
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await pickCard('(em) Ein verzauberter Abend');
+        await propose('Anna Berg', '5');
+        await propose('Tom', '4');
+        await propose('Bernd Koch', '1');
+        // Three players may lay three Princes aside, so 11 is the lowest sum, and 10 is refused.
+        expect(screen.getByText('Summe 10 — erlaubt 11…14')).toBeInTheDocument();
+        expect(saveButton()).toBeDisabled();
+
+        await propose('Bernd Koch', '2');
+        expect(screen.getByText('Summe 11 — erlaubt 11…14')).toBeInTheDocument();
+        expect(saveButton()).toBeEnabled();
+        await userEvent.click(saveButton());
+
+        await waitFor(() =>
+            expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
+                card: 'SUM_ENCHANTED_EVENING',
+                seats: [
+                    { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
+                    { participant: tomSeat, proposals: 4, princess: null },
+                    { participant: berndSeat, proposals: 2, princess: 'SNOW_WHITE' },
+                ],
+            }),
+        );
+    });
+
     it('clears a seat’s Princess from the seat menu', async () => {
         plays.recordRound.mockResolvedValue(playWithOneRound());
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');

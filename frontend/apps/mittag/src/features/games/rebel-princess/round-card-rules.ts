@@ -29,6 +29,10 @@ export function proposalRange(card: RoundCard, players: number): ProposalRange |
             return exact(5 - cardsPerSuit);
         case 'SECRET_BID':
             return { min: -tricksPerPlayer, max: base };
+        // Each player lays a card below 8 aside before the first trick, a Prince among them if they
+        // choose, and a Prince nobody wins scores nothing.
+        case 'SUM_ENCHANTED_EVENING':
+            return { min: base - players, max: base };
         default:
             return exact(base);
     }

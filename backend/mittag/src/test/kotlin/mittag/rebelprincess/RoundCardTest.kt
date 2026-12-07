@@ -80,6 +80,17 @@ class RoundCardTest {
     }
 
     @Test
+    fun `sum enchanted evening allows the usual total down to one Prince fewer per player`() {
+        // Everyone lays a card below 8 aside before the first trick, a Prince among them if they choose,
+        // and a Prince nobody wins scores nothing. The Frog is the 8, so it cannot go:
+        // 14 - 3 = 11, 15 - 4 = 11, 15 - 5 = 10, 17 - 6 = 11.
+        assertEquals(11..14, RoundCard.SUM_ENCHANTED_EVENING.proposalRange(3))
+        assertEquals(11..15, RoundCard.SUM_ENCHANTED_EVENING.proposalRange(4))
+        assertEquals(10..15, RoundCard.SUM_ENCHANTED_EVENING.proposalRange(5))
+        assertEquals(11..17, RoundCard.SUM_ENCHANTED_EVENING.proposalRange(6))
+    }
+
+    @Test
     fun `a round rejects fewer than three players`() {
         val violation = assertFailsWith<RebelPrincessRuleViolation> {
             RoundCard.MASQUERADE_BALL.proposalRange(2)
@@ -106,9 +117,10 @@ class RoundCardTest {
             RoundCard.SINGLE_FAIRY,
             RoundCard.THE_SAME_OLD_STORY,
             RoundCard.SECRET_BID,
+            RoundCard.SUM_ENCHANTED_EVENING,
         )
 
-        assertEquals(22, plainCards.size)
+        assertEquals(21, plainCards.size)
         for (card in plainCards) {
             assertEquals(14..14, card.proposalRange(3), "$card with 3 players")
             assertEquals(15..15, card.proposalRange(4), "$card with 4 players")

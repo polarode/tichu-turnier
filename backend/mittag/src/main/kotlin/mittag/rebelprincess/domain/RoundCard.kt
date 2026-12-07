@@ -110,6 +110,9 @@ enum class RoundCard {
             THE_SAME_OLD_STORY -> (5 - c)..(5 - c)
             // A matched bid counts -1 Proposal per trick, so the bottom end is minus the tricks per player.
             SECRET_BID -> (-tricksPerPlayer)..(c + 5)
+            // Each player lays a card below 8 aside before the first trick, a Prince among them if they
+            // choose, and a Prince nobody wins scores nothing. The Frog is the 8, so it cannot go.
+            SUM_ENCHANTED_EVENING -> (c + 5 - players)..(c + 5)
             // Every other card: each Prince 1, the Frog 5.
             else -> (c + 5)..(c + 5)
         }

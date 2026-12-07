@@ -58,6 +58,13 @@ describe('proposalRange', () => {
         expect(proposalRange(RoundCard.SECRET_BID, 6)).toEqual({ min: -8, max: 17 });
     });
 
+    it('allows the usual total down to one Prince fewer per player for Sum Enchanted Evening', () => {
+        expect(proposalRange(RoundCard.SUM_ENCHANTED_EVENING, 3)).toEqual({ min: 11, max: 14 });
+        expect(proposalRange(RoundCard.SUM_ENCHANTED_EVENING, 4)).toEqual({ min: 11, max: 15 });
+        expect(proposalRange(RoundCard.SUM_ENCHANTED_EVENING, 5)).toEqual({ min: 10, max: 15 });
+        expect(proposalRange(RoundCard.SUM_ENCHANTED_EVENING, 6)).toEqual({ min: 11, max: 17 });
+    });
+
     it('answers null outside three to six players', () => {
         expect(proposalRange(RoundCard.MASQUERADE_BALL, 2)).toBeNull();
         expect(proposalRange(RoundCard.MASQUERADE_BALL, 7)).toBeNull();

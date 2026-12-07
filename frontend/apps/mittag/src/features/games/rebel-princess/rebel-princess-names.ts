@@ -2,70 +2,69 @@ import type { TranslationKey } from '@/shared/i18n/catalogs/en.ts';
 import type { Princess } from '@/vocabulary/princess.enum.ts';
 import type { RoundCard } from '@/vocabulary/round-card.enum.ts';
 
-/**
- * Maps every Rebel Princess Round Card to the catalog key of its name. The record is
- * exhaustive over {@link RoundCard}, so a new card without a name is a compile error.
+/*
+ * How the Rebel Princess catalogue is named on screen. A value's catalog key is its own name behind
+ * the catalogue's prefix, so nothing here lists the vocabulary a second time: the catalogs name one
+ * string per card and per Princess, and a value whose string is missing fails to compile, because the
+ * derived key no longer fits `TranslationKey`.
  */
-export const ROUND_CARD_NAMES: Record<RoundCard, TranslationKey> = {
-    ONCE_UPON_A_TIME: 'rebelPrincess.roundCard.ONCE_UPON_A_TIME',
-    INVITATION: 'rebelPrincess.roundCard.INVITATION',
-    MASQUERADE_BALL: 'rebelPrincess.roundCard.MASQUERADE_BALL',
-    ROYAL_DECREE: 'rebelPrincess.roundCard.ROYAL_DECREE',
-    MUSICAL_CHAIRS: 'rebelPrincess.roundCard.MUSICAL_CHAIRS',
-    PETS_REVENGE: 'rebelPrincess.roundCard.PETS_REVENGE',
-    LATE_TO_THE_BALL: 'rebelPrincess.roundCard.LATE_TO_THE_BALL',
-    POISONED_APPLE: 'rebelPrincess.roundCard.POISONED_APPLE',
-    CRYSTAL_CLEAR: 'rebelPrincess.roundCard.CRYSTAL_CLEAR',
-    UPSIDE_DOWN: 'rebelPrincess.roundCard.UPSIDE_DOWN',
-    DANCING_QUEENS: 'rebelPrincess.roundCard.DANCING_QUEENS',
-    THE_PRINCE_ALWAYS_RINGS_TWICE: 'rebelPrincess.roundCard.THE_PRINCE_ALWAYS_RINGS_TWICE',
-    WEDDING_GIFT: 'rebelPrincess.roundCard.WEDDING_GIFT',
-    AFTER_PARTY: 'rebelPrincess.roundCard.AFTER_PARTY',
-    BATHROOM_BREAK: 'rebelPrincess.roundCard.BATHROOM_BREAK',
-    SINGLE_FAIRY: 'rebelPrincess.roundCard.SINGLE_FAIRY',
-    BLIND_MANS_BLUFF: 'rebelPrincess.roundCard.BLIND_MANS_BLUFF',
-    MIDNIGHT_MAKEOVER: 'rebelPrincess.roundCard.MIDNIGHT_MAKEOVER',
-    PASS_THE_BOUQUET: 'rebelPrincess.roundCard.PASS_THE_BOUQUET',
-    HAGGLE_WITH_THE_HAG: 'rebelPrincess.roundCard.HAGGLE_WITH_THE_HAG',
-    ODDS_AND_EVENS: 'rebelPrincess.roundCard.ODDS_AND_EVENS',
-    THE_SAME_OLD_STORY: 'rebelPrincess.roundCard.THE_SAME_OLD_STORY',
-    BEQUEATHED: 'rebelPrincess.roundCard.BEQUEATHED',
-    SURPRISE_WEDDING: 'rebelPrincess.roundCard.SURPRISE_WEDDING',
-    ITS_2_DRAFTY_IN_HERE: 'rebelPrincess.roundCard.ITS_2_DRAFTY_IN_HERE',
-    POISONED_GIFT: 'rebelPrincess.roundCard.POISONED_GIFT',
-    SECRET_BID: 'rebelPrincess.roundCard.SECRET_BID',
-    SUM_ENCHANTED_EVENING: 'rebelPrincess.roundCard.SUM_ENCHANTED_EVENING',
-};
+
+/** Says one catalog string in the reader's language, as `useI18n()`'s `t` does. */
+type Translate = (key: TranslationKey) => string;
+
+/** The catalog key of a Round Card's name. */
+export function roundCardNameKey(card: RoundCard): TranslationKey {
+    return `rebelPrincess.roundCard.${card}`;
+}
 
 /**
- * Maps every Rebel Princess Princess to the catalog key of her name, article included.
- * The record is exhaustive over {@link Princess}.
+ * The letter printed in a Round Card's corner by the 2nd edition (`a`–`u`) and its expansion
+ * (`eg`–`em`), the letters the old score-tracker entered. It cannot be derived from the key, and it
+ * is a hint only: a card is stored and named by its key, because another edition prints different
+ * letters on it (ADR 0006).
  */
-export const PRINCESS_NAMES: Record<Princess, TranslationKey> = {
-    CINDERELLA: 'rebelPrincess.princess.CINDERELLA',
-    SNOW_WHITE: 'rebelPrincess.princess.SNOW_WHITE',
-    LITTLE_MERMAID: 'rebelPrincess.princess.LITTLE_MERMAID',
-    POCAHONTAS: 'rebelPrincess.princess.POCAHONTAS',
-    SLEEPING_BEAUTY: 'rebelPrincess.princess.SLEEPING_BEAUTY',
-    ALICE: 'rebelPrincess.princess.ALICE',
-    MULAN: 'rebelPrincess.princess.MULAN',
-    SCHEHERAZADE: 'rebelPrincess.princess.SCHEHERAZADE',
-    PEA_PRINCESS: 'rebelPrincess.princess.PEA_PRINCESS',
-    ICE_PRINCESS: 'rebelPrincess.princess.ICE_PRINCESS',
-    RED_RIDING_HOOD: 'rebelPrincess.princess.RED_RIDING_HOOD',
-    SWAN_MAIDEN: 'rebelPrincess.princess.SWAN_MAIDEN',
-    ELDER_STEPSISTER: 'rebelPrincess.princess.ELDER_STEPSISTER',
-    YOUNGER_STEPSISTER: 'rebelPrincess.princess.YOUNGER_STEPSISTER',
-    EVIL_QUEEN: 'rebelPrincess.princess.EVIL_QUEEN',
-    QUEEN_OF_HEARTS: 'rebelPrincess.princess.QUEEN_OF_HEARTS',
-    SEA_WITCH: 'rebelPrincess.princess.SEA_WITCH',
-    DARK_FAIRY: 'rebelPrincess.princess.DARK_FAIRY',
+const ROUND_CARD_LETTERS: Record<RoundCard, string> = {
+    ONCE_UPON_A_TIME: 'a',
+    INVITATION: 'b',
+    MASQUERADE_BALL: 'c',
+    ROYAL_DECREE: 'd',
+    MUSICAL_CHAIRS: 'e',
+    PETS_REVENGE: 'f',
+    LATE_TO_THE_BALL: 'g',
+    POISONED_APPLE: 'h',
+    CRYSTAL_CLEAR: 'i',
+    UPSIDE_DOWN: 'j',
+    DANCING_QUEENS: 'k',
+    THE_PRINCE_ALWAYS_RINGS_TWICE: 'l',
+    WEDDING_GIFT: 'm',
+    AFTER_PARTY: 'n',
+    BATHROOM_BREAK: 'o',
+    SINGLE_FAIRY: 'p',
+    BLIND_MANS_BLUFF: 'q',
+    MIDNIGHT_MAKEOVER: 'r',
+    PASS_THE_BOUQUET: 's',
+    HAGGLE_WITH_THE_HAG: 't',
+    ODDS_AND_EVENS: 'u',
+    THE_SAME_OLD_STORY: 'eg',
+    BEQUEATHED: 'eh',
+    SURPRISE_WEDDING: 'ei',
+    ITS_2_DRAFTY_IN_HERE: 'ej',
+    POISONED_GIFT: 'ek',
+    SECRET_BID: 'el',
+    SUM_ENCHANTED_EVENING: 'em',
 };
+
+/** A Round Card as the entry's picker offers it: the letter printed on its card, in brackets, then its name. */
+export function roundCardLabel(card: RoundCard, t: Translate): string {
+    return `(${ROUND_CARD_LETTERS[card]}) ${t(roundCardNameKey(card))}`;
+}
 
 /**
  * The catalog key of a seat's Princess, or of the line said when it carries none, so a screen shows
  * one or the other without repeating the choice.
  */
 export function princessLabelKey(princess: Princess | null): TranslationKey {
-    return princess === null ? 'rebelPrincess.round.noPrincess' : PRINCESS_NAMES[princess];
+    return princess === null
+        ? 'rebelPrincess.round.noPrincess'
+        : `rebelPrincess.princess.${princess}`;
 }

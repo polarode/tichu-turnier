@@ -6,7 +6,7 @@ import { participantOfSeat } from '@/domain/play.domain.ts';
 import type { RebelPrincessPlay } from '@/domain/rebel-princess-play.domain.ts';
 import {
     princessLabelKey,
-    ROUND_CARD_NAMES,
+    roundCardNameKey,
 } from '@/features/games/rebel-princess/rebel-princess-names.ts';
 import { PlayCardFrame } from '@/features/plays/components/play-card.component.tsx';
 import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
@@ -54,7 +54,7 @@ export function PlayRoundCards({
                         })}
                         chips={
                             <Badge variant="outline" size="sm">
-                                {t(ROUND_CARD_NAMES[round.card])}
+                                {t(roundCardNameKey(round.card))}
                             </Badge>
                         }
                     >

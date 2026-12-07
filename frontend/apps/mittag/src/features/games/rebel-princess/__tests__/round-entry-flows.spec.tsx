@@ -153,11 +153,27 @@ describe('mittag Rebel Princess Round entry', () => {
         await userEvent.type(input, value);
     }
 
-    async function pickCard(card: string, label = 'Rundenkarte') {
-        await userEvent.selectOptions(await screen.findByLabelText(label), card);
+    /** Picks the Round Card the picker offers under the given name, e.g. `(c) Maskenball`. */
+    async function pickCard(optionName: string, label = 'Rundenkarte') {
+        await userEvent.click(await screen.findByRole('combobox', { name: label }));
+        await userEvent.click(await screen.findByRole('option', { name: optionName }));
     }
 
     const saveButton = () => screen.getByRole('button', { name: 'Runde speichern' });
+
+    it('offers every Round Card under the letter printed on it, then its name', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        const picker = screen.getByRole('combobox', { name: 'Rundenkarte' });
+        // No card yet, so the closed picker says what to do.
+        expect(picker).toHaveTextContent('Rundenkarte wählen');
+
+        await userEvent.click(picker);
+        expect(screen.getByRole('option', { name: '(a) Es war einmal …' })).toBeInTheDocument();
+        // The expansion's cards carry two letters.
+        expect(screen.getByRole('option', { name: '(eg) Die alte Leier' })).toBeInTheDocument();
+    });
 
     it('shows the sum and what the card allows as soon as the card is picked', async () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
@@ -165,7 +181,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await screen.findByRole('heading', { name: 'Runde 2' });
         // Without a card there is nothing to check the Proposals against.
         expect(screen.queryByText(/^Summe /)).not.toBeInTheDocument();
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         // Nothing entered counts as 0, so the sum is there before the first Proposal is typed.
         expect(screen.getByText('Summe 0 — genau 14 erlaubt')).toBeInTheDocument();
         await propose('Anna Berg', '7');
@@ -177,7 +193,7 @@ describe('mittag Rebel Princess Round entry', () => {
 
         await screen.findByRole('heading', { name: 'Runde 2' });
         expect(saveButton()).toBeDisabled();
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '5');
         expect(saveButton()).toBeDisabled();
@@ -190,7 +206,7 @@ describe('mittag Rebel Princess Round entry', () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
 
         await screen.findByRole('heading', { name: 'Runde 2' });
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '7');
         await propose('Tom', '7');
         // Bernd's field stays blank: no entry is 0 Proposals, and 7 + 7 is the 14 the card asks for.
@@ -214,7 +230,7 @@ describe('mittag Rebel Princess Round entry', () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
 
         await screen.findByRole('heading', { name: 'Runde 2' });
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '6');
         await propose('Bernd Koch', '4');
@@ -228,7 +244,7 @@ describe('mittag Rebel Princess Round entry', () => {
         const router = renderApp('/c/freitagsrunde/rebel-princess/play-2/round').router;
 
         await screen.findByRole('heading', { name: 'Runde 2' });
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '5');
         await propose('Bernd Koch', '4');
@@ -274,7 +290,7 @@ describe('mittag Rebel Princess Round entry', () => {
         expect(screen.getByText('Dornröschen')).toBeInTheDocument();
         expect(screen.queryByText('Aschenputtel')).not.toBeInTheDocument();
 
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '5');
         await propose('Bernd Koch', '4');
@@ -307,7 +323,7 @@ describe('mittag Rebel Princess Round entry', () => {
         expect(screen.getAllByText('Keine Prinzessin')).toHaveLength(2);
         expect(screen.queryByText('Schneewittchen')).not.toBeInTheDocument();
 
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '5');
         await propose('Bernd Koch', '4');
@@ -330,7 +346,9 @@ describe('mittag Rebel Princess Round entry', () => {
         const router = renderApp('/c/freitagsrunde/rebel-princess/play-2/round/1').router;
 
         await screen.findByRole('heading', { name: 'Runde 1 bearbeiten' });
-        expect(screen.getByLabelText('Rundenkarte')).toHaveValue('MASQUERADE_BALL');
+        expect(screen.getByRole('combobox', { name: 'Rundenkarte' })).toHaveTextContent(
+            '(c) Maskenball',
+        );
         expect(screen.getByLabelText('Anträge von Anna Berg')).toHaveValue(5);
         expect(screen.getByLabelText('Anträge von Tom')).toHaveValue(6);
         expect(screen.getByLabelText('Anträge von Bernd Koch')).toHaveValue(4);
@@ -370,7 +388,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await userEvent.click(within(dialog).getByRole('button', { name: 'Carla Ruiz' }));
         await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
 
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Tom', '5');
         await propose('Bernd Koch', '4');
@@ -421,7 +439,7 @@ describe('mittag Rebel Princess Round entry', () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
 
         await screen.findByRole('heading', { name: 'Runde 2' });
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
 
         await waitFor(() =>
@@ -451,7 +469,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Aktionen für Platz 1' }));
         expect(screen.getByRole('menuitem', { name: 'Platz entfernen' })).toBeDisabled();
 
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         await propose('Anna Berg', '5');
         await propose('Bernd Koch', '5');
         await propose('Carla Ruiz', '4');
@@ -478,7 +496,7 @@ describe('mittag Rebel Princess Round entry', () => {
             screen.queryByRole('button', { name: 'Regel der Rundenkarte' }),
         ).not.toBeInTheDocument();
 
-        await pickCard('MASQUERADE_BALL');
+        await pickCard('(c) Maskenball');
         const details = screen.getByRole('button', { name: 'Regel der Rundenkarte' });
         expect(details).toHaveAttribute('aria-expanded', 'false');
         expect(screen.queryByText(/dreht ihr sie um/)).not.toBeInTheDocument();
@@ -495,7 +513,7 @@ describe('mittag Rebel Princess Round entry', () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
 
         await screen.findByRole('heading', { name: 'Runde 2' });
-        await pickCard('SURPRISE_WEDDING');
+        await pickCard('(ei) Hochzeitsüberraschung');
         await userEvent.click(screen.getByRole('button', { name: 'Regel der Rundenkarte' }));
 
         // The card prints two paragraphs; the second one starts at Mulan.
@@ -506,7 +524,7 @@ describe('mittag Rebel Princess Round entry', () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round', { initialLocale: 'en' });
 
         await screen.findByRole('heading', { name: 'Round 2' });
-        await pickCard('MASQUERADE_BALL', 'Round Card');
+        await pickCard('(c) Masquerade Ball', 'Round Card');
 
         // The card is picked, but its rule is German only for now, so nothing is offered.
         expect(screen.queryByRole('button', { name: 'Round Card rule' })).not.toBeInTheDocument();

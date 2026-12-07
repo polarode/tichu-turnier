@@ -4,6 +4,13 @@ import { Badge } from '@tichu/ui/badge.tsx';
 import { Button, buttonVariants } from '@tichu/ui/button.tsx';
 import { Input } from '@tichu/ui/input.tsx';
 import { cn } from '@tichu/ui/lib/utils.ts';
+import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from '@tichu/ui/select.tsx';
 import { Crown, Info, X, type LucideIcon } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { useFieldArray, useForm, useWatch } from 'react-hook-form';
@@ -34,8 +41,8 @@ import {
 import { proposalRange } from '@/features/games/rebel-princess/round-card-rules.ts';
 import { roundCardRuleText } from '@/features/games/rebel-princess/round-card-rule-texts.ts';
 import {
-    ROUND_CARD_NAMES,
     princessLabelKey,
+    roundCardLabel,
 } from '@/features/games/rebel-princess/rebel-princess-names.ts';
 import {
     useCorrectRebelPrincessRound,
@@ -53,8 +60,8 @@ import { fillPlaceholders } from '@/shared/i18n/fill-placeholders.ts';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { ROUND_CARDS } from '@/vocabulary/round-card.enum.ts';
 
-const SELECT_CLASS =
-    'h-9 rounded-md border border-input bg-card px-2 text-sm shadow-sm focus-visible:ring-2 focus-visible:outline-none';
+/** The id that ties the Round Card picker to its label, which is read out but not shown. */
+const CARD_PICKER_ID = 'rebel-princess-round-card';
 
 /** What a seat's ⋮ menu offers: the Princess behind it, and giving the seat up. */
 type SeatAction = 'princess' | 'remove';
@@ -285,28 +292,33 @@ function RoundEntryForm({
                           })}
                 </h1>
                 <div className="flex items-center gap-1">
-                    <label className="flex items-center gap-2">
-                        <span className="sr-only">{t('rebelPrincess.round.card')}</span>
-                        <select
-                            className={SELECT_CLASS}
-                            value={card ?? ''}
-                            onChange={(event) =>
-                                form.setValue(
-                                    'card',
-                                    ROUND_CARDS.find((value) => value === event.target.value) ??
-                                        null,
-                                    { shouldValidate: true },
-                                )
-                            }
-                        >
-                            <option value="">{t('rebelPrincess.round.cardPick')}</option>
-                            {ROUND_CARDS.map((roundCard) => (
-                                <option key={roundCard} value={roundCard}>
-                                    {t(ROUND_CARD_NAMES[roundCard])}
-                                </option>
-                            ))}
-                        </select>
+                    <label htmlFor={CARD_PICKER_ID} className="sr-only">
+                        {t('rebelPrincess.round.card')}
                     </label>
+                    <Select
+                        value={card ?? ''}
+                        onValueChange={(value) =>
+                            form.setValue(
+                                'card',
+                                ROUND_CARDS.find((roundCard) => roundCard === value) ?? null,
+                                { shouldValidate: true },
+                            )
+                        }
+                    >
+                        <SelectTrigger id={CARD_PICKER_ID} className="w-44">
+                            <SelectValue
+                                className="min-w-0 truncate"
+                                placeholder={t('rebelPrincess.round.cardPick')}
+                            />
+                        </SelectTrigger>
+                        <SelectContent>
+                            {ROUND_CARDS.map((roundCard) => (
+                                <SelectItem key={roundCard} value={roundCard}>
+                                    {roundCardLabel(roundCard, t)}
+                                </SelectItem>
+                            ))}
+                        </SelectContent>
+                    </Select>
                     {/* Offered only for a card whose rule is written in this language. */}
                     {cardRule !== null ? (
                         <button

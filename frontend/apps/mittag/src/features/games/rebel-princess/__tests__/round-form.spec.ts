@@ -39,6 +39,17 @@ describe('roundFormSchema', () => {
         ).toBe(false);
     });
 
+    it('accepts blank Proposals when the card allows the 0 they stand for', () => {
+        // Secret Bid with three seats allows -12 to 14, so no Proposal at all is a valid Round.
+        expect(roundFormSchema.safeParse(draftOf('SECRET_BID', ['', '', ''])).success).toBe(true);
+    });
+
+    it('refuses blank Proposals when the card asks for more than 0', () => {
+        expect(roundFormSchema.safeParse(draftOf('MASQUERADE_BALL', ['', '', ''])).success).toBe(
+            false,
+        );
+    });
+
     it('refuses a sum outside the card’s range', () => {
         expect(roundFormSchema.safeParse(draftOf('MASQUERADE_BALL', ['5', '5', '5'])).success).toBe(
             false,
@@ -66,8 +77,12 @@ describe('proposalSum', () => {
         expect(proposalSum([seatOf('-3'), seatOf('2'), seatOf('5')])).toBe(4);
     });
 
+    it('counts a blank field as 0, the way a table reads an empty one', () => {
+        expect(proposalSum([seatOf(''), seatOf(''), seatOf('')])).toBe(0);
+        expect(proposalSum([seatOf('7'), seatOf('7'), seatOf(' ')])).toBe(14);
+    });
+
     it('answers null while a seat’s text is not a whole number', () => {
-        expect(proposalSum([seatOf('5'), seatOf('')])).toBeNull();
         expect(proposalSum([seatOf('5'), seatOf('drei')])).toBeNull();
     });
 

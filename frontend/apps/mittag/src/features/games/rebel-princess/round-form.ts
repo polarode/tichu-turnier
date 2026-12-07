@@ -12,18 +12,33 @@ export function isWholeProposal(text: string): boolean {
     return /^-?\d+$/.test(text.trim());
 }
 
-/** The sum of the typed Proposals, or null while any seat's text is not a whole number. */
+/**
+ * The Proposal a seat's typed text stands for: a field left blank counts as 0, because a table reads
+ * nothing entered as no Proposal. Null while the text is not a whole number.
+ */
+export function proposalOf(text: string): number | null {
+    const trimmed = text.trim();
+    if (trimmed === '') return 0;
+    return isWholeProposal(trimmed) ? Number(trimmed) : null;
+}
+
+/** The sum of the typed Proposals, blank fields counted as 0, or null while any text is not a whole number. */
 export function proposalSum(seats: readonly { proposals: string }[]): number | null {
-    const texts = seats.map((seat) => seat.proposals.trim());
-    if (texts.length === 0 || !texts.every(isWholeProposal)) return null;
-    return texts.reduce((total, text) => total + Number(text), 0);
+    if (seats.length === 0) return null;
+    let sum = 0;
+    for (const seat of seats) {
+        const proposal = proposalOf(seat.proposals);
+        if (proposal === null) return null;
+        sum += proposal;
+    }
+    return sum;
 }
 
 /**
  * The draft's shape plus the rules a saved Round obeys: a Round Card, a line-up of 3 to 6 seats that are
- * all taken, a whole Proposal per seat and their sum inside the card's range. These mirror what the
- * backend checks, so Save is offered exactly when the Round could be recorded; the screen says what the
- * sum has to be, so the issues carry no message of their own.
+ * all taken, a whole Proposal per seat (a blank field counting as 0) and their sum inside the card's
+ * range. These mirror what the backend checks, so Save is offered exactly when the Round could be
+ * recorded; the screen says what the sum has to be, so the issues carry no message of their own.
  */
 export const roundFormSchema = roundDraftSchema.superRefine((draft, ctx) => {
     if (draft.card === null) {

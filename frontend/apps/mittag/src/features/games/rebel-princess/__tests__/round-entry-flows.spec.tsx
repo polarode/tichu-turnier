@@ -159,7 +159,20 @@ describe('mittag Rebel Princess Round entry', () => {
 
     const saveButton = () => screen.getByRole('button', { name: 'Runde speichern' });
 
-    it('keeps Save disabled until the card and every seat’s Proposals are filled', async () => {
+    it('shows the sum and what the card allows as soon as the card is picked', async () => {
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        // Without a card there is nothing to check the Proposals against.
+        expect(screen.queryByText(/^Summe /)).not.toBeInTheDocument();
+        await pickCard('MASQUERADE_BALL');
+        // Nothing entered counts as 0, so the sum is there before the first Proposal is typed.
+        expect(screen.getByText('Summe 0 — genau 14 erlaubt')).toBeInTheDocument();
+        await propose('Anna Berg', '7');
+        expect(screen.getByText('Summe 7 — genau 14 erlaubt')).toBeInTheDocument();
+    });
+
+    it('keeps Save disabled until the Proposals add up to what the card allows', async () => {
         renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
 
         await screen.findByRole('heading', { name: 'Runde 2' });
@@ -170,6 +183,31 @@ describe('mittag Rebel Princess Round entry', () => {
         expect(saveButton()).toBeDisabled();
         await propose('Bernd Koch', '4');
         expect(saveButton()).toBeEnabled();
+    });
+
+    it('records the seats left blank as 0 Proposals', async () => {
+        plays.recordRound.mockResolvedValue(playWithOneRound());
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        await pickCard('MASQUERADE_BALL');
+        await propose('Anna Berg', '7');
+        await propose('Tom', '7');
+        // Bernd's field stays blank: no entry is 0 Proposals, and 7 + 7 is the 14 the card asks for.
+        expect(screen.getByText('Summe 14 — genau 14 erlaubt')).toBeInTheDocument();
+        expect(saveButton()).toBeEnabled();
+        await userEvent.click(saveButton());
+
+        await waitFor(() =>
+            expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
+                card: 'MASQUERADE_BALL',
+                seats: [
+                    { participant: annaSeat, proposals: 7, princess: 'CINDERELLA' },
+                    { participant: tomSeat, proposals: 7, princess: null },
+                    { participant: berndSeat, proposals: 0, princess: 'SNOW_WHITE' },
+                ],
+            }),
+        );
     });
 
     it('keeps Save disabled and shows the allowed sum when the Proposals add up outside the range', async () => {

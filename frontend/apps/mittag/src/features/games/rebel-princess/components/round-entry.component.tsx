@@ -27,6 +27,7 @@ import {
 import {
     MAX_SEATS,
     MIN_SEATS,
+    proposalOf,
     proposalSum,
     roundFormSchema,
 } from '@/features/games/rebel-princess/round-form.ts';
@@ -236,7 +237,8 @@ function RoundEntryForm({
             card: values.card,
             seats: values.seats.map((seat) => ({
                 participant: seat.participant as Participant,
-                proposals: Number(seat.proposals.trim()),
+                // The schema has already refused a text that is not a whole number.
+                proposals: proposalOf(seat.proposals) ?? 0,
                 princess: seat.princess,
             })),
         };

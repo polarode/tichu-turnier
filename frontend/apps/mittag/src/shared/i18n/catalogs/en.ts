@@ -38,7 +38,6 @@ export const en = {
     'login.title': 'Sign in',
     'login.submit': 'Sign in',
     'login.pending': 'Signing in…',
-    'login.hint': "At the table? Open your Circle's link.",
 
     'auth.email': 'Email',
     'auth.password': 'Password',
@@ -87,6 +86,7 @@ export const en = {
     'circles.leave': 'Leave Circle',
     'circles.notFound': 'Circle not found',
     'circles.backToList': 'Back to Circles',
+    'circles.entry.intro': "At the table? Enter your Circle's address to get to its login.",
     'circles.form.name': 'Name',
     'circles.form.slug': 'Address',
     'circles.form.slugHint': 'Reachable at /c/{slug}',
@@ -179,6 +179,7 @@ export const en = {
     'players.guestLabel': 'Guest',
     'validation.circle.name.required': 'Name is required.',
     'validation.circle.name.tooLong': 'The name can be at most 80 characters long.',
+    'validation.circle.slug.required': 'Address is required.',
     'validation.circle.slug.invalid': 'Use 3 to 40 lowercase letters, digits or dashes.',
     'validation.circle.password.tooShort': 'The password needs at least 8 characters.',
     'validation.circle.password.tooLong':

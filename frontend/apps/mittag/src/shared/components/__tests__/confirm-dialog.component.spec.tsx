@@ -11,7 +11,7 @@ function renderDialog(overrides: { disabled?: boolean } = {}) {
     renderWithProviders(
         <ConfirmDialog
             titleKey="tichu.newGame.title"
-            descriptionKey="login.hint"
+            descriptionKey="circles.login.intro"
             confirmLabelKey="players.sheet.clear"
             destructive={false}
             disabled={overrides.disabled ?? false}
@@ -28,7 +28,7 @@ describe('ConfirmDialog', () => {
         renderDialog();
 
         expect(screen.getByRole('dialog', { name: 'New Game' })).toBeInTheDocument();
-        expect(screen.getByText("At the table? Open your Circle's link.")).toBeInTheDocument();
+        expect(screen.getByText("Enter the Circle's password to continue.")).toBeInTheDocument();
     });
 
     it('calls onConfirm when the confirm button is pressed', async () => {

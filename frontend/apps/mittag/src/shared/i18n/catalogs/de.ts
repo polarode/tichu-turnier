@@ -37,7 +37,6 @@ export const de: Catalog = {
     'login.title': 'Anmelden',
     'login.submit': 'Anmelden',
     'login.pending': 'Anmeldung läuft…',
-    'login.hint': 'Am Tisch? Öffne den Link deiner Gruppe.',
 
     'auth.email': 'E-Mail',
     'auth.password': 'Passwort',
@@ -86,6 +85,8 @@ export const de: Catalog = {
     'circles.leave': 'Gruppe verlassen',
     'circles.notFound': 'Gruppe nicht gefunden',
     'circles.backToList': 'Zur Gruppenübersicht',
+    'circles.entry.intro':
+        'Am Tisch? Gib die Adresse deiner Gruppe ein, um zu ihrer Anmeldung zu kommen.',
     'circles.form.name': 'Name',
     'circles.form.slug': 'Adresse',
     'circles.form.slugHint': 'Erreichbar unter /c/{slug}',
@@ -181,6 +182,7 @@ export const de: Catalog = {
     'players.guestLabel': 'Gast',
     'validation.circle.name.required': 'Name ist erforderlich.',
     'validation.circle.name.tooLong': 'Der Name darf höchstens 80 Zeichen lang sein.',
+    'validation.circle.slug.required': 'Adresse ist erforderlich.',
     'validation.circle.slug.invalid':
         'Bitte 3 bis 40 Zeichen: Kleinbuchstaben, Ziffern oder Bindestriche.',
     'validation.circle.password.tooShort': 'Das Passwort braucht mindestens 8 Zeichen.',

@@ -103,7 +103,7 @@ describe('mittag circle flows', () => {
 
             expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
             expect(router.state.location.pathname).toBe('/');
-            expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();
+            expect(screen.queryByRole('button', { name: 'Erstellen' })).not.toBeInTheDocument();
         });
 
         it('prefills the address from the name until the Owner edits the address', async () => {

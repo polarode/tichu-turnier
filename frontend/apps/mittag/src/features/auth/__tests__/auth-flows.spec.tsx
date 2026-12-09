@@ -34,7 +34,8 @@ const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as cons
 const noSession = () =>
     new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
 
-const HINT = 'Am Tisch? Öffne den Link deiner Gruppe.';
+const CIRCLE_ENTRY =
+    'Am Tisch? Gib die Adresse deiner Gruppe ein, um zu ihrer Anmeldung zu kommen.';
 const EMPTY_CIRCLES = 'Noch keine Gruppen.';
 
 async function fillCredentials(email: string, password: string) {
@@ -50,19 +51,21 @@ describe('mittag owner login flows', () => {
         circles.list.mockResolvedValue([]);
     });
 
-    it('shows the login form and the table hint to a visitor on the home page', async () => {
+    it('shows the login form and the Circle address to a visitor on the home page', async () => {
         renderApp('/');
 
         expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
         expect(screen.getByLabelText('Passwort')).toBeInTheDocument();
-        expect(screen.getByText(HINT)).toBeInTheDocument();
+        expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
+        expect(screen.getByLabelText('Adresse')).toBeInTheDocument();
     });
 
-    it('shows the login form without the table hint on the login page', async () => {
+    it('offers the Circle address next to the account sign-in on the login page too', async () => {
         renderApp('/login');
 
         expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-        expect(screen.queryByText(HINT)).not.toBeInTheDocument();
+        expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
+        expect(screen.getByLabelText('Adresse')).toBeInTheDocument();
     });
 
     it('keeps the login form on the login page even when an Owner is signed in', async () => {
@@ -150,7 +153,7 @@ describe('mittag owner login flows', () => {
         await userEvent.click(screen.getByRole('menuitem', { name: 'Abmelden' }));
 
         expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-        expect(screen.getByText(HINT)).toBeInTheDocument();
+        expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
         expect(auth.logout).toHaveBeenCalledTimes(1);
     });
 });

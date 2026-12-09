@@ -5,12 +5,12 @@ import { sessionQueryOptions, useSession } from '@/features/auth/hooks/auth-quer
 import { CircleList } from '@/features/circles/components/circle-list.component.tsx';
 import { isOwner } from '@/domain/account.domain.ts';
 
-/** The Owner sees the Circle list; everyone else gets the login form with the table hint. */
+/** The Owner sees the Circle list; everyone else gets the two ways in. */
 function HomeRoute() {
     const { data: account } = useSession();
 
     if (isOwner(account)) return <CircleList />;
-    return <LoginScreen showHint />;
+    return <LoginScreen />;
 }
 
 export const Route = createFileRoute('/')({

@@ -16,8 +16,8 @@ function nameRule(t: I18n['t']) {
 }
 
 /**
- * The Circle's address: what the server accepts as a slug. Both the create form and the
- * login screen's address form use it, so the two cannot drift apart.
+ * The Circle's short name, which is also its slug: both the create form and the login
+ * screen's entry form use it, so the two cannot drift apart.
  */
 function slugRule(t: I18n['t']) {
     return z
@@ -53,8 +53,8 @@ export function createCircleSchema(t: I18n['t']) {
 export type CircleCreateValues = z.infer<ReturnType<typeof createCircleSchema>>;
 
 /**
- * The address form on the login screen: the address of the Circle to open. Same rule as the
- * create form, so a typo stops here instead of ending on "Circle not found".
+ * The entry form on the login screen: the short name of the Circle to open. Same rule as
+ * the create form, so a typo stops here instead of ending on "Circle not found".
  */
 export function createCircleEntrySchema(t: I18n['t']) {
     return z.object({ slug: slugRule(t) });

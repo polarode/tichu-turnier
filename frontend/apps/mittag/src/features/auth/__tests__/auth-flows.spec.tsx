@@ -34,7 +34,7 @@ const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as cons
 const noSession = () =>
     new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
 
-const CIRCLE_ENTRY = 'Am Tisch? Gib die Adresse deiner Gruppe ein.';
+const CIRCLE_ENTRY = 'Am Tisch? Gib das Kürzel deiner Gruppe ein.';
 const EMPTY_CIRCLES = 'Noch keine Gruppen.';
 const SIGN_IN_ICON = 'Mit Konto anmelden';
 
@@ -57,21 +57,21 @@ describe('mittag owner login flows', () => {
         circles.list.mockResolvedValue([]);
     });
 
-    it('offers only the Circle address to a visitor on the home page', async () => {
+    it('offers only the Circle short name to a visitor on the home page', async () => {
         renderApp('/');
 
         expect(await screen.findByRole('heading', { name: 'Gruppe öffnen' })).toBeInTheDocument();
         expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
-        expect(screen.getByLabelText('Adresse')).toBeInTheDocument();
+        expect(screen.getByLabelText('Kürzel')).toBeInTheDocument();
         expect(screen.queryByLabelText('E-Mail')).not.toBeInTheDocument();
         expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
     });
 
-    it('keeps the account form on its own page, without the Circle address', async () => {
+    it('keeps the account form on its own page, without the Circle short name', async () => {
         renderApp('/login');
 
         expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-        expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Kürzel')).not.toBeInTheDocument();
         expect(screen.queryByRole('button', { name: SIGN_IN_ICON })).not.toBeInTheDocument();
     });
 
@@ -159,7 +159,7 @@ describe('mittag owner login flows', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Konto' }));
         await userEvent.click(screen.getByRole('menuitem', { name: 'Abmelden' }));
 
-        expect(await screen.findByLabelText('Adresse')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Kürzel')).toBeInTheDocument();
         expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
         expect(screen.getByRole('button', { name: SIGN_IN_ICON })).toBeInTheDocument();
         expect(auth.logout).toHaveBeenCalledTimes(1);

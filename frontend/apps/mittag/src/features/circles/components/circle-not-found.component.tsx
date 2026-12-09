@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router';
 
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
-/** Shown for an address no Circle answers to, with a way back to the Owner's list. */
+/** Shown for a short name no Circle answers to, with a way back to the Owner's list. */
 export function CircleNotFound() {
     const { t } = useI18n();
 

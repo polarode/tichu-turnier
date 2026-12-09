@@ -35,8 +35,8 @@ const noSession = () =>
 
 const CIRCLE_LOGIN_HEADING = 'Gruppe öffnen';
 
-async function enterAddress(address: string) {
-    await userEvent.type(await screen.findByLabelText('Adresse'), address);
+async function enterShortName(shortName: string) {
+    await userEvent.type(await screen.findByLabelText('Kürzel'), shortName);
     await userEvent.click(screen.getByRole('button', { name: 'Öffnen' }));
 }
 
@@ -50,7 +50,7 @@ describe('mittag Circle entry from the login screen', () => {
     it("opens the entered Circle's own login", async () => {
         renderApp('/');
 
-        await enterAddress('lunch-club');
+        await enterShortName('lunch-club');
 
         expect(
             await screen.findByRole('heading', { name: CIRCLE_LOGIN_HEADING }),
@@ -58,10 +58,10 @@ describe('mittag Circle entry from the login screen', () => {
         expect(circles.get).toHaveBeenCalledWith('lunch-club');
     });
 
-    it('keeps the address lowercase as the Circle addresses are', async () => {
+    it('keeps the short name lowercase as the Circle short names are', async () => {
         renderApp('/');
 
-        await enterAddress('Lunch-Club');
+        await enterShortName('Lunch-Club');
 
         expect(
             await screen.findByRole('heading', { name: CIRCLE_LOGIN_HEADING }),
@@ -69,19 +69,19 @@ describe('mittag Circle entry from the login screen', () => {
         expect(circles.get).toHaveBeenCalledWith('lunch-club');
     });
 
-    it('asks for an address before opening anything', async () => {
+    it('asks for a short name before opening anything', async () => {
         renderApp('/');
 
         await userEvent.click(await screen.findByRole('button', { name: 'Öffnen' }));
 
-        expect(await screen.findByText('Adresse ist erforderlich.')).toBeInTheDocument();
+        expect(await screen.findByText('Kürzel ist erforderlich.')).toBeInTheDocument();
         expect(circles.get).not.toHaveBeenCalled();
     });
 
-    it('rejects an address no Circle can have', async () => {
+    it('rejects a short name no Circle can have', async () => {
         renderApp('/');
 
-        await enterAddress('ab');
+        await enterShortName('ab');
 
         expect(
             await screen.findByText(

@@ -11,7 +11,7 @@ import { useHeaderPopover } from '@/shared/hooks/use-header-popover.hook.ts';
  * Sign-in icon in the top-right corner, the avatar's counterpart while no account is signed
  * in. It opens the account form in place, so a visitor signs in without leaving the page; the
  * resulting session swaps it for the avatar. The Circle's own login does not pass through
- * here: that is the home page's address field.
+ * here: that is the home page's short-name field.
  */
 export function SignInPopover() {
     const { data: account, isError } = useSession();

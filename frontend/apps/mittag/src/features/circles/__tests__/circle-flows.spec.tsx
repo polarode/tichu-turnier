@@ -108,21 +108,21 @@ describe('mittag circle flows', () => {
             expect(screen.queryByRole('button', { name: 'Erstellen' })).not.toBeInTheDocument();
         });
 
-        it('prefills the address from the name until the Owner edits the address', async () => {
+        it('prefills the short name from the name until the Owner edits it', async () => {
             renderApp('/circles/new');
 
             const name = await screen.findByLabelText('Name');
-            const address = screen.getByLabelText('Adresse');
+            const shortName = screen.getByLabelText('Kürzel');
 
             await userEvent.type(name, 'Freitags Runde');
-            expect(address).toHaveValue('freitags-runde');
+            expect(shortName).toHaveValue('freitags-runde');
 
-            await userEvent.clear(address);
-            await userEvent.type(address, 'MEINE');
-            expect(address).toHaveValue('meine');
+            await userEvent.clear(shortName);
+            await userEvent.type(shortName, 'MEINE');
+            expect(shortName).toHaveValue('meine');
 
             await userEvent.type(name, ' Nord');
-            expect(address).toHaveValue('meine');
+            expect(shortName).toHaveValue('meine');
         });
 
         it('creates the Circle with the typed values and opens its home', async () => {
@@ -147,7 +147,7 @@ describe('mittag circle flows', () => {
             });
         });
 
-        it('shows a taken address at the address field', async () => {
+        it('shows a taken short name at its field', async () => {
             circles.create.mockRejectedValue(
                 new ApiError({
                     code: 'SLUG_TAKEN',
@@ -163,14 +163,14 @@ describe('mittag circle flows', () => {
             await userEvent.click(screen.getByRole('button', { name: 'Erstellen' }));
 
             expect(
-                await screen.findByText('Diese Adresse ist schon vergeben.'),
+                await screen.findByText('Dieses Kürzel ist schon vergeben.'),
             ).toBeInTheDocument();
-            expect(screen.getByLabelText('Adresse')).toHaveAccessibleDescription(
-                'Diese Adresse ist schon vergeben.',
+            expect(screen.getByLabelText('Kürzel')).toHaveAccessibleDescription(
+                'Dieses Kürzel ist schon vergeben.',
             );
         });
 
-        it('shows a rejected address at the address field, not as a form-level message', async () => {
+        it('shows a rejected short name at its field, not as a form-level message', async () => {
             circles.create.mockRejectedValue(
                 new ApiError({
                     code: 'INVALID_INPUT',
@@ -186,7 +186,7 @@ describe('mittag circle flows', () => {
             await userEvent.click(screen.getByRole('button', { name: 'Erstellen' }));
 
             expect(await screen.findByText('Bitte die Eingaben prüfen.')).toBeInTheDocument();
-            expect(screen.getByLabelText('Adresse')).toHaveAccessibleDescription(
+            expect(screen.getByLabelText('Kürzel')).toHaveAccessibleDescription(
                 'Bitte die Eingaben prüfen.',
             );
         });

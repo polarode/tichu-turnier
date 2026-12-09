@@ -11,8 +11,8 @@ import { FormField } from '@/shared/components/form-field.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
- * The way into a Circle without an Account: type the Circle's address and land on its page,
- * which asks for the Shared Login password. Like the create form, the address is lowercase.
+ * The way into a Circle without an Account: type the Circle's short name and land on its
+ * page, which asks for the Shared Login password. Like the create form, it is lowercase.
  */
 export function CircleEntryForm() {
     const { t } = useI18n();

@@ -150,6 +150,12 @@ Round can have. Known by its name, because editions print different letters on t
 same card.
 _Avoid_: round modifier, fairy-tale card
 
+**Beschiss**:
+A per-Round flag meaning "someone cheated — sort of": the loose, playful accusation
+at the table, not a formal ruling. Set when entering the Round; carries no scoring
+consequence, so no standing changes because of it.
+_Avoid_: cheating (too grave), foul
+
 **Proposal**:
 The unit Rebel Princess counts: each Prince taken is one, the Frog five, unless the
 Round Card says otherwise. Fewer is better, and a Round can bring a negative number.

@@ -27,11 +27,15 @@ data class RebelPrincessPlayProgress(
     val winners: List<PlaySeat>,
 )
 
-/** One Round as the Play reads it: its [number] (1 up), its [card], when it was recorded and its seats in seat order. */
+/**
+ * One Round as the Play reads it: its [number] (1 up), its [card], when it was recorded, whether it was flagged
+ * [beschiss] and its seats in seat order.
+ */
 data class RoundProgress(
     val number: Int,
     val card: RoundCard,
     val recordedAt: Instant,
+    val beschiss: Boolean,
     val seats: List<RoundSeatProgress>,
 )
 

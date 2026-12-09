@@ -5,12 +5,13 @@ import java.time.Instant
 
 /**
  * A Round as recorded in its Play (glossary: Round): its [number] within the Play (1 up), its [card], when it was
- * [recordedAt] and the [seats] of its players, in seat order.
+ * [recordedAt], whether it was flagged [beschiss], and the [seats] of its players, in seat order.
  */
 data class RecordedRound(
     val number: Int,
     val card: RoundCard,
     val recordedAt: Instant,
+    val beschiss: Boolean,
     val seats: List<RoundSeat>,
 )
 

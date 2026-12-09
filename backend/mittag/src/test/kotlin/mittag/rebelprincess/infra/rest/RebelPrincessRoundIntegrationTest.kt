@@ -101,9 +101,11 @@ class RebelPrincessRoundIntegrationTest(
     private fun getPlay(slug: String, session: Cookie?, playId: String): ResultActions =
         send(get("${playPath(slug)}/$playId"), session)
 
-    /** The body of `POST .../rounds`: the Round Card's name and the seats as given, each a JSON object of its own. */
-    private fun roundBody(card: String, seats: List<String>): String =
-        """{"card":"$card","seats":[${seats.joinToString(",")}]}"""
+    /** The body of `POST .../rounds`: the Round Card's name, the Beschiss mark if given, and the seats as given. */
+    private fun roundBody(card: String, seats: List<String>, beschiss: Boolean? = null): String {
+        val mark = if (beschiss == null) "" else ",\"beschiss\":$beschiss"
+        return """{"card":"$card"$mark,"seats":[${seats.joinToString(",")}]}"""
+    }
 
     private fun playerSeat(player: Seated, proposals: Int, princess: String? = null): String =
         """{"playerId":"${player.id}","proposals":$proposals${princess?.let { ""","princess":"$it"""" }.orEmpty()}}"""
@@ -157,6 +159,40 @@ class RebelPrincessRoundIntegrationTest(
             .andExpect(jsonPath("$.totals[0].roundsPlayed").value(2))
             .andExpect(jsonPath("$.totals[3].roundsPlayed").value(1))
             .andExpect(jsonPath("$.totals[3].average").value(3.0))
+    }
+
+    @Test
+    fun `a round posted as Beschiss reads back marked, and one posted without the field reads back unmarked`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val anna = addPlayer(slug, cookie, "Nora")
+        val ben = addPlayer(slug, cookie, "Odin")
+        val cara = addPlayer(slug, cookie, "Pia")
+        val playId = startPlayId(slug, cookie, startBody(listOf(anna, ben, cara)))
+
+        recordRound(
+            slug, cookie, playId,
+            roundBody(
+                "MASQUERADE_BALL",
+                listOf(playerSeat(anna, 2), playerSeat(ben, 10), playerSeat(cara, 2)),
+                beschiss = true,
+            ),
+        )
+            .andExpect(status().isCreated)
+            .andExpect(jsonPath("$.rounds[0].beschiss").value(true))
+
+        // A client that does not send the flag yet records a Round that is not flagged.
+        recordRound(
+            slug, cookie, playId,
+            roundBody("MASQUERADE_BALL", listOf(playerSeat(anna, 3), playerSeat(ben, 6), playerSeat(cara, 5))),
+        )
+            .andExpect(status().isCreated)
+
+        getPlay(slug, cookie, playId)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.rounds[0].beschiss").value(true))
+            .andExpect(jsonPath("$.rounds[1].beschiss").value(false))
+            .andExpect(jsonPath("$.totals[0].total").value(5))
     }
 
     @Test

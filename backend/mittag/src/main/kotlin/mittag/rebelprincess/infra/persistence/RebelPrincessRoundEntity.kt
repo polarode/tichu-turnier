@@ -23,6 +23,7 @@ class RebelPrincessRoundEntity(
     @Enumerated(EnumType.STRING)
     val roundCard: RoundCard,
     val recordedAt: Instant,
+    val beschiss: Boolean,
 ) {
     companion object {
         /** The id of the Round numbered [number] in the Play [playId]. */
@@ -34,6 +35,7 @@ class RebelPrincessRoundEntity(
             roundNumber = round.number,
             roundCard = round.card,
             recordedAt = round.recordedAt,
+            beschiss = round.beschiss,
         )
     }
 }

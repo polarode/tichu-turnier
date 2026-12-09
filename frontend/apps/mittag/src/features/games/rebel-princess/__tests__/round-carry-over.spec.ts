@@ -21,6 +21,7 @@ const participants: PlaySeat[] = [
 const round = (number: number, princesses: (string | null)[]): RebelPrincessRound => ({
     number,
     card: 'MASQUERADE_BALL',
+    beschiss: false,
     recordedAt: new Date('2026-12-01T18:00:00Z'),
     seats: princesses.map((princess, seat) => ({
         seat,

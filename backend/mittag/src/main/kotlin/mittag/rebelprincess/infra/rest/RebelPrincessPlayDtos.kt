@@ -33,10 +33,12 @@ data class RebelPrincessSeatBody(
 
 /**
  * Wire body of `POST /api/circles/{slug}/rebel-princess/plays/{id}/rounds`. Every member is nullable so a missing one is
- * answered as a field error by [toCommand]; the card and the Princesses are enum names, so an unknown one is an unreadable body.
+ * answered as a field error by [toCommand]; the card and the Princesses are enum names, so an unknown one is an unreadable
+ * body. A missing [beschiss] reads as a Round that was not flagged, so a client deployed before the flag keeps working.
  */
 data class RebelPrincessRoundBody(
     val card: RoundCard? = null,
+    val beschiss: Boolean? = null,
     val seats: List<RebelPrincessRoundSeatBody?>? = null,
 )
 
@@ -63,11 +65,12 @@ data class RebelPrincessPlayDto(
     val winners: List<PlaySeatDto>,
 )
 
-/** One Round, oldest first in the list: its number (1 up), card, recording time and seats in seat order. */
+/** One Round, oldest first in the list: its number (1 up), card, recording time, Beschiss mark and seats in seat order. */
 data class RebelPrincessRoundDto(
     val number: Int,
     val card: RoundCard,
     val recordedAt: Instant,
+    val beschiss: Boolean,
     val seats: List<RebelPrincessRoundSeatDto>,
 )
 
@@ -97,9 +100,19 @@ internal fun RebelPrincessPlayBody.toCommand(actor: Actor, slug: String): StartR
 
 /** Turns the body into the record command; a missing value is refused as [InvalidFieldException] on its field. */
 internal fun RebelPrincessRoundBody.toCommand(actor: Actor, slug: String, playId: PlayId): RecordRebelPrincessRound.Command =
-    RecordRebelPrincessRound.Command(actor = actor, slug = slug, playId = playId, card = requiredOn(card, "card"), seats = toSeats())
+    RecordRebelPrincessRound.Command(
+        actor = actor,
+        slug = slug,
+        playId = playId,
+        card = requiredOn(card, "card"),
+        beschiss = beschiss ?: false,
+        seats = toSeats(),
+    )
 
-/** Turns the body into the correct command for the Round numbered [number]; the body is the record body. */
+/**
+ * Turns the body into the correct command for the Round numbered [number]; the body is the record body. A body that names no
+ * Beschiss mark passes null on, so the Round keeps the mark it carries.
+ */
 internal fun RebelPrincessRoundBody.toCorrectCommand(
     actor: Actor,
     slug: String,
@@ -111,6 +124,7 @@ internal fun RebelPrincessRoundBody.toCorrectCommand(
     playId = playId,
     number = number,
     card = requiredOn(card, "card"),
+    beschiss = beschiss,
     seats = toSeats(),
 )
 
@@ -140,6 +154,7 @@ private fun RoundProgress.toDto() = RebelPrincessRoundDto(
     number = number,
     card = card,
     recordedAt = recordedAt,
+    beschiss = beschiss,
     seats = seats.map { it.toDto() },
 )
 

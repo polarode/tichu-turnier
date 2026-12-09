@@ -176,7 +176,7 @@ class FinishDiscardReopenRebelPrincessPlayUseCasesTest {
 
     private fun record(playId: PlayId, seats: List<RecordRebelPrincessRound.Seat>): RebelPrincessPlayProgress =
         recordUseCase.record(
-            RecordRebelPrincessRound.Command(sharedLogin, "lunch-crew", playId, RoundCard.MASQUERADE_BALL, seats),
+            RecordRebelPrincessRound.Command(sharedLogin, "lunch-crew", playId, RoundCard.MASQUERADE_BALL, false, seats),
         )
 
     private fun finish(playId: PlayId): RebelPrincessPlayProgress =

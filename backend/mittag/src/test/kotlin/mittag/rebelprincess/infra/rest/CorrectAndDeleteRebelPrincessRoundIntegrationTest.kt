@@ -103,9 +103,11 @@ class CorrectAndDeleteRebelPrincessRoundIntegrationTest(
     private fun getPlay(slug: String, session: Cookie?, playId: String): ResultActions =
         send(get("${playPath(slug)}/$playId"), session)
 
-    /** The body of `POST .../rounds`: the Round Card's name and the seats as given, each a JSON object of its own. */
-    private fun roundBody(card: String, seats: List<String>): String =
-        """{"card":"$card","seats":[${seats.joinToString(",")}]}"""
+    /** The body of `POST .../rounds`: the Round Card's name, the Beschiss mark if given, and the seats as given. */
+    private fun roundBody(card: String, seats: List<String>, beschiss: Boolean? = null): String {
+        val mark = if (beschiss == null) "" else ",\"beschiss\":$beschiss"
+        return """{"card":"$card"$mark,"seats":[${seats.joinToString(",")}]}"""
+    }
 
     private fun playerSeat(player: Seated, proposals: Int, princess: String? = null): String =
         """{"playerId":"${player.id}","proposals":$proposals${princess?.let { ""","princess":"$it"""" }.orEmpty()}}"""
@@ -158,6 +160,36 @@ class CorrectAndDeleteRebelPrincessRoundIntegrationTest(
             .andExpect(jsonPath("$.rounds[2].seats[2].proposals").value(12))
             .andExpect(jsonPath("$.totals[0].total").value(8))
             .andExpect(jsonPath("$.totals[0].roundsPlayed").value(3))
+    }
+
+    @Test
+    fun `a round corrected as Beschiss stays marked through a body that names no mark, and false clears it`() {
+        val slug = createCircle(uniqueSlug())
+        val cookie = mockMvc.circleSession(slug, PASSWORD)
+        val (playId, players) = threeRounds(slug, cookie)
+        val (anna, ben, cara) = players
+        val seats = listOf(playerSeat(anna, 4), playerSeat(ben, 4), playerSeat(cara, 6))
+
+        correctRound(slug, cookie, playId, 2, roundBody("MASQUERADE_BALL", seats, beschiss = true))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.rounds[1].beschiss").value(true))
+            .andExpect(jsonPath("$.rounds[0].beschiss").value(false))
+
+        // A client that does not know the flag sends none: the mark it cannot see stays.
+        correctRound(slug, cookie, playId, 2, roundBody("MASQUERADE_BALL", seats))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.rounds[1].beschiss").value(true))
+
+        correctRound(slug, cookie, playId, 2, roundBody("MASQUERADE_BALL", seats, beschiss = false))
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.rounds[1].beschiss").value(false))
+
+        getPlay(slug, cookie, playId)
+            .andExpect(status().isOk)
+            .andExpect(jsonPath("$.rounds[1].number").value(2))
+            .andExpect(jsonPath("$.rounds[1].beschiss").value(false))
+            // The mark carries no scoring consequence: Ben's rounds still add up to 10 + 4 + 1.
+            .andExpect(jsonPath("$.totals[1].total").value(15))
     }
 
     @Test

@@ -25,10 +25,16 @@ data class RebelPrincessPlay(
     val rounds: List<RecordedRound>,
 ) {
 
-    /** The Play with a Round added at the end: numbered one after the Rounds it has, with the [card], [seats] and [recordedAt]. */
-    fun withRoundAdded(card: RoundCard, seats: List<RoundSeat>, recordedAt: Instant): RebelPrincessPlay = copy(
-        rounds = rounds + RecordedRound(number = rounds.size + 1, card = card, recordedAt = recordedAt, seats = seats),
-    )
+    /**
+     * The Play with a Round added at the end: numbered one after the Rounds it has, with the [card], [seats],
+     * [beschiss] and [recordedAt].
+     */
+    fun withRoundAdded(card: RoundCard, seats: List<RoundSeat>, beschiss: Boolean, recordedAt: Instant): RebelPrincessPlay =
+        copy(
+            rounds = rounds + RecordedRound(
+                number = rounds.size + 1, card = card, recordedAt = recordedAt, beschiss = beschiss, seats = seats,
+            ),
+        )
 
     /** The Round numbered [number], or null when the Play has none with that number. */
     fun roundNumbered(number: Int): RecordedRound? = rounds.firstOrNull { it.number == number }

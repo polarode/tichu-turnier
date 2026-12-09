@@ -14,9 +14,9 @@ import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 
 /**
  * The Play's Rounds as cards, newest first and two columns from `sm` up: each card carries its Round
- * number and time, the Round Card's name as a chip, every seat's Proposals in seat order and the
- * crown of the seat that played a Princess. While the Play runs, each card also offers to correct or
- * delete its Round.
+ * number and time, the Round Card's name as a chip with a Beschiss chip when the Round was flagged, every
+ * seat's Proposals in seat order and the crown of the seat that played a Princess. While the Play runs,
+ * each card also offers to correct or delete its Round.
  */
 export function PlayRoundCards({
     slug,
@@ -53,9 +53,16 @@ export function PlayRoundCards({
                             number: String(round.number),
                         })}
                         chips={
-                            <Badge variant="outline" size="sm">
-                                {t(roundCardNameKey(round.card))}
-                            </Badge>
+                            <>
+                                <Badge variant="outline" size="sm">
+                                    {t(roundCardNameKey(round.card))}
+                                </Badge>
+                                {round.beschiss ? (
+                                    <Badge variant="destructive" size="sm">
+                                        {t('rebelPrincess.beschiss')}
+                                    </Badge>
+                                ) : null}
+                            </>
                         }
                     >
                         <ul className="mt-1.5 grid grid-cols-2 gap-x-3 gap-y-1">

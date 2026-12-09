@@ -28,6 +28,7 @@ describe('rebelPrincessRoundInputToDto', () => {
         expect(
             rebelPrincessRoundInputToDto({
                 card: 'MASQUERADE_BALL',
+                beschiss: true,
                 seats: [
                     {
                         participant: { kind: 'player', playerId: 'player-1', name: 'Anna' },
@@ -43,6 +44,7 @@ describe('rebelPrincessRoundInputToDto', () => {
             }),
         ).toEqual({
             card: 'MASQUERADE_BALL',
+            beschiss: true,
             seats: [
                 { playerId: 'player-1', proposals: 7, princess: 'CINDERELLA' },
                 { guestName: 'Gerd', proposals: 8, princess: null },
@@ -67,6 +69,7 @@ describe('rebelPrincessPlayFromDto', () => {
             {
                 number: 1,
                 card: 'MASQUERADE_BALL',
+                beschiss: true,
                 recordedAt: '2026-12-01T18:10:00Z',
                 seats: [
                     { seat: 0, proposals: 5, princess: 'SNOW_WHITE' },
@@ -77,6 +80,7 @@ describe('rebelPrincessPlayFromDto', () => {
             {
                 number: 2,
                 card: 'SINGLE_FAIRY',
+                beschiss: false,
                 recordedAt: '2026-12-01T18:40:00Z',
                 seats: [
                     { seat: 0, proposals: 2, princess: null },
@@ -108,6 +112,7 @@ describe('rebelPrincessPlayFromDto', () => {
                 {
                     number: 1,
                     card: 'MASQUERADE_BALL',
+                    beschiss: true,
                     recordedAt: new Date('2026-12-01T18:10:00Z'),
                     seats: [
                         { seat: 0, proposals: 5, princess: 'SNOW_WHITE' },
@@ -118,6 +123,7 @@ describe('rebelPrincessPlayFromDto', () => {
                 {
                     number: 2,
                     card: 'SINGLE_FAIRY',
+                    beschiss: false,
                     recordedAt: new Date('2026-12-01T18:40:00Z'),
                     seats: [
                         { seat: 0, proposals: 2, princess: null },
@@ -132,5 +138,21 @@ describe('rebelPrincessPlayFromDto', () => {
             ],
             winners: [],
         });
+    });
+
+    it('reads a Round a backend from before the flag answers without the mark as not flagged', () => {
+        const withoutMark = {
+            ...wire,
+            rounds: wire.rounds.map((round) => ({
+                number: round.number,
+                card: round.card,
+                recordedAt: round.recordedAt,
+                seats: round.seats,
+            })),
+        };
+
+        const play = rebelPrincessPlayFromDto(rebelPrincessPlayDtoSchema.parse(withoutMark));
+
+        expect(play.rounds.map((round) => round.beschiss)).toEqual([false, false]);
     });
 });

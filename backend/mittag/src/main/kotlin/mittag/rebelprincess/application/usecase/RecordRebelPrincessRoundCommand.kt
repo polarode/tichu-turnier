@@ -14,8 +14,8 @@ import java.time.Clock
  * Records one Round into a running Rebel Princess Play: checks the Circle and the actor's access, then, through the Play's
  * store under its row lock, that the Play is running, then the seats (see [resolveRoundSeats]): the count, one holder each, the
  * line-up against the Play's participants (a newcomer takes the next seat), and the Round Card's rules. The Round is numbered
- * after the Rounds before it and stamped now; the Play's last activity moves to now and its new participants are saved. The
- * Play and its Round are saved in one transaction.
+ * after the Rounds before it and stamped now, with the Beschiss mark the table gave it; the Play's last activity moves to now
+ * and its new participants are saved. The Play and its Round are saved in one transaction.
  */
 @Transactional
 class RecordRebelPrincessRoundCommand(
@@ -37,7 +37,12 @@ class RecordRebelPrincessRoundCommand(
             val resolved = resolveRoundSeats(command.card, command.seats, play, circlePlayers)
             val now = clock.storedNow()
             play.copy(lastActivityAt = now, participants = resolved.everyParticipant) to
-                rebelPrincessPlay.withRoundAdded(command.card, resolved.seats, now)
+                rebelPrincessPlay.withRoundAdded(
+                    card = command.card,
+                    seats = resolved.seats,
+                    beschiss = command.beschiss,
+                    recordedAt = now,
+                )
         }
     }
 }

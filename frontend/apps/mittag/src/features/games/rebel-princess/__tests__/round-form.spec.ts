@@ -11,6 +11,7 @@ const seatOf = (proposals: string) => ({ participant: anna, proposals, princess:
 /** A draft with one seat per given Proposal text. */
 const draftOf = (card: RoundCard | null, proposals: string[]) => ({
     card,
+    beschiss: false,
     seats: proposals.map(seatOf),
 });
 

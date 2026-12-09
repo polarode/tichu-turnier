@@ -26,6 +26,7 @@ const participantsDomain = [
 const roundWire = {
     number: 1,
     card: 'MASQUERADE_BALL',
+    beschiss: true,
     recordedAt: '2026-12-01T18:10:00Z',
     seats: [
         { seat: 0, proposals: 5, princess: 'SNOW_WHITE' },
@@ -37,6 +38,7 @@ const roundWire = {
 const roundDomain = {
     number: 1,
     card: 'MASQUERADE_BALL',
+    beschiss: true,
     recordedAt: new Date('2026-12-01T18:10:00Z'),
     seats: [
         { seat: 0, proposals: 5, princess: 'SNOW_WHITE' },
@@ -71,6 +73,7 @@ const newPlay: NewRebelPrincessPlay = {
 
 const roundInput: RebelPrincessRoundInput = {
     card: 'MASQUERADE_BALL',
+    beschiss: false,
     seats: [
         {
             participant: { kind: 'player', playerId: 'player-1', name: 'Anna' },
@@ -88,6 +91,7 @@ const roundInput: RebelPrincessRoundInput = {
 
 const roundRequest = {
     card: 'MASQUERADE_BALL',
+    beschiss: false,
     seats: [
         { playerId: 'player-1', proposals: 5, princess: 'SNOW_WHITE' },
         { guestName: 'Gerd', proposals: 6, princess: null },

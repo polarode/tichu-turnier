@@ -23,11 +23,14 @@ const roundDraftSeatSchema = z.object({
 });
 
 /**
- * The unsaved Round of one Play: the Round Card and its seats in seat order, each with the participant
- * who sits there, the Proposals as typed and the Princess. Kept per Play so a reload restores it.
+ * The unsaved Round of one Play: the Round Card, whether it is a Beschiss and its seats in seat order,
+ * each with the participant who sits there, the Proposals as typed and the Princess. Kept per Play so a
+ * reload restores it.
  */
 export const roundDraftSchema = z.object({
     card: z.enum(ROUND_CARDS).nullable(),
+    // A draft stored before the flag existed reads as a Round that was not flagged, so it keeps what was typed.
+    beschiss: z.boolean().catch(false),
     seats: roundDraftSeatSchema.array(),
 });
 

@@ -86,6 +86,7 @@ function playWithTwoRounds(): RebelPrincessPlay {
             {
                 number: 1,
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:10:00Z'),
                 seats: [
                     { seat: 0, proposals: 5, princess: null },
@@ -96,6 +97,7 @@ function playWithTwoRounds(): RebelPrincessPlay {
             {
                 number: 2,
                 card: 'SINGLE_FAIRY',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:40:00Z'),
                 seats: [
                     { seat: 0, proposals: 2, princess: null },

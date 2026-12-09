@@ -181,6 +181,21 @@ class RecordRebelPrincessRoundUseCasesTest {
         assertNull(seats[1].princess)
     }
 
+    @Test
+    fun `a round marked Beschiss stays marked while a round recorded after it is not`() {
+        val started = start(listOf(seat(anna), seat(ben), seat(cem)))
+
+        record(started.playId, RoundCard.MASQUERADE_BALL, listOf(
+            roundSeat(seat(anna), 2), roundSeat(seat(ben), 10), roundSeat(seat(cem), 2),
+        ), beschiss = true)
+        val recorded = record(started.playId, RoundCard.MASQUERADE_BALL, listOf(
+            roundSeat(seat(anna), 3), roundSeat(seat(ben), 6), roundSeat(seat(cem), 5),
+        ))
+
+        assertEquals(listOf(true, false), recorded.rounds.map { it.beschiss })
+        assertEquals(listOf(true, false), rebelPrincessPlays.saved.single().rounds.map { it.beschiss })
+    }
+
     private fun start(seats: List<SeatHolder>): RebelPrincessPlayProgress =
         startUseCase.start(StartRebelPrincessPlay.Command(actor, "lunch-crew", seats))
 
@@ -188,8 +203,9 @@ class RecordRebelPrincessRoundUseCasesTest {
         playId: PlayId,
         card: RoundCard,
         seats: List<RecordRebelPrincessRound.Seat>,
+        beschiss: Boolean = false,
     ): RebelPrincessPlayProgress =
-        recordUseCase.record(RecordRebelPrincessRound.Command(actor, "lunch-crew", playId, card, seats))
+        recordUseCase.record(RecordRebelPrincessRound.Command(actor, "lunch-crew", playId, card, beschiss, seats))
 
     private fun seat(player: Player) = SeatHolder(player.id.value, null)
 

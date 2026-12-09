@@ -19,6 +19,8 @@ const roundDtoSchema = z.object({
     number: z.number().int(),
     card: z.enum(ROUND_CARDS),
     recordedAt: z.string().datetime({ offset: true }),
+    // A backend deployed before the flag sends none, which reads as a Round that was not flagged.
+    beschiss: z.boolean().default(false),
     seats: roundSeatDtoSchema.array(),
 });
 
@@ -61,8 +63,9 @@ export type RebelPrincessRoundSeatRequestDto = RebelPrincessSeatRequestDto & {
     princess: Princess | null;
 };
 
-/** `POST` and `PUT .../rounds` payload: the Round Card and every seat in seat order. */
+/** `POST` and `PUT .../rounds` payload: the Round Card, whether it is a Beschiss, and every seat in seat order. */
 export interface RebelPrincessRoundRequestDto {
     card: RoundCard;
+    beschiss: boolean;
     seats: RebelPrincessRoundSeatRequestDto[];
 }

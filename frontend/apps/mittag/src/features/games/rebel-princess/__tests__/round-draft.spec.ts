@@ -15,6 +15,7 @@ const tom = { kind: 'guest' as const, name: 'Tom' };
 
 const draft: RoundDraft = {
     card: 'MASQUERADE_BALL',
+    beschiss: true,
     seats: [
         { participant: anna, proposals: '5', princess: 'CINDERELLA' },
         { participant: tom, proposals: '6', princess: null },
@@ -32,6 +33,20 @@ describe('round draft', () => {
         writeRoundDraft(key, draft);
 
         expect(readRoundDraft(key)).toEqual(draft);
+    });
+
+    it('reads a draft stored before the Beschiss mark as a Round that was not flagged', () => {
+        const key = rebelPrincessRoundDraftKey('freitagsrunde', 'play-2');
+        window.localStorage.setItem(
+            key,
+            JSON.stringify({ card: 'MASQUERADE_BALL', seats: draft.seats }),
+        );
+
+        expect(readRoundDraft(key)).toEqual({
+            card: 'MASQUERADE_BALL',
+            beschiss: false,
+            seats: draft.seats,
+        });
     });
 
     it('answers null for a stored draft of the older shape with the seats kept apart', () => {

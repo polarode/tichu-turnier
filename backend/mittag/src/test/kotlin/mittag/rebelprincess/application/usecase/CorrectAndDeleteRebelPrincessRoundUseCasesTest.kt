@@ -24,6 +24,7 @@ import org.junit.jupiter.api.Test
 import java.time.Instant
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 /**
@@ -98,6 +99,38 @@ class CorrectAndDeleteRebelPrincessRoundUseCasesTest {
     }
 
     @Test
+    fun `a correction marks a round Beschiss, and a later one with the mark false clears it while the total stays the same`() {
+        val playId = startPlay()
+        record(playId, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 2), seat(ben, 10), seat(cem, 2)))
+
+        val marked = correct(
+            playId, 1, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 2), seat(ben, 10), seat(cem, 2)), beschiss = true,
+        )
+        assertTrue(marked.rounds.single().beschiss)
+        assertEquals(listOf(2, 10, 2), marked.totals.map { it.total })
+
+        val cleared = correct(
+            playId, 1, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 2), seat(ben, 10), seat(cem, 2)), beschiss = false,
+        )
+        assertFalse(cleared.rounds.single().beschiss)
+        assertFalse(rebelPrincessPlays.saved.single().rounds.single().beschiss)
+        assertEquals(listOf(2, 10, 2), cleared.totals.map { it.total })
+    }
+
+    @Test
+    fun `a correction that names no Beschiss mark keeps the one the round carries`() {
+        val playId = startPlay()
+        record(playId, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 2), seat(ben, 10), seat(cem, 2)))
+        correct(playId, 1, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 4), seat(ben, 4), seat(cem, 6)), beschiss = true)
+
+        // A client that does not know the flag sends nothing for it, and the mark it cannot see stays.
+        val corrected = correct(playId, 1, RoundCard.SINGLE_FAIRY, listOf(seat(anna, 3), seat(ben, 1), seat(cem, 1)))
+
+        assertTrue(corrected.rounds.single().beschiss)
+        assertTrue(rebelPrincessPlays.saved.single().rounds.single().beschiss)
+    }
+
+    @Test
     fun `correcting a round number that does not exist is not found`() {
         val playId = startPlay()
         record(playId, RoundCard.MASQUERADE_BALL, listOf(seat(anna, 2), seat(ben, 10), seat(cem, 2)))
@@ -139,16 +172,22 @@ class CorrectAndDeleteRebelPrincessRoundUseCasesTest {
         StartRebelPrincessPlay.Command(actor, "lunch-crew", listOf(SeatHolder(anna.id.value, null), SeatHolder(ben.id.value, null), SeatHolder(cem.id.value, null))),
     ).playId
 
-    private fun record(playId: PlayId, card: RoundCard, seats: List<RecordRebelPrincessRound.Seat>): RebelPrincessPlayProgress =
-        recordUseCase.record(RecordRebelPrincessRound.Command(actor, "lunch-crew", playId, card, seats))
+    private fun record(
+        playId: PlayId,
+        card: RoundCard,
+        seats: List<RecordRebelPrincessRound.Seat>,
+        beschiss: Boolean = false,
+    ): RebelPrincessPlayProgress =
+        recordUseCase.record(RecordRebelPrincessRound.Command(actor, "lunch-crew", playId, card, beschiss, seats))
 
     private fun correct(
         playId: PlayId,
         number: Int,
         card: RoundCard,
         seats: List<RecordRebelPrincessRound.Seat>,
+        beschiss: Boolean? = null,
     ): RebelPrincessPlayProgress =
-        correctUseCase.correct(CorrectRebelPrincessRound.Command(actor, "lunch-crew", playId, number, card, seats))
+        correctUseCase.correct(CorrectRebelPrincessRound.Command(actor, "lunch-crew", playId, number, card, beschiss, seats))
 
     private fun delete(playId: PlayId, number: Int): RebelPrincessPlayProgress =
         deleteUseCase.delete(actor, "lunch-crew", playId, number)

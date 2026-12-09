@@ -91,6 +91,7 @@ function playWithOneRound(): RebelPrincessPlay {
             {
                 number: 1,
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:10:00Z'),
                 seats: [
                     { seat: 0, proposals: 5, princess: 'CINDERELLA' },
@@ -122,6 +123,7 @@ function playWithFourSeats(): RebelPrincessPlay {
             {
                 number: 1,
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:10:00Z'),
                 seats: [
                     { seat: 0, proposals: 5, princess: 'CINDERELLA' },
@@ -217,6 +219,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 7, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 7, princess: null },
@@ -253,6 +256,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 5, princess: null },
@@ -262,6 +266,69 @@ describe('mittag Rebel Princess Round entry', () => {
         );
         await waitFor(() =>
             expect(router.state.location.pathname).toBe('/c/freitagsrunde/rebel-princess/play-2'),
+        );
+    });
+
+    it('marks the Round Beschiss from the entry screen and records the mark with it', async () => {
+        plays.recordRound.mockResolvedValue(playWithOneRound());
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round');
+
+        await screen.findByRole('heading', { name: 'Runde 2' });
+        const mark = screen.getByRole('button', { name: 'Beschiss' });
+        expect(mark).toHaveAttribute('aria-pressed', 'false');
+        await userEvent.click(mark);
+        expect(mark).toHaveAttribute('aria-pressed', 'true');
+
+        await pickCard('(c) Maskenball');
+        await propose('Anna Berg', '5');
+        await propose('Tom', '5');
+        await propose('Bernd Koch', '4');
+        await userEvent.click(saveButton());
+
+        await waitFor(() =>
+            expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
+                card: 'MASQUERADE_BALL',
+                beschiss: true,
+                seats: [
+                    { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
+                    { participant: tomSeat, proposals: 5, princess: null },
+                    { participant: berndSeat, proposals: 4, princess: 'SNOW_WHITE' },
+                ],
+            }),
+        );
+    });
+
+    it('opens the correction of a Beschiss Round with the mark pressed, and a click clears it', async () => {
+        const play = playWithOneRound();
+        // Masquerade Ball asks for exactly 14, so the stored Round is saved as 5 + 5 + 4.
+        play.rounds[0] = {
+            ...play.rounds[0]!,
+            beschiss: true,
+            seats: [
+                { seat: 0, proposals: 5, princess: 'CINDERELLA' },
+                { seat: 1, proposals: 5, princess: null },
+                { seat: 2, proposals: 4, princess: 'SNOW_WHITE' },
+            ],
+        };
+        plays.get.mockResolvedValue(play);
+        plays.correctRound.mockResolvedValue(play);
+        renderApp('/c/freitagsrunde/rebel-princess/play-2/round/1');
+
+        await screen.findByRole('heading', { name: 'Runde 1 bearbeiten' });
+        const mark = screen.getByRole('button', { name: 'Beschiss ✓' });
+        expect(mark).toHaveAttribute('aria-pressed', 'true');
+        await userEvent.click(mark);
+        expect(mark).toHaveAttribute('aria-pressed', 'false');
+
+        await userEvent.click(screen.getByRole('button', { name: 'Änderungen speichern' }));
+
+        await waitFor(() =>
+            expect(plays.correctRound).toHaveBeenCalledWith(
+                'freitagsrunde',
+                'play-2',
+                1,
+                expect.objectContaining({ beschiss: false }),
+            ),
         );
     });
 
@@ -299,6 +366,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'SLEEPING_BEAUTY' },
                     { participant: tomSeat, proposals: 5, princess: null },
@@ -329,6 +397,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'SUM_ENCHANTED_EVENING',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 4, princess: null },
@@ -362,6 +431,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 5, princess: null },
@@ -390,6 +460,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.correctRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', 1, {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 5, princess: null },
@@ -428,6 +499,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: tomSeat, proposals: 5, princess: null },
@@ -508,6 +580,7 @@ describe('mittag Rebel Princess Round entry', () => {
         await waitFor(() =>
             expect(plays.recordRound).toHaveBeenCalledWith('freitagsrunde', 'play-2', {
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 seats: [
                     { participant: annaSeat, proposals: 5, princess: 'CINDERELLA' },
                     { participant: berndSeat, proposals: 5, princess: null },

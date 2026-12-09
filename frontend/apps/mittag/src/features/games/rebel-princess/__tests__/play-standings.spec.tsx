@@ -90,6 +90,7 @@ function playWithStandings(): RebelPrincessPlay {
             {
                 number: 1,
                 card: 'MASQUERADE_BALL',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:20:00Z'),
                 seats: [
                     { seat: 0, proposals: 4, princess: null },
@@ -100,6 +101,7 @@ function playWithStandings(): RebelPrincessPlay {
             {
                 number: 2,
                 card: 'ROYAL_DECREE',
+                beschiss: false,
                 recordedAt: new Date('2026-12-01T18:40:00Z'),
                 seats: [
                     { seat: 0, proposals: 3, princess: null },

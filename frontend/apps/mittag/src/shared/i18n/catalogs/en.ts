@@ -184,6 +184,8 @@ export const en = {
     'validation.circle.password.tooLong':
         'The password is too long: at most 72 characters, and umlauts count twice.',
 
+    'rebelPrincess.beschiss': 'Beschiss',
+    'rebelPrincess.beschiss.pressed': 'Beschiss ✓',
     'rebelPrincess.newPlay.title': 'New Rebel Princess Play',
     'rebelPrincess.newPlay.seatTitle': 'Seat {seat}',
     'rebelPrincess.newPlay.emptySeat': 'Pick a player',

@@ -187,6 +187,8 @@ export const de: Catalog = {
     'validation.circle.password.tooLong':
         'Das Passwort ist zu lang: höchstens 72 Zeichen, Umlaute zählen doppelt.',
 
+    'rebelPrincess.beschiss': 'Beschiss',
+    'rebelPrincess.beschiss.pressed': 'Beschiss ✓',
     'rebelPrincess.newPlay.title': 'Neue Rebel-Princess-Partie',
     'rebelPrincess.newPlay.seatTitle': 'Platz {seat}',
     'rebelPrincess.newPlay.emptySeat': 'Spieler wählen',

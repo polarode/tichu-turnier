@@ -144,6 +144,7 @@ function seedDraft(play: RebelPrincessPlay, round: RebelPrincessRound | undefine
         const roundSeats = [...round.seats].sort((a, b) => a.seat - b.seat);
         return {
             card: round.card,
+            beschiss: round.beschiss,
             seats: roundSeats.map((seat) => ({
                 participant: participantOfSeat(play, seat.seat) ?? null,
                 proposals: String(seat.proposals),
@@ -155,6 +156,7 @@ function seedDraft(play: RebelPrincessPlay, round: RebelPrincessRound | undefine
     const carried = carriedPrincesses(play, participants);
     return {
         card: null,
+        beschiss: false,
         seats: participants.map((participant, index) => ({
             participant,
             proposals: '',
@@ -193,6 +195,7 @@ function RoundEntryForm({
     const seatFields = useFieldArray({ control: form.control, name: 'seats' });
     const seats = useWatch({ control: form.control, name: 'seats' });
     const card = useWatch({ control: form.control, name: 'card' });
+    const beschiss = useWatch({ control: form.control, name: 'beschiss' });
     const cardRule = roundCardRuleText(card, locale);
     const [cardRuleOpen, setCardRuleOpen] = useState(false);
     const [openSeat, setOpenSeat] = useState<number | null>(null);
@@ -200,8 +203,8 @@ function RoundEntryForm({
 
     // The stored draft follows the form, so a reload restores what was typed.
     useEffect(() => {
-        writeRoundDraft(draftKey, { card, seats });
-    }, [draftKey, card, seats]);
+        writeRoundDraft(draftKey, { card, beschiss, seats });
+    }, [draftKey, card, beschiss, seats]);
 
     // A seeded draft may already be complete, so the first validation runs on mount.
     useEffect(() => {
@@ -242,6 +245,7 @@ function RoundEntryForm({
         if (values.card === null) return;
         const input = {
             card: values.card,
+            beschiss: values.beschiss,
             seats: values.seats.map((seat) => ({
                 participant: seat.participant as Participant,
                 // The schema has already refused a text that is not a whole number.
@@ -430,7 +434,7 @@ function RoundEntryForm({
                 )}
             </p>
             <FormAlert message={errorMessage} />
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
                 <Button
                     type="button"
                     variant="ghost"
@@ -442,11 +446,24 @@ function RoundEntryForm({
                 >
                     {t('rebelPrincess.round.addSeat')}
                 </Button>
-                <Button type="submit" size="touch" disabled={!canSave}>
-                    {correcting
-                        ? t('rebelPrincess.round.saveChanges')
-                        : t('rebelPrincess.round.save')}
-                </Button>
+                <div className="flex items-center gap-2">
+                    <Button
+                        type="button"
+                        size="touch"
+                        variant={beschiss ? 'destructive' : 'outline'}
+                        aria-pressed={beschiss}
+                        onClick={() =>
+                            form.setValue('beschiss', !beschiss, { shouldValidate: true })
+                        }
+                    >
+                        {t(beschiss ? 'rebelPrincess.beschiss.pressed' : 'rebelPrincess.beschiss')}
+                    </Button>
+                    <Button type="submit" size="touch" disabled={!canSave}>
+                        {correcting
+                            ? t('rebelPrincess.round.saveChanges')
+                            : t('rebelPrincess.round.save')}
+                    </Button>
+                </div>
             </div>
             <Link
                 to="/c/$slug/rebel-princess/$playId"

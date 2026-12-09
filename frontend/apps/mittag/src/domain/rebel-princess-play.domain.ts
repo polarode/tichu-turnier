@@ -14,13 +14,14 @@ export interface RebelPrincessRoundSeat {
 }
 
 /**
- * One Round of a Play: its number (1 up), its Round Card, when it was recorded and the seats in seat
- * order.
+ * One Round of a Play: its number (1 up), its Round Card, when it was recorded, whether it was flagged
+ * Beschiss (the playful accusation at the table, which changes no total) and the seats in seat order.
  */
 export interface RebelPrincessRound {
     number: number;
     card: RoundCard;
     recordedAt: Date;
+    beschiss: boolean;
     seats: RebelPrincessRoundSeat[];
 }
 
@@ -78,8 +79,9 @@ export interface RebelPrincessRoundSeatInput {
     princess: Princess | null;
 }
 
-/** What the table enters for a Round: its Round Card and every seat in seat order. */
+/** What the table enters for a Round: its Round Card, whether it was a Beschiss and every seat in seat order. */
 export interface RebelPrincessRoundInput {
     card: RoundCard;
+    beschiss: boolean;
     seats: RebelPrincessRoundSeatInput[];
 }

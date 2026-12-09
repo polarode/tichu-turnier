@@ -75,6 +75,7 @@ class JpaRebelPrincessPlayRepository(
                     number = row.roundNumber,
                     card = row.roundCard,
                     recordedAt = row.recordedAt,
+                    beschiss = row.beschiss,
                     seats = (seatsByRound[row.id] ?: emptyList()).map { it.toDomain() }.sortedBy { it.playSeat },
                 )
             }

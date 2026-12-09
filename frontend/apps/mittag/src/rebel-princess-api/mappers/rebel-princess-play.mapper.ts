@@ -23,12 +23,13 @@ export function newRebelPrincessPlayToDto(
     return { seats: input.seats.map(participantToDto) };
 }
 
-/** Domain input → wire payload: the Round Card and each seat with its holder, Proposals and Princess. */
+/** Domain input → wire payload: the Round Card, its Beschiss mark and each seat with its holder, Proposals and Princess. */
 export function rebelPrincessRoundInputToDto(
     input: RebelPrincessRoundInput,
 ): RebelPrincessRoundRequestDto {
     return {
         card: input.card,
+        beschiss: input.beschiss,
         seats: input.seats.map((seat) => ({
             ...participantToDto(seat.participant),
             proposals: seat.proposals,
@@ -56,6 +57,7 @@ export function rebelPrincessPlayFromDto(dto: RebelPrincessPlayDto): RebelPrince
             number: round.number,
             card: round.card,
             recordedAt: new Date(round.recordedAt),
+            beschiss: round.beschiss,
             seats: round.seats.map((seat) => ({
                 seat: seat.seat,
                 proposals: seat.proposals,

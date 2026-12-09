@@ -91,6 +91,7 @@ function playWithRounds(
     const rounds = Array.from({ length: count }, (_, index) => ({
         number: index + 1,
         card: 'MASQUERADE_BALL' as const,
+        beschiss: false,
         recordedAt: new Date('2026-12-01T18:00:00Z'),
         seats: [
             { seat: 0, proposals: 5, princess: null },
@@ -131,6 +132,16 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
         await userEvent.click(await screen.findByRole('button', { name: 'Partie-Aktionen' }));
         return screen.getByRole('menu', { name: 'Partie-Aktionen' });
     };
+
+    it('shows a Beschiss chip on the Round it was flagged for, and on no other', async () => {
+        const play = playWithRounds(2);
+        play.rounds[1] = { ...play.rounds[1]!, beschiss: true };
+        plays.get.mockResolvedValue(play);
+        renderApp('/c/freitagsrunde/rebel-princess/play-2');
+
+        expect(await screen.findByText('Beschiss')).toBeInTheDocument();
+        expect(screen.getAllByText('Beschiss')).toHaveLength(1);
+    });
 
     it('offers only Discard in the menu of a running Play with no Round, and no Finish button', async () => {
         plays.get.mockResolvedValue(playWithRounds(0));
@@ -191,6 +202,7 @@ describe('mittag Rebel Princess Play menu and Round actions', () => {
         const correctionKey = rebelPrincessRoundCorrectionDraftKey('freitagsrunde', 'play-2', 2);
         writeRoundDraft(correctionKey, {
             card: 'MASQUERADE_BALL',
+            beschiss: false,
             seats: [
                 { participant: annaSeat, proposals: '9', princess: null },
                 { participant: tomSeat, proposals: '5', princess: null },

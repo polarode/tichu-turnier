@@ -72,6 +72,7 @@ internal fun rebelPrincessProgress(
                 number = round.number,
                 card = round.card,
                 recordedAt = round.recordedAt,
+                beschiss = round.beschiss,
                 seats = round.seats.sortedBy { it.playSeat }.map {
                     RoundSeatProgress(seat = it.playSeat, proposals = it.proposals, princess = it.princess)
                 },

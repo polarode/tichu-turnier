@@ -101,7 +101,9 @@ describe('mittag circle flows', () => {
             );
             const { router } = renderApp('/circles/new');
 
-            expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
+            expect(
+                await screen.findByRole('heading', { name: 'Gruppe öffnen' }),
+            ).toBeInTheDocument();
             expect(router.state.location.pathname).toBe('/');
             expect(screen.queryByRole('button', { name: 'Erstellen' })).not.toBeInTheDocument();
         });
@@ -250,7 +252,7 @@ describe('mittag circle flows', () => {
             );
         });
 
-        it('shows the Circle password form in place of the home, with a link to the account sign-in', async () => {
+        it('shows the Circle password form in place of the home, with the account sign-in in the header', async () => {
             renderApp('/c/freitagsrunde');
 
             expect(
@@ -258,10 +260,8 @@ describe('mittag circle flows', () => {
             ).toBeInTheDocument();
             expect(screen.getByLabelText('Passwort')).toHaveAttribute('type', 'password');
             expect(screen.queryByLabelText('E-Mail')).not.toBeInTheDocument();
-            expect(screen.getByRole('link', { name: 'Mit deinem Konto anmelden' })).toHaveAttribute(
-                'href',
-                '/login',
-            );
+            // The account way in sits in the corner, so the page keeps one form only.
+            expect(screen.getByRole('button', { name: 'Mit Konto anmelden' })).toBeInTheDocument();
         });
 
         it('opens the Circle home after the right password, without a settings link', async () => {

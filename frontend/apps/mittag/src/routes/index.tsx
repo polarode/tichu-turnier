@@ -1,16 +1,16 @@
 import { createFileRoute } from '@tanstack/react-router';
 
-import { LoginScreen } from '@/features/auth/components/login-screen.component.tsx';
 import { sessionQueryOptions, useSession } from '@/features/auth/hooks/auth-queries.hook.ts';
+import { CircleEntryScreen } from '@/features/circles/components/circle-entry-screen.component.tsx';
 import { CircleList } from '@/features/circles/components/circle-list.component.tsx';
 import { isOwner } from '@/domain/account.domain.ts';
 
-/** The Owner sees the Circle list; everyone else gets the two ways in. */
+/** The Owner sees the Circle list; everyone else gets the way into a Circle. */
 function HomeRoute() {
     const { data: account } = useSession();
 
     if (isOwner(account)) return <CircleList />;
-    return <LoginScreen />;
+    return <CircleEntryScreen />;
 }
 
 export const Route = createFileRoute('/')({

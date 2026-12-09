@@ -40,6 +40,7 @@ export const de: Catalog = {
 
     'auth.email': 'E-Mail',
     'auth.password': 'Passwort',
+    'auth.signIn': 'Mit Konto anmelden',
     'auth.menu': 'Konto',
     'auth.signedInAs': 'Angemeldet als',
     'auth.logout': 'Abmelden',
@@ -77,7 +78,6 @@ export const de: Catalog = {
     'circles.login.intro': 'Gib das Passwort der Gruppe ein, um weiterzumachen.',
     'circles.login.submit': 'Öffnen',
     'circles.login.pending': 'Wird geöffnet…',
-    'circles.login.accountLink': 'Mit deinem Konto anmelden',
     'circles.login.wrongPassword': 'Falsches Passwort.',
     'circles.login.showPassword': 'Passwort anzeigen',
     'circles.login.hidePassword': 'Passwort verbergen',
@@ -85,8 +85,8 @@ export const de: Catalog = {
     'circles.leave': 'Gruppe verlassen',
     'circles.notFound': 'Gruppe nicht gefunden',
     'circles.backToList': 'Zur Gruppenübersicht',
-    'circles.entry.intro':
-        'Am Tisch? Gib die Adresse deiner Gruppe ein, um zu ihrer Anmeldung zu kommen.',
+    'circles.entry.title': 'Gruppe öffnen',
+    'circles.entry.intro': 'Am Tisch? Gib die Adresse deiner Gruppe ein.',
     'circles.form.name': 'Name',
     'circles.form.slug': 'Adresse',
     'circles.form.slugHint': 'Erreichbar unter /c/{slug}',

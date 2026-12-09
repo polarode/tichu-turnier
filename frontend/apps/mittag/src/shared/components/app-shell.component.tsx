@@ -3,6 +3,7 @@ import { Toaster } from '@tichu/ui/sonner.tsx';
 import type { ReactNode } from 'react';
 
 import { AccountMenu } from '@/features/auth/components/account-menu.component.tsx';
+import { SignInPopover } from '@/features/auth/components/sign-in-popover.component.tsx';
 import { CircleMenu } from '@/features/circles/components/circle-menu.component.tsx';
 import { LanguageSwitcher } from '@/shared/i18n/language-switcher.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
@@ -17,7 +18,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col">
             <header className="border-b border-border bg-header text-header-foreground">
-                <div className="mx-auto flex w-full max-w-5xl items-center gap-x-4 px-4 py-3 sm:px-6">
+                <div className="mx-auto flex w-full max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
                     <Link
                         to="/"
                         className="rounded-md text-base font-semibold outline-none focus-visible:ring-2 focus-visible:ring-header-foreground"
@@ -29,6 +30,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                         <ThemeSwitcher />
                         <LanguageSwitcher />
                         <CircleMenu />
+                        <SignInPopover />
                         <AccountMenu />
                     </div>
                 </div>

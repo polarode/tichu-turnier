@@ -2,14 +2,13 @@ import { useNavigate } from '@tanstack/react-router';
 import { LogOut } from 'lucide-react';
 
 import { useLogout, useSession } from '@/features/auth/hooks/auth-queries.hook.ts';
-import { isOwner } from '@/domain/account.domain.ts';
 import { MENU_ITEM_CLASS } from '@/shared/components/header-menu.component.tsx';
 import { useI18n } from '@/shared/i18n/i18n.context.tsx';
 import { useHeaderPopover } from '@/shared/hooks/use-header-popover.hook.ts';
 
 /**
- * Avatar in the header, shown only while an Owner is signed in. Its menu names the account
- * and offers log out, which returns to the home page's login form.
+ * Avatar in the header, shown while an Account is signed in. Its menu names the account and
+ * offers log out, which returns to the home page's Circle login.
  */
 export function AccountMenu() {
     const { t } = useI18n();
@@ -19,7 +18,9 @@ export function AccountMenu() {
 
     const { open, toggle, close, rootRef, triggerRef } = useHeaderPopover();
 
-    if (!account || !isOwner(account)) return null;
+    // Every Account gets the avatar, whatever its role: it is the one place the header says who
+    // is signed in and offers the way out. What a role may reach is the routes' business.
+    if (!account) return null;
 
     const onLogout = async () => {
         close(false);

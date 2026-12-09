@@ -34,14 +34,20 @@ const owner = { id: 'owner-1', email: 'owner@example.com', role: 'OWNER' as cons
 const noSession = () =>
     new ApiError({ code: 'UNAUTHENTICATED', status: 401, field: null, message: 'no session' });
 
-const CIRCLE_ENTRY =
-    'Am Tisch? Gib die Adresse deiner Gruppe ein, um zu ihrer Anmeldung zu kommen.';
+const CIRCLE_ENTRY = 'Am Tisch? Gib die Adresse deiner Gruppe ein.';
 const EMPTY_CIRCLES = 'Noch keine Gruppen.';
+const SIGN_IN_ICON = 'Mit Konto anmelden';
 
-async function fillCredentials(email: string, password: string) {
+async function submitCredentials(email: string, password: string) {
     await userEvent.type(await screen.findByLabelText('E-Mail'), email);
-    await userEvent.type(await screen.findByLabelText('Passwort'), password);
+    await userEvent.type(screen.getByLabelText('Passwort'), password);
     await userEvent.click(screen.getByRole('button', { name: 'Anmelden' }));
+}
+
+/** The account form lives behind the header icon now, not on the page. */
+async function signInFromHeader(email: string, password: string) {
+    await userEvent.click(await screen.findByRole('button', { name: SIGN_IN_ICON }));
+    await submitCredentials(email, password);
 }
 
 describe('mittag owner login flows', () => {
@@ -51,21 +57,22 @@ describe('mittag owner login flows', () => {
         circles.list.mockResolvedValue([]);
     });
 
-    it('shows the login form and the Circle address to a visitor on the home page', async () => {
+    it('offers only the Circle address to a visitor on the home page', async () => {
         renderApp('/');
 
-        expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-        expect(screen.getByLabelText('Passwort')).toBeInTheDocument();
+        expect(await screen.findByRole('heading', { name: 'Gruppe öffnen' })).toBeInTheDocument();
         expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
         expect(screen.getByLabelText('Adresse')).toBeInTheDocument();
+        expect(screen.queryByLabelText('E-Mail')).not.toBeInTheDocument();
+        expect(screen.queryByLabelText('Passwort')).not.toBeInTheDocument();
     });
 
-    it('offers the Circle address next to the account sign-in on the login page too', async () => {
+    it('keeps the account form on its own page, without the Circle address', async () => {
         renderApp('/login');
 
         expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
-        expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
-        expect(screen.getByLabelText('Adresse')).toBeInTheDocument();
+        expect(screen.queryByLabelText('Adresse')).not.toBeInTheDocument();
+        expect(screen.queryByRole('button', { name: SIGN_IN_ICON })).not.toBeInTheDocument();
     });
 
     it('keeps the login form on the login page even when an Owner is signed in', async () => {
@@ -76,11 +83,11 @@ describe('mittag owner login flows', () => {
         expect(screen.queryByRole('heading', { name: 'Gruppen' })).not.toBeInTheDocument();
     });
 
-    it('shows the Circle list shell and the account menu after signing in on the home page', async () => {
+    it('shows the Circle list shell and the account menu after signing in from the header', async () => {
         auth.login.mockResolvedValue(owner);
         renderApp('/');
 
-        await fillCredentials('owner@example.com', 'correct-password');
+        await signInFromHeader('owner@example.com', 'correct-password');
 
         expect(await screen.findByRole('heading', { name: 'Gruppen' })).toBeInTheDocument();
         expect(await screen.findByText(EMPTY_CIRCLES)).toBeInTheDocument();
@@ -108,7 +115,7 @@ describe('mittag owner login flows', () => {
         );
         renderApp('/');
 
-        await fillCredentials('owner@example.com', 'wrong-password');
+        await signInFromHeader('owner@example.com', 'wrong-password');
 
         expect(await screen.findByText('E-Mail oder Passwort ist falsch.')).toBeInTheDocument();
     });
@@ -124,7 +131,7 @@ describe('mittag owner login flows', () => {
         );
         renderApp('/login');
 
-        await fillCredentials('owner@example.com', 'wrong-password');
+        await submitCredentials('owner@example.com', 'wrong-password');
 
         expect(
             await screen.findByText(
@@ -143,7 +150,7 @@ describe('mittag owner login flows', () => {
         expect(auth.login).not.toHaveBeenCalled();
     });
 
-    it('logs out from the account menu and shows the login form again', async () => {
+    it('logs out from the account menu and offers the Circle login again', async () => {
         auth.session.mockResolvedValue(owner);
         auth.logout.mockResolvedValue(undefined);
         renderApp('/');
@@ -152,8 +159,9 @@ describe('mittag owner login flows', () => {
         await userEvent.click(screen.getByRole('button', { name: 'Konto' }));
         await userEvent.click(screen.getByRole('menuitem', { name: 'Abmelden' }));
 
-        expect(await screen.findByLabelText('E-Mail')).toBeInTheDocument();
+        expect(await screen.findByLabelText('Adresse')).toBeInTheDocument();
         expect(screen.getByText(CIRCLE_ENTRY)).toBeInTheDocument();
+        expect(screen.getByRole('button', { name: SIGN_IN_ICON })).toBeInTheDocument();
         expect(auth.logout).toHaveBeenCalledTimes(1);
     });
 });

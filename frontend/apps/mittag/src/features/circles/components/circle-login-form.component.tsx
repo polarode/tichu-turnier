@@ -1,5 +1,4 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Link } from '@tanstack/react-router';
 import { Button } from '@tichu/ui/button.tsx';
 import { Eye, EyeOff } from 'lucide-react';
 import { useState } from 'react';
@@ -84,12 +83,6 @@ export function CircleLoginForm({ slug }: { slug: string }) {
                     </Button>
                 </div>
             </form>
-            <Link
-                to="/login"
-                className="text-sm font-medium text-primary underline-offset-4 hover:underline"
-            >
-                {t('circles.login.accountLink')}
-            </Link>
         </section>
     );
 }

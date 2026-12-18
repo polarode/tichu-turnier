@@ -27,7 +27,7 @@
         "zod": "catalog:"
     },
     "devDependencies": {
-        "@tanstack/router-plugin": "1.169.0",
+        "@tanstack/router-plugin": "1.170.1",
         "axios-mock-adapter": "2.1.0"
     }
 }

@@ -31,9 +31,9 @@
         "zustand": "catalog:"
     },
     "devDependencies": {
-        "@tanstack/react-query-devtools": "5.108.4",
-        "@tanstack/react-router-devtools": "1.167.4",
-        "@tanstack/router-plugin": "1.169.0",
+        "@tanstack/react-query-devtools": "5.108.7",
+        "@tanstack/react-router-devtools": "1.167.5",
+        "@tanstack/router-plugin": "1.170.1",
         "axios-mock-adapter": "2.1.0"
     }
 }
